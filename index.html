@@ -492,7 +492,7 @@
         .service-info { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:9px 14px; margin:-4px 0 12px; border-radius:10px; background:rgba(255,255,255,.03); border:1px solid var(--panel-border); font-size:.82rem; }
         .service-info b { font-weight:800; }
         .service-info a { color:#93c5fd; font-weight:800; text-decoration:none; padding:4px 10px; border-radius:14px; background:rgba(59,130,246,.15); border:1px solid rgba(59,130,246,.4); }
-        body.driver-lite > *:not(#driverLite):not(.header-banner):not(#serviceInfoBar):not(.app-footer):not(script):not(style):not(#passengerToast):not(#updateBanner) { display:none !important; }
+        body.driver-lite > *:not(#driverLite):not(.header-banner):not(#serviceInfoBar):not(.app-footer):not(script):not(style):not(#passengerToast):not(#updateBanner):not(.stop-ask) { display:none !important; }
         .app-footer { margin:18px 0 28px; text-align:center; font-size:.75rem; color:var(--text-sub); line-height:1.7; }
         .app-footer b { color:var(--text-main, inherit); font-weight:800; }
         .app-footer details { margin-top:6px; }
@@ -814,6 +814,17 @@ body[data-view="driver"] #liteGpsBtn:disabled { opacity:.75; }
 @keyframes nxBlink { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.25; transform:scale(.8); } }
 /* "Seferi Başlat" düğmesi sefer sürerken sakin bir yeşil nokta alır */
 .nx-start.driving b { background:#15803d; box-shadow:none; }
+/* Sefer durumu renkleri: aktif = yeşil, aktif değil = kırmızı */
+#gpsBtn, #liteGpsBtn, body[data-view="driver"] #liteGpsBtn { background:#cc0a12 !important; color:#fff !important; }
+body.trip-on #gpsBtn, body.trip-on #liteGpsBtn, body.trip-on[data-view="driver"] #liteGpsBtn { background:#15803d !important; }
+#liteStatus, #gpsStatusText { color:#b42318 !important; }
+body.trip-on #liteStatus, body.trip-on #gpsStatusText { color:#15803d !important; }
+.live-dot { background:#dc2626 !important; box-shadow:none !important; }
+body.trip-on .live-dot { background:#16a34a !important; }
+.nx-start b { background:#cc0a12; }
+.nx-start.driving b { background:#15803d; box-shadow:none; }
+#nxTrip { --dot:#dc2626; }
+#nxTrip.on { --dot:#16a34a; }
 </style></head>
 <body>
     <div id="nxHome" class="nx">
@@ -1128,9 +1139,10 @@ body[data-view="driver"] #liteGpsBtn:disabled { opacity:.75; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '3.1';
+        const APP_VERSION = '3.2';
         const APP_BUILD_DATE = '4 Aralık 2026';
         const APP_CHANGELOG = [
+            ['3.2', ['Şoför ekranında durak sorusu penceresinin görünmemesi düzeltildi', 'Sefer durumu renkleri: sefer aktifse yeşil, aktif değilse kırmızı (şoför ekranı, ana ekran ve takip ekranı)']],
             ['3.1', ['Sabah seferi başlarken 3. ve 4. durağa uğranıp uğranmayacağı sorulur; seçime göre duraklar atlanır ve yolculara otomatik duyuru gönderilir']],
             ['3.0', ['Şoför ekranı: sefer başlamadıysa başlat düğmesi ve durum kırmızı, durum altında sıradaki/ilk durak bilgisi; marka başlığı kaldırıldı', 'Menü: gruplu beyaz liste görünümü, çizgi ikonlar, sade üst başlık']],
             ['2.9', ['Şoför ekranı ana ekranla uyumlu, sade ve daha büyük yazılı hâle getirildi (çizgi ikonlar, tek bilgi kartı, tek ana ekrana dön düğmesi)']],
@@ -4777,23 +4789,25 @@ body[data-view="driver"] #liteGpsBtn:disabled { opacity:.75; }
             const driving = watchId !== null && isDriverDevice;
             // Ana ekran düğmesi
             button.hidden = DRIVER_LITE ? false : live;
-            button.classList.toggle('driving', driving);
+            const active = driving || live;
+            const uid = firebase?.auth?.().currentUser?.uid || null;
+            const otherDriving = live && !driving && lastReceivedTripState.driverUid !== uid;
+            document.body.classList.toggle('trip-on', active);
+            button.classList.toggle('driving', active);
             const label = button.querySelector('span')?.firstChild;
             const sub = document.getElementById('nxDriverSub');
-            if (label) label.nodeValue = driving ? 'Sefer Devam Ediyor' : 'Seferi Başlat';
+            if (label) label.nodeValue = active ? 'Sefer Devam Ediyor' : 'Seferi Başlat';
             if (sub) sub.textContent = driving ? 'Şoför ekranına dönmek için dokunun'
+                : otherDriving ? 'Canlı takip için dokunun'
+                : live ? 'Sefere devam etmek için dokunun'
                 : (new Date().getHours() < 12 ? 'Sabah seferi' : 'Akşam seferi');
-            // Sefer göstergesi
+            // Sefer göstergesi: aktifse yeşil, değilse kırmızı
             if (banner) {
-                if (driving) {
-                    banner.className = Date.now() - lastGpsFixAt > 30000 ? 'warn' : ''; // 30 sn konum yoksa rozet kırmızı
-                    document.getElementById('nxTripTitle').textContent = 'Sefer Başladı';
-                    banner.hidden = false;
-                } else if (live) {
-                    banner.className = '';
-                    document.getElementById('nxTripTitle').textContent = 'Sefer Başladı';
-                    banner.hidden = false;
-                } else banner.hidden = true;
+                banner.className = active ? 'on' : '';
+                const waiting = driving && Date.now() - lastGpsFixAt > 30000; // 30 sn konum yok
+                document.getElementById('nxTripTitle').textContent = !active ? 'Sefer Aktif Değil'
+                    : waiting ? 'Sefer Aktif · konum bekleniyor' : 'Sefer Aktif';
+                banner.hidden = false;
             }
         }
         async function startFromHome(e) {
@@ -4801,6 +4815,10 @@ body[data-view="driver"] #liteGpsBtn:disabled { opacity:.75; }
                 if (DRIVER_LITE) { e.preventDefault(); window.goToView('driver'); }
                 else { e.preventDefault(); window.goToView('track'); }
                 return;
+            }
+            const uid = firebase?.auth?.().currentUser?.uid || null;
+            if (button.classList.contains('driving') && lastReceivedTripState?.driverUid !== uid) { // sefer başka telefonda
+                e.preventDefault(); window.goToView('track'); return;
             }
             if (DRIVER_LITE) { // ana ekrandan doğrudan seferi başlat; sayfa yenilenmez
                 e.preventDefault();
