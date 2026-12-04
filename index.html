@@ -890,9 +890,6 @@ body.trip-on .live-dot { background:#16a34a !important; }
             <button class="nx-r" data-go="manage"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 8v6M9 11h6"/></svg></span><span class="tx">Durak ekle / sil (yönetici)</span></button>
             <button class="nx-r nx-danger" onclick="adminEndTrip()"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></span><span class="tx">Seferi sonlandır (yönetici)</span></button>
         </div>
-        <div class="nx-grp" style="margin-top:16px">
-            <button class="nx-r nx-danger" id="appCloseBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></span><span class="tx">Uygulamayı kapat</span></button>
-        </div>
     </div>
     <nav id="nxNav" class="nx">
         <button data-go="home"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg></b>Ana Sayfa</button>
@@ -1142,9 +1139,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '3.7';
-        const APP_BUILD_DATE = '4 Aralık 2026';
+        const APP_VERSION = '3.8';
+        const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['3.8', ['Unutulan sefer uyarısı: güzergâh tamamlanınca veya sefer 90 dakikayı geçince şoföre bitirmek isteyip istemediği sorulur', 'Uygulamayı kapatma düğmeleri kaldırıldı']],
             ['3.7', ['Ana ekranın sağ üstüne uygulamayı kapatma düğmesi eklendi']],
             ['3.6', ['Menü sadeleştirildi: üst başlık ve şoför bilgisi kaldırıldı', 'Menüye "Uygulamayı kapat" düğmesi eklendi']],
             ['3.5', ['Menü: evden durağa yürüyüş süresini ölçen sayaç; kayıtlar yalnızca bu telefonda tutulur']],
@@ -1754,9 +1752,9 @@ body.trip-on .live-dot { background:#16a34a !important; }
             } catch (error) { console.warn('Duyuru gönderilemedi:', error); }
         }
 
-        async function toggleGPS() {
+        async function toggleGPS(skipEndConfirm) {
             if (watchId !== null) {
-                if (!confirm('Seferi bitirmek istiyor musunuz? Sefer sona erdiğinde tüm yolcuların canlı takibi durur.')) return;
+                if (skipEndConfirm !== true && !confirm('Seferi bitirmek istiyor musunuz? Sefer sona erdiğinde tüm yolcuların canlı takibi durur.')) return;
                 navigator.geolocation.clearWatch(watchId);
                 watchId = null;
                 setGpsUi(false, 'Sefer sona erdi');
@@ -5031,35 +5029,43 @@ html body[data-view="menu"] #nxTop { display:none !important; }
 html body[data-view="menu"] > #serviceInfoBar, html body[data-view="menu"] > #serviceInfoBar.has { display:none !important; }
 </style>
 <script>
-    // Uygulamayı kapat. Tarayıcı izin vermezse telefonda nasıl kapatılacağı gösterilir.
-    document.getElementById('appCloseBtn').addEventListener('click', () => {
-        if (watchId !== null) { alert('Sefer sürüyor. Uygulamayı kapatmadan önce seferi bitirin.'); return; }
-        if (!confirm('Uygulama kapatılsın mı?')) return;
-        window.close();
-        setTimeout(() => {
-            const wrap = document.createElement('div'); wrap.className = 'stop-ask'; wrap.setAttribute('role', 'dialog');
-            const box = document.createElement('div'); box.className = 'stop-ask-box';
-            const h = document.createElement('h3'); h.textContent = 'Kendiliğinden kapatılamadı';
-            const p = document.createElement('p'); p.textContent = 'Telefonunuz buna izin vermedi. Son uygulamalar ekranını açıp uygulamayı yukarı kaydırın veya tarayıcı sekmesini kapatın.';
-            const actions = document.createElement('div'); actions.className = 'stop-ask-actions';
-            const back = document.createElement('button'); back.type = 'button'; back.className = 'cancel'; back.textContent = 'Uygulamaya dön';
-            back.addEventListener('click', () => wrap.remove());
-            actions.appendChild(back); box.append(h, p, actions); wrap.appendChild(box); document.body.appendChild(wrap);
-        }, 500);
-    });
-</script>
-<style>
-#nxDay { position:relative; min-height:44px; align-items:center; padding-right:52px; }
-#homeCloseBtn { position:absolute; right:0; top:0; width:42px; height:42px; padding:0; border:0; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px #0004; cursor:pointer; }
-#homeCloseBtn svg { width:22px; height:22px; fill:none; stroke:#cc0a12; stroke-width:2.2; stroke-linecap:round; }
-</style>
-<script>
+    // Unutulan sefer uyarısı: yalnızca seferi yöneten telefonda. Sefer kendiliğinden bitirilmez, şoföre sorulur.
     (function () {
-        const b = document.createElement('button');
-        b.type = 'button'; b.id = 'homeCloseBtn'; b.setAttribute('aria-label', 'Uygulamayı kapat');
-        b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg>';
-        b.addEventListener('click', () => document.getElementById('appCloseBtn').click());
-        document.getElementById('nxDay').appendChild(b);
+        const START = 'sentepe_trip_started_at';
+        const DONE_WAIT = 3 * 60000, MAX_TRIP = 90 * 60000, SNOOZE = 10 * 60000;
+        let doneSince = 0, snoozeUntil = 0, dialog = null;
+        const get = () => { try { return Number(localStorage.getItem(START)) || 0; } catch (_) { return 0; } };
+        const set = v => { try { v ? localStorage.setItem(START, String(v)) : localStorage.removeItem(START); } catch (_) {} };
+        let startedAt = get();
+        const close = () => { if (dialog) { dialog.remove(); dialog = null; } };
+        function ask(reason) {
+            const wrap = document.createElement('div'); wrap.className = 'stop-ask'; wrap.id = 'forgotTrip'; wrap.setAttribute('role', 'alertdialog');
+            const box = document.createElement('div'); box.className = 'stop-ask-box';
+            const h = document.createElement('h3'); h.textContent = 'Sefer hâlâ açık';
+            const p = document.createElement('p'); p.textContent = `${reason} Seferi bitirmek ister misiniz?`;
+            const actions = document.createElement('div'); actions.className = 'stop-ask-actions';
+            const later = document.createElement('button'); later.type = 'button'; later.className = 'cancel'; later.textContent = 'Devam ediyor';
+            const end = document.createElement('button'); end.type = 'button'; end.className = 'ok'; end.textContent = 'Seferi bitir';
+            later.addEventListener('click', () => { snoozeUntil = Date.now() + SNOOZE; close(); });
+            end.addEventListener('click', () => { close(); if (watchId !== null) toggleGPS(true); });
+            actions.append(later, end); box.append(h, p, actions); wrap.appendChild(box); document.body.appendChild(wrap); dialog = wrap;
+            try { navigator.vibrate?.([300, 150, 300]); } catch (_) {}
+            if (document.visibilityState !== 'visible') Promise.resolve(showAppNotification('Sefer hâlâ açık', { body: p.textContent, tag: 'forgot-trip' })).catch(() => {});
+        }
+        setInterval(() => {
+            const now = Date.now();
+            if (watchId === null || !isDriverDevice) {
+                close(); doneSince = 0; snoozeUntil = 0;
+                if (lastReceivedTripState?.isActive === false && startedAt) { startedAt = 0; set(0); }
+                return;
+            }
+            if (!startedAt || now - startedAt > 12 * 3600000) { startedAt = now; set(now); }
+            const done = stops.length > 0 && activeStopIndex >= stops.length;
+            doneSince = done ? (doneSince || now) : 0;
+            if (dialog || now < snoozeUntil || document.querySelector('.stop-ask')) return;
+            if (done && now - doneSince >= DONE_WAIT) ask('Güzergâh tamamlandı.');
+            else if (now - startedAt >= MAX_TRIP) ask('Sefer 90 dakikadan uzun süredir açık.');
+        }, 5000);
     })();
 </script>
 </body>
