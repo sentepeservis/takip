@@ -721,6 +721,9 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
 #nxDay b, #nxDay #nxTemp { font-size:.88rem; font-weight:700; }
 #nxDay small { font-size:.82rem; margin:0; } #nxDayName::before { content:'· '; }
 #nxWeather > div { display:flex; gap:6px; align-items:baseline; } #nxWIcon { font-size:1.15rem; }
+#nxOnline { display:flex; align-items:center; gap:7px; width:max-content; margin:8px auto 0; padding:4px 12px; border-radius:999px; background:#0b1f4d99; color:#fff; font-size:.8rem; font-weight:700; }
+#nxOnline[hidden] { display:none; }
+#nxOnline i { width:8px; height:8px; border-radius:50%; background:#22c55e; }
 #nxWText { display:none !important; }
 #nxHome h1 { padding-top:30px; }
 #nxHome p { margin-bottom:11vh; }
@@ -728,6 +731,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
 <body>
     <div id="nxHome" class="nx">
         <div id="nxDay"><div><b id="nxDayDate"></b><small id="nxDayName"></small></div><div id="nxWeather" hidden><span id="nxWIcon" aria-hidden="true"></span><div><b id="nxTemp"></b><small id="nxWText"></small></div></div></div>
+        <div id="nxOnline" role="status" hidden><i aria-hidden="true"></i><span id="nxOnlineText"></span></div>
         
         <h1>ŞENTEPE</h1><p>SERVİS CEP'TE</p>
         <button id="nxNews" data-go="msg" hidden></button>
@@ -1028,9 +1032,10 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '2.5';
+        const APP_VERSION = '2.6';
         const APP_BUILD_DATE = '4 Aralık 2026';
         const APP_CHANGELOG = [
+            ['2.6', ['Ana ekranda uygulamayı o anda açık tutan kişi sayısı']],
             ['2.5', ['Yeni arka plan görseli; yazıların okunması için koyu katman eklendi']],
             ['2.4', ['Ana ekranda "Duyuru / Mesaj" kutusunun üzerinde okunmamış mesaj sayısı rozeti (alt menüde Menü simgesinde de görünür)']],
             ['2.3', ['"Servis Nerede?" içine "Durak Sırası" sekmesi eklendi; durak ekleme/silme Menü\'de yönetici girişiyle devam eder']],
@@ -2881,7 +2886,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
                     setPassengerStatus('Firebase anonim giriş başarısız. Firebase Console > Authentication bölümünde Anonymous giriş yöntemini etkinleştirin.');
                     throw error;
                 });
-                firebaseAuthReady.then(() => { attendanceAuthOk = true; attachAttendanceListener(); attachRosterListener(); attachRouteConfigListener(); attachServiceInfoListener(); }).catch(() => {});
+                firebaseAuthReady.then(() => { attendanceAuthOk = true; attachAttendanceListener(); attachRosterListener(); attachRouteConfigListener(); attachServiceInfoListener(); initPresence(); }).catch(() => {});
                 if (!firebaseLocationListenerAttached) {
                     firebaseLocationListenerAttached = true;
                     liveDatabase.ref('liveLocation').on('value', snapshot => {
@@ -2957,6 +2962,36 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
                 status.style.color = 'var(--accent-red)';
                 setPassengerStatus('Firebase başlatılamadı. Proje yapılandırmasını kontrol edin.');
             }
+        }
+
+        // ---- Çevrimiçi sayacı: uygulaması şu anda ekranda açık olan cihazlar ----
+        // presence/{uid}/{oturum}: aynı cihazdaki birden çok sekme tek kişi sayılır.
+        function initPresence() {
+            const box = $id('nxOnline');
+            const uid = firebase.auth().currentUser?.uid;
+            if (!box || !uid) return;
+            const session = liveDatabase.ref('presence/' + uid).push();
+            let connected = false;
+            const warn = error => console.warn('Çevrimiçi sayacı güncellenemedi:', error);
+            function syncPresence() {
+                if (document.visibilityState !== 'visible') { session.remove().catch(warn); return; }
+                if (!connected) return;
+                // Önce kopma temizliği kurulur, sonra kayıt yazılır; böylece sayaçta takılı kayıt kalmaz.
+                session.onDisconnect().remove().then(() => {
+                    if (connected && document.visibilityState === 'visible') return session.set(true);
+                }).catch(warn);
+            }
+            liveDatabase.ref('.info/connected').on('value', snap => {
+                connected = snap.val() === true;
+                if (!connected) box.hidden = true;
+                syncPresence();
+            });
+            document.addEventListener('visibilitychange', syncPresence);
+            liveDatabase.ref('presence').on('value', snap => {
+                const count = snap.numChildren();
+                $id('nxOnlineText').textContent = `${count} kişi uygulamada`;
+                box.hidden = !connected || count === 0;
+            }, error => { box.hidden = true; warn(error); });
         }
 
         function buildTripState(isActive, ownerUid) {
