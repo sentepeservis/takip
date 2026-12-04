@@ -1139,9 +1139,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '3.8';
+        const APP_VERSION = '3.9';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['3.9', ['Şoför telefonunda seçilen durak artık "Durağım" kartında kullanılır: mesafe ve süre seçilen durağa göre gösterilir']],
             ['3.8', ['Unutulan sefer uyarısı: güzergâh tamamlanınca veya sefer 90 dakikayı geçince şoföre bitirmek isteyip istemediği sorulur', 'Uygulamayı kapatma düğmeleri kaldırıldı']],
             ['3.7', ['Ana ekranın sağ üstüne uygulamayı kapatma düğmesi eklendi']],
             ['3.6', ['Menü sadeleştirildi: üst başlık ve şoför bilgisi kaldırıldı', 'Menüye "Uygulamayı kapat" düğmesi eklendi']],
@@ -2309,7 +2310,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
         }
 
         function computeStatusPlan() {
-            const plan = { live: isTripLive(), driverView: isDriverView(), service: null, finished: false, seq: [], nextIdx: -1, mineIdx: -1, mineState: 'none', before: 0, key: '' };
+            const plan = { live: isTripLive(), driverView: isDriverView(), asPassenger: true, service: null, finished: false, seq: [], nextIdx: -1, mineIdx: -1, mineState: 'none', before: 0, key: '' };
             if (!plan.live) return plan;
             plan.service = getServiceLocation();
             let first = activeStopIndex;
@@ -2317,7 +2318,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
             if (first >= stops.length) { plan.finished = true; return plan; }
             plan.nextIdx = first;
             let endIdx = first;
-            if (!plan.driverView) {
+            {
                 const stop = getPassengerStop();
                 plan.mineIdx = stop ? stops.findIndex(s => String(s.id) === String(stop.id)) : -1;
                 if (plan.mineIdx >= 0) {
@@ -2332,6 +2333,8 @@ body.trip-on .live-dot { background:#16a34a !important; }
                 }
             }
             for (let k = first; k <= endIdx; k++) if (!skippedStopIds.has(String(stops[k].id))) plan.seq.push(k);
+            // Şoför telefonunda da bir durak seçilmişse kart o durağa göre hesaplanır; seçilmemişse sıradaki durak gösterilir.
+            plan.asPassenger = !plan.driverView || plan.mineIdx >= 0;
             plan.key = plan.seq.map(k => stops[k].id).join('>') + '|' + plan.mineIdx;
             return plan;
         }
@@ -2394,7 +2397,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
             const el = $id('routeStrip');
             if (!el) return;
             const idx = plan.live ? Math.min(activeStopIndex, stops.length) : 0;
-            const mineKey = plan.driverView ? '' : String(getPassengerStop()?.id ?? '');
+            const mineKey = !plan.asPassenger ? '' : String(getPassengerStop()?.id ?? '');
             const rsvpCounts = attendanceCountsByStop();
             const signature = JSON.stringify([stops.map(s => s.id), idx, plan.live, [...skippedStopIds], [...missedStopIds], mineKey, rsvpCounts]);
             if (signature === lastStripSignature) return;
@@ -2507,14 +2510,14 @@ body.trip-on .live-dot { background:#16a34a !important; }
             if (!plan.live) note = 'Sefer şu anda aktif değil. Servis yola çıkınca mesafe ve tahmini süre burada görünür.';
             else if (plan.finished) note = 'Güzergâh tamamlandı.';
             else if (!service) note = 'Servis konumu güncel değil; yeniden bağlanması bekleniyor.';
-            else if (!plan.driverView && plan.mineIdx < 0) note = 'Durağınızı seçin.';
-            else if (!plan.driverView && plan.mineState === 'skipped') note = 'Bu sefer servis durağınıza uğramayacak.';
-            else if (!plan.driverView && plan.mineState === 'missed') note = 'Servis durağınıza uğramadan ilerledi.';
-            else if (!plan.driverView && plan.mineState === 'passed') note = 'Servis durağınızı geçti.';
+            else if (plan.asPassenger && plan.mineIdx < 0) note = 'Durağınızı seçin.';
+            else if (plan.asPassenger && plan.mineState === 'skipped') note = 'Bu sefer servis durağınıza uğramayacak.';
+            else if (plan.asPassenger && plan.mineState === 'missed') note = 'Servis durağınıza uğramadan ilerledi.';
+            else if (plan.asPassenger && plan.mineState === 'passed') note = 'Servis durağınızı geçti.';
             else if (!ready) note = sr.failed ? 'Yol bilgisi alınamadı, yeniden deneniyor…' : 'Karayolu mesafesi hesaplanıyor…';
             else {
-                target = plan.driverView ? cumulative(0) : cumulative(plan.seq.indexOf(plan.mineIdx));
-                note = plan.driverView ? 'Servis, sıradaki durağa doğru ilerliyor.'
+                target = !plan.asPassenger ? cumulative(0) : cumulative(plan.seq.indexOf(plan.mineIdx));
+                note = !plan.asPassenger ? 'Servis, sıradaki durağa doğru ilerliyor.'
                     : (plan.before === 0 ? 'Sıradaki durak sizin durağınız.' : `Sizden önce ${plan.before} durak var.`);
             }
             if (target) {
@@ -2530,7 +2533,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
             setText('targetNote', note);
             $id('targetMain').style.opacity = target ? '1' : '.5';
 
-            if (plan.driverView) {
+            if (!plan.asPassenger) {
                 setText('miniLabel', 'Kalan durak');
                 setText('miniValue', plan.live ? String(remainingStops) : '--');
                 setText('miniSub', `Toplam ${stops.length} durak`);
