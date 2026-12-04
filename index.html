@@ -1139,9 +1139,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '3.3';
+        const APP_VERSION = '3.4';
         const APP_BUILD_DATE = '4 Aralık 2026';
         const APP_CHANGELOG = [
+            ['3.4', ['Sabah durak duyurusu ana ekranda sefer bitince, en geç 12:00\'de kalkar']],
             ['3.3', ['Seferi Bitir düğmesi her durumda yeşil']],
             ['3.2', ['Şoför ekranında durak sorusu penceresinin görünmemesi düzeltildi', 'Sefer durumu renkleri: sefer aktifse yeşil, aktif değilse kırmızı (şoför ekranı, ana ekran ve takip ekranı)']],
             ['3.1', ['Sabah seferi başlarken 3. ve 4. durağa uğranıp uğranmayacağı sorulur; seçime göre duraklar atlanır ve yolculara otomatik duyuru gönderilir']],
@@ -4584,6 +4585,20 @@ body.trip-on .live-dot { background:#16a34a !important; }
                 renderMessages();
             });
         }
+        // Sabah durak duyurusu ana ekranda sefer bitince, en geç 12:00'de kalkar; mesaj geçmişinde kalır.
+        function stopNewsExpired(m) {
+            if (m.name !== 'Servis' || !m.text.startsWith('Sabah seferi başladı.')) return false;
+            const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(m.at));
+            if (todayKey() !== `${date}-sabah`) return true;
+            const trip = lastReceivedTripState;
+            return trip?.isActive === false && Number(trip.updatedAt) >= m.at;
+        }
+        function renderNews() {
+            const news = messages.find(m => m.type === 'duyuru' && serverNow() - m.at < 3 * 86400000 && !stopNewsExpired(m));
+            $id('nxNews').hidden = !news;
+            $id('nxNews').textContent = news ? `📢 ${news.text.length > 90 ? news.text.slice(0, 90) + '…' : news.text}` : '';
+        }
+        setInterval(renderNews, 2000);
         function renderMessages() {
             if (msgLoaded && messages.length) {
                 let stored = null;
@@ -4611,9 +4626,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
                 if (unread && navigator.setAppBadge) navigator.setAppBadge(unread).catch(() => {});
                 else if (!unread && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
             } catch (_) {}
-            const news = messages.find(m => m.type === 'duyuru' && serverNow() - m.at < 3 * 86400000);
-            $id('nxNews').hidden = !news;
-            $id('nxNews').textContent = news ? `📢 ${news.text.length > 90 ? news.text.slice(0, 90) + '…' : news.text}` : '';
+            renderNews();
             const box = $id('nxMsgList');
             box.replaceChildren();
             messages.forEach(m => {
