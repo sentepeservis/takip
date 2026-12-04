@@ -512,7 +512,7 @@
         /* Tek parça arka plan: bütün sayfalarda aynı, kaydırınca sabit kalır. */
         body[data-view] { background:transparent; color:#1f2937; --panel-bg:rgba(255,255,255,.9); --panel-border:#d5d9e0; --text-main:#1f2937; --text-sub:#4b5563; --accent-green:#047857; --accent-yellow:#b45309; --accent-blue:#1d4ed8; }
         html:has(body[data-view]) { background:#17357c; }
-        body[data-view]::before { content:''; position:fixed; top:0; left:0; width:100%; height:100lvh; z-index:-1; pointer-events:none; background:url('arkaplan.jpg') center top/cover, linear-gradient(#17357c 0, #4f8fdc 45%, #cfe0f5 72%, #ece7e1); }
+        body[data-view]::before { content:''; position:fixed; top:0; left:0; width:100%; height:100lvh; z-index:-1; pointer-events:none; background:linear-gradient(rgba(10,30,80,.55), rgba(10,30,80,.35)), url('arkaplan2.jpg') center top/cover, linear-gradient(#17357c 0, #4f8fdc 45%, #cfe0f5 72%, #ece7e1); }
         body[data-view] .nx-head, body[data-view] #nxNav { background:rgba(255,255,255,.9); backdrop-filter:blur(8px); }
         body[data-view] .card { background:var(--panel-bg); backdrop-filter:blur(8px); }
         body[data-view] :is(input, select, .target-select, .rsvp-btn, pre, #routeSetupPanel) { background:#fff !important; color:#1f2937 !important; border-color:#cbd5e1 !important; }
@@ -579,15 +579,15 @@
         #nxNav button.on:not(.nx-center) { color:#cc0a12; }
         #nxNav .nx-center { flex:0 0 76px; height:76px; margin-top:-32px; border-radius:50%; background:#cc0a12; color:#fff; font-weight:800; box-shadow:0 4px 16px #cc0a1288; }
         /* Günün katılım özeti dikkat çeksin */
-        #rsvpSummary { background:#f59e0b; color:#111; font-size:1.05rem; padding:14px 12px; border-radius:10px; border:2px solid #b45309; box-shadow:0 3px 10px #f59e0b66; line-height:1.4; }
+        #rsvpSummary { background:#f1f5f9; color:#0f172a; font-size:1.05rem; font-weight:700; padding:14px 12px; border-radius:10px; border:1px solid #cbd5e1; border-left:5px solid #cc0a12; box-shadow:0 1px 3px #0f172a1a; line-height:1.4; }
         .nx-ic { width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; vertical-align:-.15em; }
         .nx-grid b { color:#cc0a12; font-size:2.3rem !important; line-height:1; }
         .nx-search .nx-ic { color:#cc0a12; }
         #nxNav b { line-height:1.2; }
         #nxNav .nx-center .nx-ic { font-size:1.9rem; }
-        /* Yönetici girişi yoksa yalnızca durak sırası görünür */
+        /* Yönetici girişi yoksa yalnızca giriş düğmesi görünür; durak sırası "Servis Nerede?" içindedir */
         #stopManagementCard:not(.admin) :is(.share-summary, .card-title, .form-group, .stop-list-legend) { display:none; }
-        #stopManagementCard:not(.admin) .stops-list { max-height:none; overflow:visible; margin-top:0; }
+        #stopManagementCard:not(.admin) .stops-list { display:none; }
         #stopManagementCard:not(.admin) .stop-item { margin-left:0; }
         #stopManagementCard:not(.admin) #adminToggleBtn { background:none; color:var(--text-sub); font-weight:600; font-size:.75rem; margin-top:14px; }
         #stopManagementCard:not(.admin) > div { display:flex; flex-direction:column; margin-top:0 !important; }
@@ -596,6 +596,15 @@
         body[data-view="track"] #nxTrack { display:block; }
         body[data-view="track"][data-sub="mine"] > :is(#statusCard, .nx-map, #serviceInfoBar) { display:none !important; }
         body[data-view="track"][data-sub="detail"] #nxMine { display:none; }
+        /* Durak Sırası sekmesi: yalnızca salt okunur durak listesi */
+        body[data-view="track"][data-sub="order"] > :is(#statusCard, .nx-map, #serviceInfoBar) { display:none !important; }
+        body[data-view="track"][data-sub="order"] #nxMine { display:none; }
+        #nxOrder { display:none; }
+        body[data-view="track"][data-sub="order"] #nxOrder { display:block; }
+        #nxOrder .stop-list-legend { background:rgba(255,255,255,.9); color:#374151; border-radius:12px; padding:8px 10px; margin:0 0 8px; }
+        #nxOrder .stops-list { max-height:none; overflow:visible; margin-top:0; padding:0; }
+        #nxOrder .stop-item { margin-left:0; }
+        #nxOrder .stop-item b { color:#111; }
         #nxTrack .nx-tabs { background:rgba(255,255,255,.9); border-radius:12px; margin-top:0; }
         #nxCard { display:flex; align-items:center; gap:10px; background:#fff; color:#222; border:2px solid #ddd; border-radius:16px; padding:12px 10px; margin-bottom:6px; }
         #nxCard.live { background:#e8f6ea; border-color:#cfe5d2; }
@@ -635,7 +644,12 @@
         .nx-item p { white-space:pre-wrap; line-height:1.45; }
         #nxNews:not([hidden]) { display:block; width:100%; text-align:left; background:#fff7e6; color:#1f2937; border:2px solid #f59e0b; border-radius:14px; padding:10px 12px; margin-bottom:12px; font-weight:700; overflow-wrap:anywhere; }
         .nx-grid button { position:relative; }
-        #nxUnread:not([hidden]) { position:absolute; top:6px; right:6px; min-width:22px; height:22px; border-radius:11px; background:#cc0a12; color:#fff; font:800 .75rem/22px sans-serif; padding:0 6px; }
+        #nxUnread:not([hidden]), #nxUnreadNav:not([hidden]) { position:absolute; display:block; min-width:24px; height:24px; border-radius:12px; background:#ff1f2d; color:#fff; font:800 .8rem/20px system-ui,sans-serif; font-style:normal; text-align:center; padding:0 6px; border:2px solid #fff; box-shadow:0 2px 6px #0006; pointer-events:none; z-index:2; box-sizing:border-box; }
+        #nxUnread:not([hidden]) { top:-8px; right:-6px; animation:nxBadgePulse 1.8s ease-in-out infinite; }
+        #nxNav button { position:relative; }
+        #nxUnreadNav:not([hidden]) { top:0; left:calc(50% + 6px); min-width:20px; height:20px; font-size:.68rem; line-height:16px; padding:0 4px; }
+        @keyframes nxBadgePulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.18); } }
+        @media (prefers-reduced-motion:reduce) { #nxUnread:not([hidden]) { animation:none; } }
 
         #nxHome p { margin-bottom:28px; }
     </style>
@@ -651,7 +665,9 @@ body[data-view="driver"] .driver-lite-panel { background:none; border:0; padding
 body[data-view="driver"] #liteGpsBtn { box-shadow:0 7px 0 #0b5c32, 0 12px 20px #0003; margin-bottom:18px; border-radius:18px; }
 body[data-view="driver"] #liteGpsBtn.btn-green { background:#128c4a; }
 body[data-view="driver"] #liteGpsBtn.btn-red { background:#cc0a12; box-shadow:0 7px 0 #8f0509, 0 12px 20px #0003; }
-body[data-view="driver"] > #serviceInfoBar.has { display:block !important; border-radius:14px; margin-bottom:12px; }
+body[data-view="driver"] > #serviceInfoBar.has { display:flex !important; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 14px; border-radius:14px; margin-bottom:12px; padding:10px 12px; line-height:1.4; }
+body[data-view="driver"] > #serviceInfoBar.has > span { white-space:nowrap; }
+body[data-view="driver"] > #serviceInfoBar.has > a { display:inline-block; line-height:1.3; white-space:nowrap; }
 body[data-view="driver"] > #appFooter { display:block !important; margin-top:14px; }
 body[data-view] #appFooter :is(a, summary) { color:#1d4ed8 !important; }
 </style><style>
@@ -723,7 +739,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
     </div>
     <div id="nxTop" class="nx"><div class="nx-head"><button data-act="back" aria-label="Geri"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><span id="nxTitle"></span><button data-go="home" aria-label="Ana sayfa"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg></button></div><div id="nxBar"></div></div>
     <div id="nxTrack" class="nx">
-        <div class="nx-tabs"><button data-sub="mine">Durağım</button><button data-sub="detail">Detay ve harita</button></div>
+        <div class="nx-tabs"><button data-sub="mine">Durağım</button><button data-sub="detail">Detay ve harita</button><button data-sub="order">Durak Sırası</button></div>
         <div id="nxMine" aria-live="polite">
             <div id="nxCard">
                 <div class="nx-badge"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17V6h13l6 6v5h-2M9 17h6M2 17h3M2 12h19M9 6v6M15 6v6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div>
@@ -731,6 +747,13 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
                 <div class="nx-eta"><strong id="nxMineEta">--</strong><span id="nxMineDist"></span><small id="nxMineSeq"></small></div>
             </div>
             <button class="btn btn-blue" data-go="find">Durağı değiştir</button>
+        </div>
+        <div id="nxOrder">
+            <div class="stop-list-legend" aria-label="Durak renk açıklaması">
+                <span><i class="legend-dot" style="background:var(--accent-green)"></i> Servisin bulunduğu son durak</span>
+                <span><i class="legend-dot" style="background:var(--accent-yellow)"></i> Bir sonraki durak</span>
+            </div>
+            <div class="stops-list" id="nxOrderList" aria-live="polite"></div>
         </div>
     </div>
     <div id="nxSend" class="nx"></div>
@@ -756,14 +779,14 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
         <div class="nx-menuh">Şoför ve Yönetici</div>
         <button class="btn btn-red" onclick="adminEndTrip()">Seferi sonlandır (yönetici)</button>
         <button class="btn btn-blue" data-go="share">Servis paylaşımı</button>
-        <button class="btn btn-blue" data-go="manage">Durak sırası</button>
+        <button class="btn btn-blue" data-go="manage">Durak ekle / sil (yönetici)</button>
     </div>
     <nav id="nxNav" class="nx">
         <button data-go="home"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg></b>Ana Sayfa</button>
         <button data-go="find" data-tab="fav"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.800 5.800 6.200.900-4.500 4.400 1.100 6.300L12 17.400l-5.600 3 1.100-6.300L3 9.700l6.200-.900z"/></svg></b>Favoriler</button>
         <button class="nx-center" data-go="track"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17V6h13l6 6v5h-2M9 17h6M2 17h3M2 12h19M9 6v6M15 6v6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><br>Durağım</button>
         <button data-go="rsvp"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 13-3.500M15 11l2.500 2.500L22 9"/></svg></b>Varım</button>
-        <button data-go="menu"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></b>Menü</button>
+        <button data-go="menu"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></b>Menü<em id="nxUnreadNav" hidden></em></button>
     </nav>
 
     <!-- Proximity Alert Banner -->
@@ -1005,9 +1028,13 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '2.2';
+        const APP_VERSION = '2.6';
         const APP_BUILD_DATE = '4 Aralık 2026';
         const APP_CHANGELOG = [
+            ['2.6', ['Arka plan görseli yeni dosya adıyla yüklenir (eski önbellek sorunu giderildi)']],
+            ['2.5', ['Yeni arka plan görseli; yazıların okunması için koyu katman eklendi']],
+            ['2.4', ['Ana ekranda "Duyuru / Mesaj" kutusunun üzerinde okunmamış mesaj sayısı rozeti (alt menüde Menü simgesinde de görünür)']],
+            ['2.3', ['"Servis Nerede?" içine "Durak Sırası" sekmesi eklendi; durak ekleme/silme Menü\'de yönetici girişiyle devam eder']],
             ['2.2', ['Yönetici (PIN) aktif seferi Menü\'den sonlandırabilir']],
             ['2.1', ['"Seferi Başlat" tüm telefonlarda görünür; şoför ve yolcular şifresiz başlatabilir (onay sorulur)']],
             ['2', ['Sadeleştirilmiş ana ekran; Varım / Yokum öne çıkarıldı', 'En üstte tarih ve hava sıcaklığı', 'Şoför telefonunda "Seferi Başlat" kısayolu (sefer sürerken gizlenir)', 'Şoför ekranı uygulamanın görünümüne uyarlandı', 'Durağa Nasıl Giderim, Servis Paylaşımı ve Durak Sırası Menü\'ye taşındı']],
@@ -3731,7 +3758,13 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
         }
 
         function renderStopsList() {
-            const container = document.getElementById('stopsListContainer');
+            renderStopsInto(document.getElementById('stopsListContainer'), true);
+            renderStopsInto(document.getElementById('nxOrderList'), false);
+        }
+
+        // withAdmin=true: yönetim kartı (yönetici açıksa taşı/sil düğmeleri); false: yolcular için salt okunur sıra.
+        function renderStopsInto(container, withAdmin) {
+            if (!container) return;
             container.replaceChildren();
             let currentStopIndex = -1;
             for (let i = Math.min(activeStopIndex - 1, stops.length - 1); i >= 0; i--) {
@@ -3810,7 +3843,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
                     return b;
                 };
                 mover.append(makeMove('▲', -1, 'yukarı taşı'), makeMove('▼', 1, 'aşağı taşı'), button);
-                if (adminUnlocked) item.append(left, mover); else item.append(left);
+                if (withAdmin && adminUnlocked) item.append(left, mover); else item.append(left);
                 container.appendChild(item);
             });
         }
@@ -4153,7 +4186,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
     (function () {
         'use strict';
         if (DRIVER_LITE) return;
-        const TITLES = { msg: 'Duyuru / Mesaj', send: 'Durak Konumu Gönder', find: 'Servis Nerede?', track: 'Servis Nerede?', map: 'Güzergâh Haritası', rsvp: 'Varım / Yokum', notify: 'Bildirimler', share: 'Servis Paylaşımı', manage: 'Durak Sırası', menu: 'Menü' };
+        const TITLES = { msg: 'Duyuru / Mesaj', send: 'Durak Konumu Gönder', find: 'Servis Nerede?', track: 'Servis Nerede?', map: 'Güzergâh Haritası', rsvp: 'Varım / Yokum', notify: 'Bildirimler', share: 'Servis Paylaşımı', manage: 'Durak Yönetimi', menu: 'Menü' };
         let view = 'home', tab = 'all', myPos = null, nearNote = '', sig = '';
         let favs = loadJsonList('sentepe_fav_stops').map(String), past = loadJsonList('sentepe_past_stops').map(String);
 
@@ -4245,12 +4278,32 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             });
         }
         function renderMessages() {
-            if (view === 'msg' && messages.length) {
+            if (msgLoaded && messages.length) {
+                let stored = null;
+                try { stored = localStorage.getItem('sentepe_msg_seen'); } catch (_) {}
+                // İlk kurulumda eski mesajlar "okunmamış" sayılmasın; yalnızca bundan sonrakiler sayılsın.
+                if (stored === null && seen === 0) {
+                    seen = messages[0].at || 0;
+                    try { localStorage.setItem('sentepe_msg_seen', String(seen)); } catch (_) {}
+                }
+            }
+            if (view === 'msg' && messages.length && document.visibilityState === 'visible') {
                 seen = Math.max(seen, messages[0].at || 0);
                 try { localStorage.setItem('sentepe_msg_seen', String(seen)); } catch (_) {}
             }
             const unread = messages.filter(m => m.at > seen && m.by !== myUid()).length;
-            $id('nxUnread').textContent = unread; $id('nxUnread').hidden = !unread;
+            const label = unread > 99 ? '99+' : String(unread);
+            ['nxUnread', 'nxUnreadNav'].forEach(id => {
+                const e = $id(id);
+                if (!e) return;
+                if (e.textContent !== (unread ? label : '')) e.textContent = unread ? label : '';
+                e.hidden = !unread;
+                if (unread) e.setAttribute('aria-label', `${unread} okunmamış mesaj`); else e.removeAttribute('aria-label');
+            });
+            try {
+                if (unread && navigator.setAppBadge) navigator.setAppBadge(unread).catch(() => {});
+                else if (!unread && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+            } catch (_) {}
             const news = messages.find(m => m.type === 'duyuru' && serverNow() - m.at < 3 * 86400000);
             $id('nxNews').hidden = !news;
             $id('nxNews').textContent = news ? `📢 ${news.text.length > 90 ? news.text.slice(0, 90) + '…' : news.text}` : '';
@@ -4294,6 +4347,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             } finally { msgBusy = false; $id('nxMsgSend').disabled = false; }
         });
         setInterval(attachMessages, 1000);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderMessages(); });
         function show(next) {
             view = next;
             document.body.dataset.view = view;
