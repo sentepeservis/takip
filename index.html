@@ -758,7 +758,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
 .drv-body::before { content:''; display:block; height:1px; background:#e5e7eb; margin:12px 0; }
 body[data-view="driver"] #liteGpsBtn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:0; padding:22px 10px; margin:0 0 12px; border-radius:12px; font-size:1.25rem; font-weight:500; border:0 !important; box-shadow:none !important; }
 body[data-view="driver"] #liteGpsBtn.btn-green { background:#cc0a12 !important; color:#fff !important; }
-body[data-view="driver"] #liteGpsBtn.btn-red { background:#14306e !important; color:#fff !important; }
+body[data-view="driver"] #liteGpsBtn.btn-red { background:#15803d !important; color:#fff !important; }
 body[data-view="driver"] #liteGpsBtn:disabled { background:#6b7280 !important; }
 body[data-view="driver"] #liteGpsBtn svg { flex:0 0 22px; width:22px; height:22px; fill:currentColor; stroke:none; }
 body[data-view="driver"] #liteGpsBtn:disabled { opacity:.75; }
@@ -1139,9 +1139,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '3.2';
+        const APP_VERSION = '3.3';
         const APP_BUILD_DATE = '4 Aralık 2026';
         const APP_CHANGELOG = [
+            ['3.3', ['Seferi Bitir düğmesi her durumda yeşil']],
             ['3.2', ['Şoför ekranında durak sorusu penceresinin görünmemesi düzeltildi', 'Sefer durumu renkleri: sefer aktifse yeşil, aktif değilse kırmızı (şoför ekranı, ana ekran ve takip ekranı)']],
             ['3.1', ['Sabah seferi başlarken 3. ve 4. durağa uğranıp uğranmayacağı sorulur; seçime göre duraklar atlanır ve yolculara otomatik duyuru gönderilir']],
             ['3.0', ['Şoför ekranı: sefer başlamadıysa başlat düğmesi ve durum kırmızı, durum altında sıradaki/ilk durak bilgisi; marka başlığı kaldırıldı', 'Menü: gruplu beyaz liste görünümü, çizgi ikonlar, sade üst başlık']],
