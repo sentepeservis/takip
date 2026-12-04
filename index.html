@@ -775,6 +775,20 @@ body[data-view="driver"] #liteGpsBtn:disabled { opacity:.75; }
 #serviceInfoBar .si-ic { width:18px; height:18px; fill:none; stroke:#6b7280; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; margin-right:4px; }
 #serviceInfoBar > a { display:flex !important; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:2px; padding:8px 0 0 !important; border:0 !important; border-top:1px solid #e5e7eb !important; border-radius:0 !important; background:none !important; color:#14306e !important; font-size:1rem; font-weight:500; }
 #serviceInfoBar > a .si-ic { stroke:#14306e; margin:0; }
+/* Sabah seferi: 3. ve 4. durak sorusu */
+.stop-ask { position:fixed; inset:0; z-index:100000; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(15,23,42,.55); }
+.stop-ask-box { width:100%; max-width:420px; background:#fff; color:#1f2937; border-radius:16px; padding:18px 16px 16px; box-shadow:0 12px 40px #0006; }
+.stop-ask-box h3 { margin:0 0 6px; font-size:1.2rem; font-weight:700; color:#111827; }
+.stop-ask-box p { margin:0 0 12px; font-size:.9rem; line-height:1.5; color:#6b7280; }
+.stop-ask-row { display:flex; align-items:center; gap:12px; padding:12px; margin-bottom:8px; border:1px solid #e5e7eb; border-radius:12px; font-size:1rem; cursor:pointer; }
+.stop-ask-row input { flex:0 0 22px; width:22px; height:22px; accent-color:#14306e; }
+.stop-ask-name { flex:1; min-width:0; font-weight:500; }
+.stop-ask-row b { font-size:.82rem; font-weight:700; white-space:nowrap; }
+.stop-ask-row b.yes { color:#15803d; } .stop-ask-row b.no { color:#b42318; }
+.stop-ask-actions { display:flex; gap:10px; margin-top:14px; }
+.stop-ask-actions button { flex:1; padding:14px 8px; border-radius:12px; font:inherit; font-size:1rem; font-weight:600; cursor:pointer; }
+.stop-ask-actions .cancel { background:#fff; color:#14306e; border:1px solid #cbd5e1; }
+.stop-ask-actions .ok { background:#cc0a12; color:#fff; border:0; }
 /* Menü: gruplu beyaz liste, üst başlık tek beyaz kart */
 .nx-head { border-radius:14px 14px 0 0; }
 #nxBar { background:#fff; color:#14306e; font-weight:600; font-size:.95rem; padding:8px 8px 12px; border-top:0; border-radius:0 0 14px 14px; }
@@ -1114,9 +1128,10 @@ body[data-view="driver"] #liteGpsBtn:disabled { opacity:.75; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '3.0';
+        const APP_VERSION = '3.1';
         const APP_BUILD_DATE = '4 Aralık 2026';
         const APP_CHANGELOG = [
+            ['3.1', ['Sabah seferi başlarken 3. ve 4. durağa uğranıp uğranmayacağı sorulur; seçime göre duraklar atlanır ve yolculara otomatik duyuru gönderilir']],
             ['3.0', ['Şoför ekranı: sefer başlamadıysa başlat düğmesi ve durum kırmızı, durum altında sıradaki/ilk durak bilgisi; marka başlığı kaldırıldı', 'Menü: gruplu beyaz liste görünümü, çizgi ikonlar, sade üst başlık']],
             ['2.9', ['Şoför ekranı ana ekranla uyumlu, sade ve daha büyük yazılı hâle getirildi (çizgi ikonlar, tek bilgi kartı, tek ana ekrana dön düğmesi)']],
             ['2.8', ['Şoför ekranından ana ekrana geçince GPS bağlantısı kopmaz (takip otomatik yeniden bağlanır)', 'Ana ekrana dönüş düğmesi büyütüldü', 'Ana ekranda "Sefer başladı" göstergesi ve ana ekrandan sefer başlatma']],
@@ -1647,6 +1662,78 @@ body[data-view="driver"] #liteGpsBtn:disabled { opacity:.75; }
         }
 
         // Seferi yalnızca başlatan telefon bitirebilir; diğer telefonlarda düğme kilitlidir.
+        // Sabah seferi başlarken 3. ve 4. durağa uğranıp uğranmayacağı sorulur.
+        function askOptionalStops() {
+            return new Promise(resolve => {
+                const items = [3, 4].map(id => ({ id, stop: stopById(id) })).filter(x => x.stop);
+                const wrap = document.createElement('div');
+                wrap.className = 'stop-ask';
+                wrap.setAttribute('role', 'dialog');
+                wrap.setAttribute('aria-modal', 'true');
+                wrap.setAttribute('aria-label', 'Sabah seferi durak seçimi');
+                const box = document.createElement('div');
+                box.className = 'stop-ask-box';
+                const h = document.createElement('h3'); h.textContent = 'Sabah seferi';
+                const p = document.createElement('p'); p.textContent = '3. ve 4. durağa uğranacak mı? Seçiminize göre duraklar atlanır ve yolculara duyuru gönderilir.';
+                box.append(h, p);
+                const state = {};
+                items.forEach(({ id, stop }) => {
+                    const checkbox = document.getElementById('includeStop' + id);
+                    state[id] = checkbox ? checkbox.checked : true;
+                    const row = document.createElement('label');
+                    row.className = 'stop-ask-row';
+                    const input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.checked = state[id];
+                    const text = document.createElement('span');
+                    text.className = 'stop-ask-name';
+                    text.textContent = `${stopNumberLabel(id)}. durak · ${stopDisplayName(stop.name)}`;
+                    const status = document.createElement('b');
+                    const paint = () => { status.textContent = input.checked ? 'Uğranacak' : 'Uğranmayacak'; status.className = input.checked ? 'yes' : 'no'; };
+                    input.addEventListener('change', () => { state[id] = input.checked; paint(); });
+                    paint();
+                    row.append(input, text, status);
+                    box.appendChild(row);
+                });
+                const actions = document.createElement('div');
+                actions.className = 'stop-ask-actions';
+                const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'cancel'; cancel.textContent = 'Vazgeç';
+                const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'ok'; ok.textContent = 'Seferi başlat';
+                actions.append(cancel, ok);
+                box.appendChild(actions);
+                wrap.appendChild(box);
+                const close = value => { document.removeEventListener('keydown', onKey); wrap.remove(); resolve(value); };
+                const onKey = e => { if (e.key === 'Escape') close(null); };
+                document.addEventListener('keydown', onKey);
+                cancel.addEventListener('click', () => close(null));
+                wrap.addEventListener('click', e => { if (e.target === wrap) close(null); });
+                ok.addEventListener('click', () => close({ inc3: items.some(x => x.id === 3) ? state[3] : true, inc4: items.some(x => x.id === 4) ? state[4] : true }));
+                document.body.appendChild(wrap);
+                ok.focus();
+            });
+        }
+
+        // Seçime göre duyuru: hangi durağa uğranacak / uğranmayacak (yolcular Duyuru ekranında ve uyarı olarak görür).
+        async function announceOptionalStops(choice) {
+            try {
+                const label = id => { const st = stopById(id); return st ? `${stopNumberLabel(id)}. durak (${stopDisplayName(st.name)})` : null; };
+                const will = [], wont = [];
+                [[3, choice.inc3], [4, choice.inc4]].forEach(([id, inc]) => { const l = label(id); if (l) (inc ? will : wont).push(l); });
+                const parts = [];
+                if (will.length) parts.push(`${will.join(' ve ')} uğranacak`);
+                if (wont.length) parts.push(`${wont.join(' ve ')} uğranmayacak`);
+                if (!parts.length || !liveDatabase) return;
+                const text = `Sabah seferi başladı. ${parts.join(', ')}.`.slice(0, 300);
+                if (firebaseAuthReady) await firebaseAuthReady;
+                const uid = firebase?.auth?.().currentUser?.uid || null;
+                if (!uid) return;
+                const base = { name: 'Servis', text, at: firebase.database.ServerValue.TIMESTAMP, by: uid };
+                try { await liveDatabase.ref('messages').push({ ...base, type: 'duyuru' }); }
+                catch (_) { await liveDatabase.ref('messages').push({ ...base, type: 'mesaj' }); }
+                try { logTripEvent('duyuru gönderildi', text); } catch (_) {}
+            } catch (error) { console.warn('Duyuru gönderilemedi:', error); }
+        }
+
         async function toggleGPS() {
             if (watchId !== null) {
                 if (!confirm('Seferi bitirmek istiyor musunuz? Sefer sona erdiğinde tüm yolcuların canlı takibi durur.')) return;
@@ -1675,10 +1762,17 @@ body[data-view="driver"] #liteGpsBtn:disabled { opacity:.75; }
                 return;
             }
             // Şoför ve yolcular seferi şifresiz başlatabilir; yanlış dokunuşa karşı onay istenir. Kendi açık seferine devam ederken sorulmaz.
+            let stopChoice = null; // sabah seferinde 3. ve 4. durak seçimi
             {
                 const uid = firebase?.auth?.().currentUser?.uid || null;
                 const ownTripActive = Boolean(lastReceivedTripState?.isActive && uid && lastReceivedTripState.driverUid === uid);
-                if (!ownTripActive && !confirm('Sefer başlatılsın mı? Bu telefonun konumu tüm yolcularla paylaşılacak.')) return;
+                if (!ownTripActive) {
+                    const morning = !todayKey().endsWith('aksam');
+                    if (morning && (stopById(3) || stopById(4))) {
+                        stopChoice = await askOptionalStops();
+                        if (!stopChoice) return;
+                    } else if (!confirm('Sefer başlatılsın mı? Bu telefonun konumu tüm yolcularla paylaşılacak.')) return;
+                }
             }
             // Şoför ekranında yön düğmesi yoktur: 12:00'den önce normal, sonra ters güzergâh otomatik seçilir.
             if (DRIVER_LITE) {
@@ -1688,7 +1782,13 @@ body[data-view="driver"] #liteGpsBtn:disabled { opacity:.75; }
             }
             // Tek düğme hem seferi hem GPS paylaşımını başlatır. 3. ve 4. durak
             // tercihleri "Güzergâh ayarları" bölümünden önceden yapılabilir.
+            if (stopChoice) { // seçim, yön değişiminden sonra uygulanır (ters çevirme onay kutularını sıfırlar)
+                const c3 = document.getElementById('includeStop3'), c4 = document.getElementById('includeStop4');
+                if (c3) c3.checked = stopChoice.inc3;
+                if (c4) c4.checked = stopChoice.inc4;
+            }
             await confirmRouteAndStartGPS();
+            if (stopChoice && watchId !== null) announceOptionalStops(stopChoice);
         }
 
         function cancelRouteSetup() {
