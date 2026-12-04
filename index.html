@@ -744,19 +744,36 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
 .drv-head i { width:104px; }
 .drv-head span { font-size:1.05rem; }
 </style><style>
-/* Şoför ekranı: ana ekrana dönüş düğmesi (sade ve net) */
-.drv-head { flex-wrap:wrap; gap:6px; padding:10px; }
-.drv-head a#liteHome { flex:1 1 100%; width:auto; min-width:0; height:50px; padding:0 16px; gap:10px; border-radius:12px; background:#fff; color:#14306e; font-size:1rem; font-weight:700; letter-spacing:.2px; border:1.5px solid #14306e; box-shadow:none; }
-.drv-head a#liteHome b { font-weight:700; }
-.drv-head a#liteHome svg { width:26px; height:26px; stroke:#14306e; stroke-width:2.6; animation:none; }
+/* Şoför ekranı: ana ekranla uyumlu, sade kart */
+.drv-brand { padding:14px 0 12px; }
+.drv-head { display:block; background:#fff; border:1px solid #d5d9e0; border-bottom:0; border-radius:14px 14px 0 0; padding:12px 12px 0; }
+.drv-head a#liteHome { display:flex; align-items:center; justify-content:flex-start; gap:12px; width:auto; min-width:0; height:auto; padding:12px 14px; border-radius:12px; background:#fff; color:#14306e; border:1px solid #cbd5e1; box-shadow:none; font-size:1.05rem; font-weight:500; line-height:1.3; text-align:left; text-decoration:none; }
+.drv-head a#liteHome svg { flex:0 0 24px; width:24px; height:24px; fill:none; stroke:#14306e; stroke-width:2.4; animation:none; }
+.drv-head a#liteHome span { flex:1; min-width:0; font-size:inherit; font-weight:500; color:inherit; text-align:left; }
+.drv-head a#liteHome b { display:block; font-weight:500; }
+.drv-head a#liteHome small { display:block; font-size:.8rem; font-weight:400; color:#6b7280; margin-top:1px; }
 .drv-head a#liteHome:active { transform:none; background:#eef2fa; box-shadow:none; }
 .drv-head i { display:none; }
-.drv-head span { flex:1 1 100%; font-size:.95rem; color:#4b5563; font-weight:600; }
-.drv-home2 { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px 8px; margin:4px 0 14px; padding:12px 14px; border-radius:12px; background:transparent; color:#14306e; text-decoration:none; font-size:.95rem; font-weight:700; border:1px solid #cbd5e1; box-shadow:none; }
-.drv-home2 svg { width:22px; height:22px; fill:none; stroke:#14306e; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
-.drv-home2 small { flex:1 1 100%; font-size:.72rem; font-weight:500; color:#6b7280; text-align:center; }
-.drv-home2:active { background:#eef2fa; }
-
+.drv-body { background:#fff; border:1px solid #d5d9e0; border-top:0; border-radius:0 0 14px 14px; padding:0 12px 12px; box-shadow:none; text-align:center; }
+.drv-body::before { content:''; display:block; height:1px; background:#e5e7eb; margin:12px 0; }
+body[data-view="driver"] #liteGpsBtn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:0; padding:22px 10px; margin:0 0 12px; border-radius:12px; font-size:1.25rem; font-weight:500; border:0 !important; box-shadow:none !important; }
+body[data-view="driver"] #liteGpsBtn.btn-green { background:#14306e !important; color:#fff !important; }
+body[data-view="driver"] #liteGpsBtn.btn-red { background:#b42318 !important; color:#fff !important; }
+body[data-view="driver"] #liteGpsBtn svg { flex:0 0 22px; width:22px; height:22px; fill:currentColor; stroke:none; }
+body[data-view="driver"] #liteGpsBtn:disabled { opacity:.6; }
+.drv-st { border:1px solid #e5e7eb; border-radius:12px; padding:2px 14px; font-size:.97rem; text-align:left; }
+.drv-st > div { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; }
+.drv-st > div[hidden] { display:none; }
+.drv-st > div + div { border-top:1px solid #eef0f3; }
+.drv-st > div > span { color:#6b7280; white-space:nowrap; }
+.drv-st > div > b { font-weight:500; text-align:right; }
+.drv-note { font-size:.8rem; color:#6b7280; text-align:center; line-height:1.55; margin:12px 4px 0; }
+.drv-note:empty { display:none; }
+/* Şoför / plaka / telefon kartı: ikonlar çizgi stilinde, kart beyaz */
+#serviceInfoBar.has { background:#fff !important; border:1px solid #d5d9e0 !important; font-size:.95rem; justify-content:center; }
+#serviceInfoBar .si-ic { width:18px; height:18px; fill:none; stroke:#6b7280; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; margin-right:4px; }
+#serviceInfoBar > a { display:flex !important; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:2px; padding:8px 0 0 !important; border:0 !important; border-top:1px solid #e5e7eb !important; border-radius:0 !important; background:none !important; color:#14306e !important; font-size:1rem; font-weight:500; }
+#serviceInfoBar > a .si-ic { stroke:#14306e; margin:0; }
 /* Ana ekran: sefer göstergesi (yalnızca yazı + yeşil yanıp sönen rozet) */
 #nxTrip { --dot:#16a34a; display:flex; align-items:center; justify-content:center; gap:10px; width:max-content; max-width:100%; margin:12px auto 0; padding:9px 18px; border-radius:999px; background:#fff; color:#111827; text-decoration:none; border:1px solid #d5d9e0; box-shadow:0 2px 10px #0b1f4d1f; }
 #nxTrip[hidden] { display:none; }
@@ -854,16 +871,17 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
     <!-- Şoför ekranı (adres sonuna ?sofor eklenince): yalnızca seferi başlat / bitir -->
     <div id="driverLite" class="driver-lite-panel" style="display:none;">
         <div class="drv-brand"><h1>ŞENTEPE</h1><p>SERVİS CEP'TE</p></div>
-        <div class="drv-head"><a id="liteHome" href="./" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg><b>ANA EKRANA DÖN</b></a><span>Şoför Ekranı</span></div>
+        <div class="drv-head"><a id="liteHome" href="./" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg><span><b>Ana ekrana dön</b><small>Sefer kapanmaz, konum paylaşımı sürer</small></span></a></div>
         <div class="drv-body">
-        <button id="liteGpsBtn" class="btn btn-green" onclick="toggleGPS()">🚌 SEFERİ BAŞLAT</button>
-        <div id="liteDirection" class="driver-lite-next" style="font-weight:700;margin:0 0 6px;"></div>
-        <div id="liteStatus" class="driver-lite-status">Sefer başlamadı</div>
-        <div id="liteNext" class="driver-lite-next"></div>
-        <div id="liteHandoff" class="driver-lite-next"></div>
-        <div id="liteWake" class="driver-lite-next"></div>
-        <a id="liteHome2" class="drv-home2" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Ana ekrana dön<small>Sefer kapanmaz, konum paylaşımı sürer</small></a>
-        <div class="rsvp-note">Seferi başlattıktan sonra bu ekranı açık tutun ve ekranı kilitlemeyin. İlk durak tamamlanınca bir yolcu seferi devralırsa paylaşımınız kendiliğinden durur.</div>
+        <button id="liteGpsBtn" class="btn btn-green" onclick="toggleGPS()">SEFERİ BAŞLAT</button>
+        <div class="drv-st">
+            <div><span>Yön</span><b id="liteDirection"></b></div>
+            <div><span>Durum</span><b id="liteStatus">Sefer başlamadı</b></div>
+            <div id="liteNextRow" hidden><span>Sıradaki</span><b id="liteNext"></b></div>
+        </div>
+        <p id="liteHandoff" class="drv-note"></p>
+        <p id="liteWake" class="drv-note"></p>
+        <p class="drv-note">Seferi başlattıktan sonra ekranı kilitlemeyin. İlk durak tamamlanınca bir yolcu seferi devralırsa paylaşımınız kendiliğinden durur.</p>
         </div>
     </div>
 
@@ -1075,9 +1093,10 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '2.8';
+        const APP_VERSION = '2.9';
         const APP_BUILD_DATE = '4 Aralık 2026';
         const APP_CHANGELOG = [
+            ['2.9', ['Şoför ekranı ana ekranla uyumlu, sade ve daha büyük yazılı hâle getirildi (çizgi ikonlar, tek bilgi kartı, tek ana ekrana dön düğmesi)']],
             ['2.8', ['Şoför ekranından ana ekrana geçince GPS bağlantısı kopmaz (takip otomatik yeniden bağlanır)', 'Ana ekrana dönüş düğmesi büyütüldü', 'Ana ekranda "Sefer başladı" göstergesi ve ana ekrandan sefer başlatma']],
             ['2.7', ['Yemek listesi: ana ekrandaki çatal kaşık simgesinden açılır']],
             ['2.6', ['Ana ekranda uygulamayı o anda açık tutan kişi sayısı']],
@@ -3213,7 +3232,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             const entry = messages[state];
             const lw = document.getElementById('liteWake');
             if (lw) {
-                lw.textContent = entry ? entry[0] : '';
+                lw.textContent = entry ? entry[0].replace(/[\p{Extended_Pictographic}\uFE0F]+\s*/gu, '') : '';
                 lw.style.color = entry ? entry[1] : '';
             }
             if (!entry) { el.style.display = 'none'; el.textContent = ''; return; }
@@ -4018,20 +4037,37 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             if (!DRIVER_LITE) return;
             const g = $id('gpsBtn'), lb = $id('liteGpsBtn');
             if (!g || !lb) return;
-            lb.textContent = g.textContent;
+            const noEmoji = t => String(t || '').replace(/[\p{Extended_Pictographic}\uFE0F]+/gu, '').trim();
+            const isEnd = g.classList.contains('btn-red');
+            const label = noEmoji(g.textContent);
+            const sig = (isEnd ? '1' : '0') + label;
+            if (lb.dataset.sig !== sig) { // düğme içeriği yalnızca değişince yeniden kurulur
+                lb.dataset.sig = sig;
+                const ns = 'http://www.w3.org/2000/svg';
+                const icon = document.createElementNS(ns, 'svg');
+                icon.setAttribute('viewBox', '0 0 24 24');
+                icon.setAttribute('aria-hidden', 'true');
+                const path = document.createElementNS(ns, 'path');
+                path.setAttribute('d', isEnd ? 'M6 6h12v12H6z' : 'M8 5.5v13l11-6.5z');
+                icon.appendChild(path);
+                lb.replaceChildren(icon, document.createTextNode(label));
+            }
             lb.className = g.className;
             lb.disabled = g.disabled;
             lb.style.opacity = g.style.opacity;
             const gs = $id('gpsStatusText'), ls = $id('liteStatus');
-            if (gs && ls) { ls.textContent = gs.textContent; ls.style.color = gs.style.color; }
+            if (gs && ls) { ls.textContent = noEmoji(gs.textContent); ls.style.color = gs.style.color; }
             const dir = $id('liteDirection');
             if (dir) {
                 const rev = watchId !== null ? routeDirection === 'reverse' : todayKey().endsWith('aksam');
-                dir.textContent = rev ? '🌙 Akşam seferi · ters güzergâh' : '☀️ Sabah seferi · normal güzergâh';
+                dir.textContent = rev ? 'Akşam · ters güzergâh' : 'Sabah · normal güzergâh';
             }
-            $id('liteHome').style.visibility = 'visible'; $id('liteHome2').style.visibility = 'visible'; // ana sayfaya sayfa yenilenmeden dönülür, GPS takibi sürer
-            const next = $id('liteNext');
-            if (next) next.textContent = watchId !== null ? `Sıradaki durak: ${stops[activeStopIndex]?.name || 'güzergâh tamamlandı'}` : '';
+            $id('liteHome').style.visibility = 'visible'; // ana sayfaya sayfa yenilenmeden dönülür, GPS takibi sürer
+            const nextRow = $id('liteNextRow'), next = $id('liteNext');
+            if (nextRow && next) {
+                nextRow.hidden = watchId === null;
+                next.textContent = watchId !== null ? (stops[activeStopIndex]?.name || 'Güzergâh tamamlandı') : '';
+            }
             const hand = $id('liteHandoff');
             if (hand) hand.textContent = (watchId !== null && lastReceivedTripState?.handoverOpen) ? 'İlk durak tamamlandı. Yolcu seferi devralabilir.' : '';
         }
@@ -4079,25 +4115,43 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             bar.replaceChildren();
             const { driverName, plate, phone } = serviceInfo[shift];
             if (!driverName && !plate && !phone) { bar.style.display = 'none'; bar.classList.remove('has'); return; }
-            const addText = (label, value) => {
+            const ICONS = {
+                moon: 'M12 3a6 6 0 0 0 9 9a9 9 0 1 1 -9 -9',
+                sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0 -8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',
+                user: 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0 -8M5 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1',
+                bus: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10H4zM4 11h16M7 20v-4M17 20v-4',
+                phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'
+            };
+            const icon = name => {
+                const ns = 'http://www.w3.org/2000/svg';
+                const svg = document.createElementNS(ns, 'svg');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('class', 'si-ic');
+                svg.setAttribute('aria-hidden', 'true');
+                const path = document.createElementNS(ns, 'path');
+                path.setAttribute('d', ICONS[name]);
+                svg.appendChild(path);
+                return svg;
+            };
+            const addText = (iconName, label, value) => {
                 const span = document.createElement('span');
-                span.append(`${label} `);
+                span.append(icon(iconName), label ? `${label} ` : '');
                 const b = document.createElement('b');
                 b.textContent = value;
                 span.appendChild(b);
                 bar.appendChild(span);
             };
             const tag = document.createElement('span');
-            tag.style.cssText = 'color:var(--text-sub); font-size:.72rem; font-weight:700;';
-            tag.textContent = shift === 'aksam' ? '🌙 Akşam' : '☀️ Sabah';
+            tag.style.cssText = 'color:var(--text-sub); font-size:.85rem; font-weight:700;';
+            tag.append(icon(shift === 'aksam' ? 'moon' : 'sun'), shift === 'aksam' ? 'Akşam' : 'Sabah');
             bar.appendChild(tag);
-            if (driverName) addText('👤 Şoför:', driverName);
-            if (plate) addText('🚌 Plaka:', plate);
+            if (driverName) addText('user', 'Şoför:', driverName);
+            if (plate) addText('bus', 'Plaka:', plate);
             const digits = phone.replace(/[^0-9+]/g, '');
             if (digits.length >= 7) {
                 const a = document.createElement('a');
                 a.href = `tel:${digits}`;
-                a.textContent = `📞 ${phone}`;
+                a.append(icon('phone'), phone);
                 a.setAttribute('aria-label', `Şoförü ara: ${phone}`);
                 bar.appendChild(a);
             }
@@ -4572,7 +4626,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
         });
         $id('nxQ').addEventListener('input', () => render(true));
         window.addEventListener('popstate', e => show(e.state?.v || (DRIVER_LITE ? 'driver' : 'home')));
-        if (DRIVER_LITE) ['liteHome', 'liteHome2'].forEach(id => $id(id).addEventListener('click', e => { e.preventDefault(); go('home'); }));
+        if (DRIVER_LITE) $id('liteHome').addEventListener('click', e => { e.preventDefault(); go('home'); });
         setInterval(() => { syncMine(); render(false); if (view !== 'home') $id('nxBar').textContent = barText(); }, 1000);
         history.replaceState({ v: DRIVER_LITE ? 'driver' : 'home' }, '');
         show(DRIVER_LITE ? 'driver' : 'home');
