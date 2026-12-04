@@ -737,6 +737,12 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
 #nxWText { display:none !important; }
 #nxHome h1 { padding-top:30px; }
 #nxHome p { margin-bottom:11vh; }
+</style><style>
+.drv-head a#liteHome { width:auto; min-width:104px; height:44px; padding:0 14px 0 10px; display:flex; align-items:center; justify-content:center; gap:6px; border-radius:22px; background:#cc0a12; color:#fff; font-size:.92rem; font-weight:800; line-height:1; box-shadow:0 3px 0 #8f0509; }
+.drv-head a#liteHome svg { width:22px; height:22px; fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.drv-head a#liteHome:active { transform:translateY(2px); box-shadow:0 1px 0 #8f0509; }
+.drv-head i { width:104px; }
+.drv-head span { font-size:1.05rem; }
 </style></head>
 <body>
     <div id="nxHome" class="nx">
@@ -824,7 +830,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
     <!-- Şoför ekranı (adres sonuna ?sofor eklenince): yalnızca seferi başlat / bitir -->
     <div id="driverLite" class="driver-lite-panel" style="display:none;">
         <div class="drv-brand"><h1>ŞENTEPE</h1><p>SERVİS CEP'TE</p></div>
-        <div class="drv-head"><a id="liteHome" href="./" aria-label="Ana ekrana dön">‹</a><span>Şoför Ekranı</span><i></i></div>
+        <div class="drv-head"><a id="liteHome" href="./" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Ana Sayfa</a><span>Şoför Ekranı</span><i></i></div>
         <div class="drv-body">
         <button id="liteGpsBtn" class="btn btn-green" onclick="toggleGPS()">🚌 SEFERİ BAŞLAT</button>
         <div id="liteDirection" class="driver-lite-next" style="font-weight:700;margin:0 0 6px;"></div>
@@ -3967,7 +3973,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
                 const rev = watchId !== null ? routeDirection === 'reverse' : todayKey().endsWith('aksam');
                 dir.textContent = rev ? '🌙 Akşam seferi · ters güzergâh' : '☀️ Sabah seferi · normal güzergâh';
             }
-            $id('liteHome').style.visibility = watchId !== null ? 'hidden' : 'visible'; // sefer sürerken sayfadan çıkılmasın
+            $id('liteHome').style.visibility = 'visible'; // ana sayfaya sayfa yenilenmeden dönülür, GPS takibi sürer
             const next = $id('liteNext');
             if (next) next.textContent = watchId !== null ? `Sıradaki durak: ${stops[activeStopIndex]?.name || 'güzergâh tamamlandı'}` : '';
             const hand = $id('liteHandoff');
@@ -4232,8 +4238,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
     // ---- Yeni ana ekran ve "Servis Nerede?" (mevcut sefer koduna dokunmaz) ----
     (function () {
         'use strict';
-        if (DRIVER_LITE) return;
-        const TITLES = { yemek: 'Yemek Listesi', msg: 'Duyuru / Mesaj', send: 'Durak Konumu Gönder', find: 'Servis Nerede?', track: 'Servis Nerede?', map: 'Güzergâh Haritası', rsvp: 'Varım / Yokum', notify: 'Bildirimler', share: 'Servis Paylaşımı', manage: 'Durak Yönetimi', menu: 'Menü' };
+        const TITLES = { driver: 'Şoför Ekranı', yemek: 'Yemek Listesi', msg: 'Duyuru / Mesaj', send: 'Durak Konumu Gönder', find: 'Servis Nerede?', track: 'Servis Nerede?', map: 'Güzergâh Haritası', rsvp: 'Varım / Yokum', notify: 'Bildirimler', share: 'Servis Paylaşımı', manage: 'Durak Yönetimi', menu: 'Menü' };
         let view = 'home', tab = 'all', myPos = null, nearNote = '', sig = '';
         let favs = loadJsonList('sentepe_fav_stops').map(String), past = loadJsonList('sentepe_past_stops').map(String);
 
@@ -4398,6 +4403,11 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
         function show(next) {
             view = next;
             document.body.dataset.view = view;
+            if (DRIVER_LITE) { // şoför ekranı ile ana sayfa aynı sayfada değişir; sayfa yenilenmez, GPS takibi kesilmez
+                document.body.classList.toggle('driver-lite', next === 'driver');
+                const dl = document.getElementById('driverLite');
+                if (dl) dl.style.display = next === 'driver' ? 'block' : 'none';
+            }
             setSub(sub);
             syncMine();
             $id('nxTitle').textContent = TITLES[view] || '';
@@ -4504,10 +4514,12 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             }
         });
         $id('nxQ').addEventListener('input', () => render(true));
-        window.addEventListener('popstate', e => show(e.state?.v || 'home'));
+        window.addEventListener('popstate', e => show(e.state?.v || (DRIVER_LITE ? 'driver' : 'home')));
+        if (DRIVER_LITE) $id('liteHome').addEventListener('click', e => { e.preventDefault(); go('home'); });
         setInterval(() => { syncMine(); render(false); if (view !== 'home') $id('nxBar').textContent = barText(); }, 1000);
-        history.replaceState({ v: 'home' }, '');
-        show('home');
+        history.replaceState({ v: DRIVER_LITE ? 'driver' : 'home' }, '');
+        show(DRIVER_LITE ? 'driver' : 'home');
+        window.goToView = go;
     })();
     </script>
 <script>
@@ -4518,8 +4530,13 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
         const button = document.getElementById('nxDriver');
         function sync() {
             const live = lastReceivedTripState?.isActive === true && !isTripStaleLocal(lastReceivedTripState);
-            button.hidden = DRIVER_LITE || live;
+            button.hidden = DRIVER_LITE ? false : live;
+            const label = button.querySelector('span')?.firstChild;
+            if (label) label.nodeValue = DRIVER_LITE ? 'Şoför Ekranına Dön' : 'Seferi Başlat';
+            const sub = document.getElementById('nxDriverSub');
+            if (sub && DRIVER_LITE) sub.textContent = watchId !== null ? 'Sefer devam ediyor' : '';
         }
+        if (DRIVER_LITE) button.addEventListener('click', e => { e.preventDefault(); window.goToView('driver'); });
         sync();
         setInterval(sync, 1000);
     })();
@@ -4527,7 +4544,6 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
 <script>
     // Tarih (Türkiye saati) ve Şentepe için hava sıcaklığı (Open-Meteo, anahtar gerektirmez)
     (function () {
-        if (DRIVER_LITE) return;
         const el = id => document.getElementById(id);
         const day = options => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', ...options }).format(new Date());
         function showDate() {
