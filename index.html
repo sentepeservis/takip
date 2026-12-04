@@ -743,11 +743,35 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
 .drv-head a#liteHome:active { transform:translateY(2px); box-shadow:0 1px 0 #8f0509; }
 .drv-head i { width:104px; }
 .drv-head span { font-size:1.05rem; }
+</style><style>
+/* Şoför ekranı: ana ekrana dönüş düğmesi (sade ve net) */
+.drv-head { flex-wrap:wrap; gap:6px; padding:10px; }
+.drv-head a#liteHome { flex:1 1 100%; width:auto; min-width:0; height:50px; padding:0 16px; gap:10px; border-radius:12px; background:#fff; color:#14306e; font-size:1rem; font-weight:700; letter-spacing:.2px; border:1.5px solid #14306e; box-shadow:none; }
+.drv-head a#liteHome b { font-weight:700; }
+.drv-head a#liteHome svg { width:26px; height:26px; stroke:#14306e; stroke-width:2.6; animation:none; }
+.drv-head a#liteHome:active { transform:none; background:#eef2fa; box-shadow:none; }
+.drv-head i { display:none; }
+.drv-head span { flex:1 1 100%; font-size:.95rem; color:#4b5563; font-weight:600; }
+.drv-home2 { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px 8px; margin:4px 0 14px; padding:12px 14px; border-radius:12px; background:transparent; color:#14306e; text-decoration:none; font-size:.95rem; font-weight:700; border:1px solid #cbd5e1; box-shadow:none; }
+.drv-home2 svg { width:22px; height:22px; fill:none; stroke:#14306e; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.drv-home2 small { flex:1 1 100%; font-size:.72rem; font-weight:500; color:#6b7280; text-align:center; }
+.drv-home2:active { background:#eef2fa; }
+
+/* Ana ekran: sefer göstergesi (yalnızca yazı + yeşil yanıp sönen rozet) */
+#nxTrip { --dot:#16a34a; display:flex; align-items:center; justify-content:center; gap:10px; width:max-content; max-width:100%; margin:12px auto 0; padding:9px 18px; border-radius:999px; background:#fff; color:#111827; text-decoration:none; border:1px solid #d5d9e0; box-shadow:0 2px 10px #0b1f4d1f; }
+#nxTrip[hidden] { display:none; }
+#nxTrip i { flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--dot); animation:nxBlink 1.2s ease-in-out infinite; }
+#nxTrip strong { font-size:.95rem; font-weight:700; letter-spacing:.2px; }
+#nxTrip.warn { --dot:#dc2626; }
+@keyframes nxBlink { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.25; transform:scale(.8); } }
+/* "Seferi Başlat" düğmesi sefer sürerken sakin bir yeşil nokta alır */
+.nx-start.driving b { background:#15803d; box-shadow:none; }
 </style></head>
 <body>
     <div id="nxHome" class="nx">
         <div id="nxDay"><div><b id="nxDayDate"></b><small id="nxDayName"></small></div><div id="nxWeather" hidden><span id="nxWIcon" aria-hidden="true"></span><div><b id="nxTemp"></b><small id="nxWText"></small></div></div></div>
         <div id="nxOnline" role="status" hidden><i aria-hidden="true"></i><span id="nxOnlineText"></span></div>
+        <a id="nxTrip" href="?sofor" role="status" aria-live="polite" hidden><i aria-hidden="true"></i><strong id="nxTripTitle">Sefer Başladı</strong></a>
         
         <h1>ŞENTEPE</h1><p>SERVİS CEP'TE</p>
         <button id="nxNews" data-go="msg" hidden></button>
@@ -797,7 +821,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
     <div id="nxMenu" class="nx">
         <button class="btn btn-blue" data-go="yemek">Yemek Listesi</button>
         <button class="btn btn-blue" data-act="walk">Durağa Nasıl Giderim?</button>
-        <button class="btn btn-blue" onclick="location.search = '?sofor'">Seferi başlat</button>
+        <button class="btn btn-blue" onclick="if (typeof DRIVER_LITE !== 'undefined' && DRIVER_LITE) { window.goToView('driver'); } else if (watchId === null) { location.search = '?sofor'; } else { window.goToView('track'); }">Seferi başlat</button>
         <div class="nx-menuh">Şoför ve Yönetici</div>
         <button class="btn btn-red" onclick="adminEndTrip()">Seferi sonlandır (yönetici)</button>
         <button class="btn btn-blue" data-go="share">Servis paylaşımı</button>
@@ -830,7 +854,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
     <!-- Şoför ekranı (adres sonuna ?sofor eklenince): yalnızca seferi başlat / bitir -->
     <div id="driverLite" class="driver-lite-panel" style="display:none;">
         <div class="drv-brand"><h1>ŞENTEPE</h1><p>SERVİS CEP'TE</p></div>
-        <div class="drv-head"><a id="liteHome" href="./" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Ana Sayfa</a><span>Şoför Ekranı</span><i></i></div>
+        <div class="drv-head"><a id="liteHome" href="./" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg><b>ANA EKRANA DÖN</b></a><span>Şoför Ekranı</span></div>
         <div class="drv-body">
         <button id="liteGpsBtn" class="btn btn-green" onclick="toggleGPS()">🚌 SEFERİ BAŞLAT</button>
         <div id="liteDirection" class="driver-lite-next" style="font-weight:700;margin:0 0 6px;"></div>
@@ -838,6 +862,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
         <div id="liteNext" class="driver-lite-next"></div>
         <div id="liteHandoff" class="driver-lite-next"></div>
         <div id="liteWake" class="driver-lite-next"></div>
+        <a id="liteHome2" class="drv-home2" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Ana ekrana dön<small>Sefer kapanmaz, konum paylaşımı sürer</small></a>
         <div class="rsvp-note">Seferi başlattıktan sonra bu ekranı açık tutun ve ekranı kilitlemeyin. İlk durak tamamlanınca bir yolcu seferi devralırsa paylaşımınız kendiliğinden durur.</div>
         </div>
     </div>
@@ -1050,9 +1075,10 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '2.7';
+        const APP_VERSION = '2.8';
         const APP_BUILD_DATE = '4 Aralık 2026';
         const APP_CHANGELOG = [
+            ['2.8', ['Şoför ekranından ana ekrana geçince GPS bağlantısı kopmaz (takip otomatik yeniden bağlanır)', 'Ana ekrana dönüş düğmesi büyütüldü', 'Ana ekranda "Sefer başladı" göstergesi ve ana ekrandan sefer başlatma']],
             ['2.7', ['Yemek listesi: ana ekrandaki çatal kaşık simgesinden açılır']],
             ['2.6', ['Ana ekranda uygulamayı o anda açık tutan kişi sayısı']],
             ['2.5', ['Yeni arka plan görseli; yazıların okunması için koyu katman eklendi']],
@@ -1575,7 +1601,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             logTripEvent('sefer devralındı', `Sıradaki durak: ${stops[activeStopIndex]?.name || '-'}`);
             setGpsUi(true, 'GPS etkin, konum bekleniyor…');
             requestWakeLock();
-            watchId = navigator.geolocation.watchPosition(onGPSUpdate, onGPSError, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
+            startGpsWatch();
             updateDriverControlAvailability(lastReceivedTripState);
         }
 
@@ -1691,11 +1717,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             logTripEvent(resumingOwnTrip ? 'sefere devam edildi' : 'sefer başladı', `Sıradaki durak: ${stops[activeStopIndex]?.name || '-'}`);
             setGpsUi(true, 'GPS etkin, konum bekleniyor…');
             requestWakeLock();
-            watchId = navigator.geolocation.watchPosition(onGPSUpdate, onGPSError, {
-                enableHighAccuracy: true,
-                maximumAge: 2000,
-                timeout: 15000
-            });
+            startGpsWatch();
             updateDriverControlAvailability(lastReceivedTripState);
         }
 
@@ -1787,7 +1809,39 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             try { localStorage.setItem('sentepe_active_stop_index', String(activeStopIndex)); } catch (_) {}
         }
 
+        // ---- GPS bağlantısını canlı tutma ----
+        // Ekran değişince / uygulama arka plandan dönünce tarayıcılar watchPosition'ı sessizce durdurabilir.
+        // Sefer sürerken takip yeniden kurulur; konum 20 sn gelmezse de otomatik yeniden bağlanır.
+        let lastGpsFixAt = 0, lastGpsRestartAt = 0;
+        const GPS_WATCH_OPTIONS = { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 };
+        function startGpsWatch() {
+            watchId = navigator.geolocation.watchPosition(onGPSUpdate, onGPSError, GPS_WATCH_OPTIONS);
+            lastGpsFixAt = Date.now();
+        }
+        function restartGpsWatch(reason) {
+            if (watchId === null || !isDriverDevice || !navigator.geolocation) return;
+            try { navigator.geolocation.clearWatch(watchId); } catch (_) {}
+            lastGpsRestartAt = Date.now();
+            startGpsWatch();
+            try { logTripEvent('GPS yeniden bağlandı', reason || ''); } catch (_) {}
+            if (document.visibilityState === 'visible' && typeof requestWakeLock === 'function') requestWakeLock();
+        }
+        window.ensureGpsAlive = function (reason, maxSilenceMs) {
+            if (watchId === null || !isDriverDevice) return;
+            if (Date.now() - lastGpsFixAt > (maxSilenceMs ?? 8000)) restartGpsWatch(reason);
+        };
+        setInterval(() => {
+            if (watchId === null || !isDriverDevice || document.visibilityState !== 'visible') return;
+            if (Date.now() - lastGpsFixAt > 20000 && Date.now() - lastGpsRestartAt > 20000) restartGpsWatch('sinyal kesildi');
+        }, 5000);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') setTimeout(() => window.ensureGpsAlive('uygulamaya dönüldü', 3000), 300);
+        });
+        window.addEventListener('pageshow', () => setTimeout(() => window.ensureGpsAlive('sayfa geri yüklendi', 3000), 300));
+        window.addEventListener('online', () => window.ensureGpsAlive('internet geri geldi', 3000));
+
         function onGPSUpdate(position) {
+            lastGpsFixAt = Date.now();
             const lat = Number(position.coords.latitude);
             const lng = Number(position.coords.longitude);
             const accuracy = Number(position.coords.accuracy);
@@ -1805,16 +1859,18 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             setLastGpsUpdate(gpsTimestamp, true);
             publishDriverLocation({ lat, lng, timestamp: gpsTimestamp, speedKmh: Number.isFinite(speedMps) && speedMps >= 0 ? Math.round(speedMps * 3.6) : null, accuracyM: lastAccuracy, isActive: true });
 
-            if (!userMarker) {
-                userMarker = L.marker(userPos, { icon: serviceBusIcon(), zIndexOffset: 1000 }).addTo(map).bindPopup('Servisin konumu (sizin telefonunuz)');
-            } else {
-                userMarker.setLatLng(userPos);
-            }
-
-            if (!hasCenteredOnUser) {
-                map.setView(userPos, Math.max(map.getZoom(), 15));
-                hasCenteredOnUser = true;
-            }
+            // Harita ekranda gizliyken (şoför ekranı / ana sayfa) Leaflet hata verebilir; konum akışı bundan etkilenmesin.
+            try {
+                if (!userMarker) {
+                    userMarker = L.marker(userPos, { icon: serviceBusIcon(), zIndexOffset: 1000 }).addTo(map).bindPopup('Servisin konumu (sizin telefonunuz)');
+                } else {
+                    userMarker.setLatLng(userPos);
+                }
+                if (!hasCenteredOnUser && map.getSize().x > 0) {
+                    map.setView(userPos, Math.max(map.getZoom(), 15));
+                    hasCenteredOnUser = true;
+                }
+            } catch (mapError) { console.warn('Harita güncellenemedi:', mapError); }
 
             // Çok zayıf GPS sabitlemelerinde yanlış durağa yaklaşıldı uyarısını engelle.
             const status = lastAccuracy === null
@@ -3973,7 +4029,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
                 const rev = watchId !== null ? routeDirection === 'reverse' : todayKey().endsWith('aksam');
                 dir.textContent = rev ? '🌙 Akşam seferi · ters güzergâh' : '☀️ Sabah seferi · normal güzergâh';
             }
-            $id('liteHome').style.visibility = 'visible'; // ana sayfaya sayfa yenilenmeden dönülür, GPS takibi sürer
+            $id('liteHome').style.visibility = 'visible'; $id('liteHome2').style.visibility = 'visible'; // ana sayfaya sayfa yenilenmeden dönülür, GPS takibi sürer
             const next = $id('liteNext');
             if (next) next.textContent = watchId !== null ? `Sıradaki durak: ${stops[activeStopIndex]?.name || 'güzergâh tamamlandı'}` : '';
             const hand = $id('liteHandoff');
@@ -4420,6 +4476,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
             if (view === 'send') renderSend();
             if (view === 'msg') renderMessages();
             window.scrollTo(0, 0);
+            if (window.ensureGpsAlive) window.ensureGpsAlive('ekran değişti', 6000);
             // Gizliyken ölçülemeyen harita, görünür olunca yeniden boyutlandırılır.
             if (['track', 'map', 'manage'].includes(view)) setTimeout(() => {
                 if (!map) return;
@@ -4515,7 +4572,7 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
         });
         $id('nxQ').addEventListener('input', () => render(true));
         window.addEventListener('popstate', e => show(e.state?.v || (DRIVER_LITE ? 'driver' : 'home')));
-        if (DRIVER_LITE) $id('liteHome').addEventListener('click', e => { e.preventDefault(); go('home'); });
+        if (DRIVER_LITE) ['liteHome', 'liteHome2'].forEach(id => $id(id).addEventListener('click', e => { e.preventDefault(); go('home'); }));
         setInterval(() => { syncMine(); render(false); if (view !== 'home') $id('nxBar').textContent = barText(); }, 1000);
         history.replaceState({ v: DRIVER_LITE ? 'driver' : 'home' }, '');
         show(DRIVER_LITE ? 'driver' : 'home');
@@ -4528,15 +4585,49 @@ body[data-view="driver"] #liteGpsBtn.btn-green { border:2px solid #cc0a12; box-s
 <script>
     (function () {
         const button = document.getElementById('nxDriver');
+        const banner = document.getElementById('nxTrip');
         function sync() {
             const live = lastReceivedTripState?.isActive === true && !isTripStaleLocal(lastReceivedTripState);
+            const driving = watchId !== null && isDriverDevice;
+            // Ana ekran düğmesi
             button.hidden = DRIVER_LITE ? false : live;
+            button.classList.toggle('driving', driving);
             const label = button.querySelector('span')?.firstChild;
-            if (label) label.nodeValue = DRIVER_LITE ? 'Şoför Ekranına Dön' : 'Seferi Başlat';
             const sub = document.getElementById('nxDriverSub');
-            if (sub && DRIVER_LITE) sub.textContent = watchId !== null ? 'Sefer devam ediyor' : '';
+            if (label) label.nodeValue = driving ? 'Sefer Devam Ediyor' : 'Seferi Başlat';
+            if (sub) sub.textContent = driving ? 'Şoför ekranına dönmek için dokunun'
+                : (new Date().getHours() < 12 ? 'Sabah seferi' : 'Akşam seferi');
+            // Sefer göstergesi
+            if (banner) {
+                if (driving) {
+                    banner.className = Date.now() - lastGpsFixAt > 30000 ? 'warn' : ''; // 30 sn konum yoksa rozet kırmızı
+                    document.getElementById('nxTripTitle').textContent = 'Sefer Başladı';
+                    banner.hidden = false;
+                } else if (live) {
+                    banner.className = '';
+                    document.getElementById('nxTripTitle').textContent = 'Sefer Başladı';
+                    banner.hidden = false;
+                } else banner.hidden = true;
+            }
         }
-        if (DRIVER_LITE) button.addEventListener('click', e => { e.preventDefault(); window.goToView('driver'); });
+        async function startFromHome(e) {
+            if (watchId !== null) { // sefer sürüyor: şoför ekranına dön
+                if (DRIVER_LITE) { e.preventDefault(); window.goToView('driver'); }
+                else { e.preventDefault(); window.goToView('track'); }
+                return;
+            }
+            if (DRIVER_LITE) { // ana ekrandan doğrudan seferi başlat; sayfa yenilenmez
+                e.preventDefault();
+                await toggleGPS();
+                sync();
+            } // şoför ekranında değilse bağlantı ?sofor adresine gider
+        }
+        button.addEventListener('click', startFromHome);
+        if (banner) banner.addEventListener('click', e => {
+            e.preventDefault();
+            if (watchId !== null && DRIVER_LITE) window.goToView('driver');
+            else window.goToView('track');
+        });
         sync();
         setInterval(sync, 1000);
     })();
