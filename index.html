@@ -881,6 +881,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
         <div class="nx-menuh">Genel</div>
         <div class="nx-grp">
             <button class="nx-r" data-go="yemek"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 6-4 9h4"/></svg></span><span class="tx">Yemek listesi</span></button>
+            <button class="nx-r" id="walkTimerBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></span><span class="tx">Yürüyüş sayacı (evden durağa)</span></button>
             <button class="nx-r" data-act="walk"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4a1 1 0 1 0 0 2a1 1 0 0 0 0-2M7 21l3-4M16 21l-2-4l-3-3l1-6M6 12l2-3l4-1l3 3l3 1"/></svg></span><span class="tx">Durağa nasıl giderim?</span></button>
         </div>
         <div class="nx-menuh">Şoför ve yönetici</div>
@@ -889,6 +890,9 @@ body.trip-on .live-dot { background:#16a34a !important; }
             <button class="nx-r" data-go="share"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5a2 2 0 1 0 0 4a2 2 0 0 0 0-4M6 10a2 2 0 1 0 0 4a2 2 0 0 0 0-4M18 15a2 2 0 1 0 0 4a2 2 0 0 0 0-4M8 11l8-4M8 13l8 4"/></svg></span><span class="tx">Servis paylaşımı</span></button>
             <button class="nx-r" data-go="manage"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 8v6M9 11h6"/></svg></span><span class="tx">Durak ekle / sil (yönetici)</span></button>
             <button class="nx-r nx-danger" onclick="adminEndTrip()"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></span><span class="tx">Seferi sonlandır (yönetici)</span></button>
+        </div>
+        <div class="nx-grp" style="margin-top:16px">
+            <button class="nx-r nx-danger" id="appCloseBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></span><span class="tx">Uygulamayı kapat</span></button>
         </div>
     </div>
     <nav id="nxNav" class="nx">
@@ -1139,9 +1143,12 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '3.4';
+        const APP_VERSION = '3.7';
         const APP_BUILD_DATE = '4 Aralık 2026';
         const APP_CHANGELOG = [
+            ['3.7', ['Ana ekranın sağ üstüne uygulamayı kapatma düğmesi eklendi']],
+            ['3.6', ['Menü sadeleştirildi: üst başlık ve şoför bilgisi kaldırıldı', 'Menüye "Uygulamayı kapat" düğmesi eklendi']],
+            ['3.5', ['Menü: evden durağa yürüyüş süresini ölçen sayaç; kayıtlar yalnızca bu telefonda tutulur']],
             ['3.4', ['Sabah durak duyurusu ana ekranda sefer bitince, en geç 12:00\'de kalkar']],
             ['3.3', ['Seferi Bitir düğmesi her durumda yeşil']],
             ['3.2', ['Şoför ekranında durak sorusu penceresinin görünmemesi düzeltildi', 'Sefer durumu renkleri: sefer aktifse yeşil, aktif değilse kırmızı (şoför ekranı, ana ekran ve takip ekranı)']],
@@ -4966,5 +4973,95 @@ body.trip-on .live-dot { background:#16a34a !important; }
             setTimeout(() => box.querySelector('details[open]')?.scrollIntoView({ block: 'center' }), 50);
         }
     </script>
+<style>
+.walk-time { font-size:3rem; font-weight:700; text-align:center; font-variant-numeric:tabular-nums; margin:4px 0 12px; color:#111827; }
+.walk-sum { font-size:.9rem; text-align:center; color:#374151; margin:12px 0 4px; }
+.walk-list { max-height:30vh; overflow:auto; }
+.walk-list div { display:flex; align-items:center; gap:10px; padding:8px 2px; border-top:1px solid #eef0f3; font-size:.9rem; }
+.walk-list span { flex:1; color:#6b7280; }
+.walk-list button { border:0; background:none; color:#b42318; font-size:1.1rem; padding:4px 8px; cursor:pointer; }
+.stop-ask-actions .go { background:#15803d; color:#fff; border:0; }
+</style>
+<script>
+    // Evden durağa yürüyüş sayacı. Kayıtlar yalnızca bu telefonda (localStorage) tutulur, Firebase'e gönderilmez.
+    (function () {
+        const LOG = 'sentepe_walk_log', START = 'sentepe_walk_start';
+        const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
+        const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { alert('Kayıt bu telefonda saklanamadı. Tarayıcı depolama izni kapalı olabilir.'); return false; } };
+        const fmt = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = Math.floor(sec % 60); return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
+        const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+        const button = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+        function open() {
+            const wrap = el('div', 'stop-ask'), box = el('div', 'stop-ask-box');
+            wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Yürüyüş sayacı');
+            const time = el('div', 'walk-time'), actions = el('div', 'stop-ask-actions'), sum = el('div', 'walk-sum'), list = el('div', 'walk-list'), foot = el('div', 'stop-ask-actions');
+            const tick = () => { const t = read(START, null); time.textContent = fmt(t ? Math.max(0, (Date.now() - t) / 1000) : 0); };
+            function draw() {
+                const running = Boolean(read(START, null)), log = read(LOG, []);
+                actions.replaceChildren(...(running ? [
+                    button('cancel', 'İptal', () => { localStorage.removeItem(START); draw(); }),
+                    button('ok', 'Durağa vardım', () => {
+                        const t = read(START, null); if (!t) return;
+                        if (!write(LOG, [{ at: t, sec: Math.max(1, Math.round((Date.now() - t) / 1000)) }, ...read(LOG, [])].slice(0, 100))) return;
+                        localStorage.removeItem(START); draw();
+                    })
+                ] : [button('go', 'Evden çıktım · Başlat', () => { write(START, Date.now()); draw(); })]));
+                const secs = log.map(r => r.sec);
+                sum.textContent = secs.length ? `Ortalama ${fmt(secs.reduce((a, b) => a + b, 0) / secs.length)} · En kısa ${fmt(Math.min(...secs))} · En uzun ${fmt(Math.max(...secs))}` : 'Henüz kayıt yok.';
+                list.replaceChildren(...log.map((r, i) => {
+                    const row = el('div');
+                    const del = button('', '✕', () => { if (!confirm('Bu kayıt silinsin mi?')) return; const next = read(LOG, []); next.splice(i, 1); write(LOG, next); draw(); });
+                    del.setAttribute('aria-label', 'Kaydı sil');
+                    row.append(el('span', '', new Date(r.at).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })), el('b', '', fmt(r.sec)), del);
+                    return row;
+                }));
+                tick();
+            }
+            const timer = setInterval(tick, 500);
+            const close = () => { clearInterval(timer); wrap.remove(); };
+            foot.append(button('cancel', 'Kapat', close));
+            wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+            box.append(el('h3', '', 'Evden durağa yürüyüş'), el('p', '', 'Kayıtlar yalnızca bu telefonda saklanır.'), time, actions, sum, list, foot);
+            wrap.appendChild(box); document.body.appendChild(wrap); draw();
+        }
+        document.getElementById('walkTimerBtn').addEventListener('click', open);
+    })();
+</script>
+<style>
+html body[data-view="menu"] #nxTop { display:none !important; }
+html body[data-view="menu"] > #serviceInfoBar, html body[data-view="menu"] > #serviceInfoBar.has { display:none !important; }
+</style>
+<script>
+    // Uygulamayı kapat. Tarayıcı izin vermezse telefonda nasıl kapatılacağı gösterilir.
+    document.getElementById('appCloseBtn').addEventListener('click', () => {
+        if (watchId !== null) { alert('Sefer sürüyor. Uygulamayı kapatmadan önce seferi bitirin.'); return; }
+        if (!confirm('Uygulama kapatılsın mı?')) return;
+        window.close();
+        setTimeout(() => {
+            const wrap = document.createElement('div'); wrap.className = 'stop-ask'; wrap.setAttribute('role', 'dialog');
+            const box = document.createElement('div'); box.className = 'stop-ask-box';
+            const h = document.createElement('h3'); h.textContent = 'Kendiliğinden kapatılamadı';
+            const p = document.createElement('p'); p.textContent = 'Telefonunuz buna izin vermedi. Son uygulamalar ekranını açıp uygulamayı yukarı kaydırın veya tarayıcı sekmesini kapatın.';
+            const actions = document.createElement('div'); actions.className = 'stop-ask-actions';
+            const back = document.createElement('button'); back.type = 'button'; back.className = 'cancel'; back.textContent = 'Uygulamaya dön';
+            back.addEventListener('click', () => wrap.remove());
+            actions.appendChild(back); box.append(h, p, actions); wrap.appendChild(box); document.body.appendChild(wrap);
+        }, 500);
+    });
+</script>
+<style>
+#nxDay { position:relative; min-height:44px; align-items:center; padding-right:52px; }
+#homeCloseBtn { position:absolute; right:0; top:0; width:42px; height:42px; padding:0; border:0; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px #0004; cursor:pointer; }
+#homeCloseBtn svg { width:22px; height:22px; fill:none; stroke:#cc0a12; stroke-width:2.2; stroke-linecap:round; }
+</style>
+<script>
+    (function () {
+        const b = document.createElement('button');
+        b.type = 'button'; b.id = 'homeCloseBtn'; b.setAttribute('aria-label', 'Uygulamayı kapat');
+        b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg>';
+        b.addEventListener('click', () => document.getElementById('appCloseBtn').click());
+        document.getElementById('nxDay').appendChild(b);
+    })();
+</script>
 </body>
 </html>
