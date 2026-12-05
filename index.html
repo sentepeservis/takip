@@ -1135,6 +1135,25 @@ body[data-view="guide"] #nxGuide { display:flex; flex-direction:column; gap:9px;
 @keyframes nxNewPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .nx-new, .nx-newdot { animation:none; } }
 </style>
+<style>
+/* Servis paylaşımı: uygulama temasına uyumlu, tek başlık, sade düğmeler */
+body[data-view="share"] #serviceShareCard { background:#fff; border:1px solid #d5d9e0; color:#1f2937; }
+body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
+#serviceShareCard .sh-lead { margin:0 0 12px; font-size:.84rem; line-height:1.5; color:#4b5563; }
+#serviceShareCard .sh-note { margin:8px 2px 4px; font-size:.76rem; line-height:1.5; color:#6b7280; }
+#serviceShareCard .share-heading { color:#14306e; letter-spacing:.6px; }
+#serviceShareCard .btn-blue { background:#14306e; color:#fff; border:0; border-radius:14px; box-shadow:0 4px 12px #0b1f4d33; }
+#serviceShareCard #gpsBtn { border-radius:14px; box-shadow:0 4px 12px #8f050944; }
+#serviceShareCard #gpsBtn::before { content:''; display:inline-block; width:22px; height:22px; margin-right:9px; vertical-align:-5px; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 17V6h13l6 6v5h-2M9 17h6M2 17h3M2 12h19M9 6v6M15 6v6'/%3E%3Ccircle cx='7' cy='17' r='2'/%3E%3Ccircle cx='17' cy='17' r='2'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 17V6h13l6 6v5h-2M9 17h6M2 17h3M2 12h19M9 6v6M15 6v6'/%3E%3Ccircle cx='7' cy='17' r='2'/%3E%3Ccircle cx='17' cy='17' r='2'/%3E%3C/svg%3E") center/contain no-repeat; }
+#serviceShareCard #gpsBtn.btn-red::before { -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3C/svg%3E"); mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3C/svg%3E"); }
+#serviceShareCard .btn-yellow { display:flex; align-items:center; justify-content:center; gap:12px; text-align:left; box-shadow:none; }
+#serviceShareCard .btn-yellow svg { flex:0 0 auto; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#serviceShareCard .btn-yellow span { display:block; }
+#serviceShareCard .btn-yellow small { display:block; margin-top:2px; font-size:.72rem; font-weight:600; opacity:.8; }
+#serviceShareCard .sh-rev { background:#fff; color:#14306e; border:2px solid #14306e; border-radius:14px; }
+#serviceShareCard .sh-pin { margin-top:14px; background:#f1f5f9; color:#475569; border:1px solid #d5d9e0; border-radius:14px; font-weight:600; min-height:0; }
+#serviceShareCard #skipStopBtn { background:#fff; color:#14306e; border:2px solid #14306e; border-radius:14px; box-shadow:none; }
+</style>
 </head>
 <body data-view="home">
 <script>if (/[?&]sofor(=|&|$)/.test(location.search)) document.body.dataset.view = 'driver';</script>
@@ -1468,13 +1487,15 @@ body[data-view="guide"] #nxGuide { display:flex; flex-direction:column; gap:9px;
 
     <!-- Servis paylaşımı: sefer kontrolleri, güzergâh, durak yönetimi ve günlük. Varsayılan kapalı; yolcu ekranı sade kalır. -->
     <details class="card share-section" id="serviceShareCard">
-        <summary class="share-summary">🚌 SERVİS PAYLAŞIMI <span style="font-size:.65rem;color:var(--text-sub);font-weight:400;">(yalnızca seferi yöneten kişi)</span></summary>
+        <summary class="share-summary">SERVİS PAYLAŞIMI <span style="font-size:.65rem;color:var(--text-sub);font-weight:400;">(yalnızca seferi yöneten kişi)</span></summary>
         <div style="margin-top:12px;">
+            <p class="sh-lead">Bu bölümü yalnızca seferi yöneten kişi kullanır. Yolcuların işlem yapması gerekmez.</p>
             <div class="share-heading">Sefer</div>
             <div id="wakeLockStatus" role="status" aria-live="polite" style="display:none;margin:0 0 10px;font-size:.72rem;line-height:1.45;color:var(--text-sub);"></div>
-            <button id="gpsBtn" class="btn btn-green" onclick="toggleGPS()">🚌 SEFERİ BAŞLAT</button>
-            <button id="takeoverBtn" class="btn btn-blue" style="display:none;" onclick="takeoverTrip()">🔁 SEFERİ DEVRAL (ilk durak tamamlandı)</button>
-            <button id="skipStopBtn" class="btn btn-yellow" style="display:none;" onclick="skipCurrentStop()">⏭️ SIRADAKİ DURAĞI ATLA</button>
+            <button id="gpsBtn" class="btn btn-green" onclick="toggleGPS()">SEFERİ BAŞLAT</button>
+            <p class="sh-note">Sefer başladığında konum paylaşımı otomatik açılır; diğer yolcular haritadan canlı takip eder. Seferi yalnızca başlatan kişi bitirebilir.</p>
+            <button id="takeoverBtn" class="btn btn-blue" style="display:none;" onclick="takeoverTrip()">SEFERİ DEVRAL (ilk durak tamamlandı)</button>
+            <button id="skipStopBtn" class="btn btn-yellow" style="display:none;" onclick="skipCurrentStop()">SIRADAKİ DURAĞI ATLA</button>
 
             <div class="share-heading">Güzergâh ayarları</div>
             <div id="routeManagementCard">
@@ -1490,13 +1511,12 @@ body[data-view="guide"] #nxGuide { display:flex; flex-direction:column; gap:9px;
                     <div style="font-size:.72rem;color:var(--text-sub);margin-top:8px;">Seçiminiz sefer başlatılırken uygulanır. Seferi başlatmak için yukarıdaki “Seferi başlat” düğmesini kullanın.</div>
                     <button class="btn btn-blue" onclick="cancelRouteSetup()">Kapat</button>
                 </div>
-                <button class="btn btn-yellow" onclick="reverseRoute()">🔄 Rotayı ters çevir</button>
-                <div style="font-size:.72rem;color:var(--text-sub);line-height:1.45;margin:4px 0 9px;">Sefer başladığında konum paylaşımı otomatik açılır; diğer yolcular haritadan canlı takip eder. Seferi yalnızca başlatan kişi bitirebilir.</div>
-                <button class="btn btn-yellow" onclick="addCurrentPosAsStop()">📍 ŞU ANKİ KONUMU DURAK YAP</button>
+                <button class="btn btn-yellow sh-rev" onclick="reverseRoute()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4M21 7H8a4 4 0 0 0-4 4M7 21l-4-4 4-4M3 17h13a4 4 0 0 0 4-4"/></svg><span>Rotayı ters çevir<small id="routeDirNow"></small></span></button>
+                <button class="btn btn-yellow sh-pin" onclick="addCurrentPosAsStop()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.500-6-10a6 6 0 0 1 12 0c0 4.500-6 10-6 10z"/><circle cx="12" cy="11" r="2.200"/></svg><span>Şu anki konumu durak yap<small>Yönetici PIN’i ister</small></span></button>
             </div>
 
             <details class="sub-card" id="tripLogCard">
-                <summary class="share-summary">📋 SEFER GÜNLÜĞÜ <span style="font-size:.65rem;color:var(--text-sub);font-weight:400;">(bu telefonda tutulur)</span></summary>
+                <summary class="share-summary">SEFER GÜNLÜĞÜ <span style="font-size:.65rem;color:var(--text-sub);font-weight:400;">(bu telefonda tutulur)</span></summary>
                 <div style="margin-top:12px;">
                     <div style="font-size:.74rem;color:var(--text-sub);line-height:1.45;margin-bottom:8px;">Seferi başlatan telefonda durak ilerlemeleri (varış, geçildi, ileri atlama, elle atlama), mesafe, GPS doğruluğu ve servisin konumuyla kaydedilir. Servis bir durağın yakınında yaklaşık 8 sn durunca "durdu" satırı yazılır. Sahada sıranın nasıl ilerlediğini görmek için kullanın.</div>
                     <pre id="tripLogText" style="max-height:260px;overflow:auto;white-space:pre-wrap;font-size:.7rem;line-height:1.45;background:#090e17;border:1px solid var(--panel-border);border-radius:8px;padding:9px;color:#cbd5e1;">Henüz kayıt yok.</pre>
@@ -1534,9 +1554,10 @@ body[data-view="guide"] #nxGuide { display:flex; flex-direction:column; gap:9px;
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '8.4';
+        const APP_VERSION = '8.5';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['8.5', ['Servis paylaşımı ekranı sadeleşti: çift başlık kalktı, düğmeler uygulama temasına uyumlu (lacivert / kırmızı, çizgi simgeler), sefer açıklaması "Seferi başlat" altına taşındı, "Rotayı ters çevir" geçerli yönü gösterir, "Şu anki konumu durak yap" daha sönük ve PIN uyarılı']],
             ['8.4', ['Yeni özellikler için "YENİ" rozeti: Kullanım kılavuzu satırında ve Menü simgesinde görünür, kılavuz bir kez açılınca kaybolur']],
             ['8.3', ['Kullanım kılavuzu etkileşimli: başlığa dokununca kart açılır, içindeki düğmeyle ilgili ekrana geçilir; okunan başlıklar yeşil işaretlenir ve "3 / 10 okundu" sayacı görünür']],
             ['8.2', ['Menüye "Kullanım kılavuzu" eklendi: durak seçimi, servis takibi, Varım / Yokum, bildirimler, sohbet, yemek ve diğer pratik özellikler kısa kartlarla anlatılır; kartlara dokununca ilgili ekran açılır']],
@@ -1965,7 +1986,7 @@ body[data-view="guide"] #nxGuide { display:flex; flex-direction:column; gap:9px;
             const button = document.getElementById('gpsBtn');
             const status = document.getElementById('gpsStatusText');
             button.className = active ? 'btn btn-red' : 'btn btn-green';
-            button.innerText = active ? '⏹️ SEFERİ BİTİR' : '🚌 SEFERİ BAŞLAT';
+            button.innerText = active ? 'SEFERİ BİTİR' : 'SEFERİ BAŞLAT';
             const skipBtn = document.getElementById('skipStopBtn');
             if (skipBtn) skipBtn.style.display = active ? 'flex' : 'none';
             status.innerText = message || (active ? 'GPS etkin, konum paylaşılıyor' : 'Sefer başlamadı');
@@ -4032,7 +4053,7 @@ body[data-view="guide"] #nxGuide { display:flex; flex-direction:column; gap:9px;
                 button.style.opacity = '.55';
                 button.title = 'Aktif sefer başka bir telefondan yönetiliyor. Seferi yalnızca başlatan kişi bitirebilir.';
                 button.className = 'btn btn-green';
-                button.textContent = '🚌 SERVİS TAKİPTE';
+                button.textContent = 'SERVİS TAKİPTE';
                 if (status && watchId === null) {
                     status.textContent = 'Servis takipte · canlı konum alınıyor';
                     status.style.color = 'var(--accent-green)';
@@ -4043,7 +4064,7 @@ body[data-view="guide"] #nxGuide { display:flex; flex-direction:column; gap:9px;
                 button.title = '';
                 if (watchId === null) {
                     button.className = 'btn btn-green';
-                    button.textContent = ownTripActive ? '▶️ SEFERE DEVAM ET' : '🚌 SEFERİ BAŞLAT';
+                    button.textContent = ownTripActive ? 'SEFERE DEVAM ET' : 'SEFERİ BAŞLAT';
                     if (status) {
                         status.textContent = ownTripActive ? 'Sefer sizin telefonunuzda açık' : 'Sefer başlamadı';
                         status.style.color = ownTripActive ? 'var(--accent-yellow)' : 'var(--text-sub)';
@@ -6390,6 +6411,15 @@ body[data-view="chat"] #nxNav { display:none !important; }
     // Rozetli bir özelliğin ekranı açılınca rozet kalkar.
     new MutationObserver(() => mark(document.body.dataset.view)).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
     paint();
+})();
+</script>
+<script>
+(function () {
+    const e = document.getElementById('routeDirNow'); if (!e) return;
+    setInterval(() => {
+        let t = 'Şu an: ' + (typeof routeDirection !== 'undefined' && routeDirection === 'reverse' ? 'Akşam yönü (ters)' : 'Sabah yönü');
+        if (e.textContent !== t) e.textContent = t;
+    }, 1000);
 })();
 </script>
 </body>
