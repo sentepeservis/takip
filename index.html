@@ -1089,15 +1089,16 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
 #nxHome .nx-search.live .nx-text { flex:1 1 0; }
 #nxHome .nx-search.live .nx-go { display:block; }
 #nxHome .nx-search small b { color:#14306e; font-weight:800; }
-.nx-prog { flex:0 0 calc(100% - 44px); position:relative; display:block; height:36px; margin:0 26px 0 18px; box-sizing:border-box; }
+.nx-prog { flex:0 0 calc(100% - 44px); position:relative; display:block; height:44px; margin:0 26px 0 18px; box-sizing:border-box; }
 .nx-prog[hidden] { display:none; }
 .nx-prog .pl { position:absolute; left:0; right:0; top:14px; height:4px; border-radius:2px; background:#d9e0ee; }
 .nx-prog .pf { position:absolute; left:0; top:14px; height:4px; border-radius:2px; background:#16a34a; transition:width .6s; }
 .nx-prog .pd { position:absolute; top:16px; width:12px; height:12px; margin:-8px 0 0 -6px; box-sizing:border-box; border-radius:50%; background:#fff; border:3px solid #b8c4e0; }
 .nx-prog .pd.done { background:#16a34a; border-color:#16a34a; }
 .nx-prog .pd.mine { width:20px; height:20px; margin:-10px 0 0 -10px; border:5px solid #cc0a12; background:#fff; box-shadow:0 0 0 5px #cc0a1224; }
-.nx-prog .pb { position:absolute; top:3px; width:30px; height:24px; margin-left:-15px; border-radius:9px; background:#16a34a; color:#fff; font-size:.85rem; line-height:24px; text-align:center; box-shadow:0 2px 6px #0b1f4d44; transition:left .6s; }
-.nx-prog .pn { position:absolute; top:26px; font-size:.68rem; font-weight:600; color:#475569; white-space:nowrap; transition:left .6s; }
+.nx-prog .pb { position:absolute; top:3px; width:36px; height:26px; margin-left:-18px; border-radius:13px; background:#14306e; border:2px solid #fff; box-sizing:border-box; box-shadow:0 2px 8px #0b1f4d55; transition:left .6s; display:flex; align-items:center; justify-content:center; }
+.nx-prog .pb svg { width:19px; height:19px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.nx-prog .pn { position:absolute; top:31px; font-size:.68rem; font-weight:600; color:#475569; white-space:nowrap; transition:left .6s; }
 </style>
 </head>
 <body data-view="home">
@@ -1483,9 +1484,10 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '8.0';
+        const APP_VERSION = '8.1';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['8.1', ['"Durağım" kutusundaki servis simgesi uygulama temasına uyumlu: alt menüdeki servis çizgisiyle aynı, lacivert zeminli; durak adı simgeyle çakışmaz']],
             ['8.0', ['Alt menü: "Favoriler" yerine "Yemek" geldi, ana ekrandaki Yemek Listesi satırı kaldırıldı; favori duraklar Menü > Favori duraklar\'da', 'Sefer sürerken "Durağım" kutusu uzar: kalan süre, kalan durak sayısı ve güzergâh çizgisi (durak 1 → sizin durağınız); dokununca harita açılır', 'Uygulamayı kullanan kişi sayısı ana ekranın en altına taşındı']],
             ['7.9', ['Sohbette yönetici girişi: PIN ile giren yönetici herkesin mesajını silebilir']],
             ['7.8', ['Sohbette yeni mesaj gelince titreşim; başka ekrandayken üstte uyarı; uygulama arka plandayken bildirim (bildirim izni verilmişse)']],
@@ -5061,7 +5063,7 @@ const ALERT_CLIPS = {
             });
             const tx = busPos < 12 ? '-12px' : busPos > 88 ? 'calc(-100% + 12px)' : '-50%';
             const name = String(nextName).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-            h += `<span class="pb" style="left:${busPos}%">🚌</span><span class="pn" style="left:${busPos}%;transform:translateX(${tx})">${name}</span>`;
+            h += `<span class="pb" style="left:${busPos}%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17V6h13l6 6v5h-2M9 17h6M2 17h3M2 12h19M9 6v6M15 6v6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><span class="pn" style="left:${busPos}%;transform:translateX(${tx})">${name}</span>`;
             box.innerHTML = h;
             box.hidden = false;
         }
