@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sefer durum testi</title></head>
+<body style="font-family:sans-serif;padding:12px">
+<h3>Sefer durum testi</h3>
+<pre id="o" style="white-space:pre-wrap;font-size:14px">Yükleniyor…</pre>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+            apiKey: 'AIzaSyDepK4S7xMgd_xs5_YAH_rQ3M0UUdnDGG8',
+            authDomain: 'sentepe-servis-takip.firebaseapp.com',
+            databaseURL: 'https://sentepe-servis-takip-default-rtdb.europe-west1.firebasedatabase.app',
+            projectId: 'sentepe-servis-takip',
+            appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
+        };
+const s = { giris: 'bekliyor', baglanti: '?', sefer: 'bekliyor', konum: 'bekliyor' };
+let offset = 0;
+const log = [];
+const clock = () => new Date().toLocaleTimeString('tr-TR');
+const age = t => t ? Math.round((Date.now() + offset - t) / 1000) + ' sn önce' : '-';
+let trip, loc;
+function draw() {
+    if (trip !== undefined) s.sefer = trip ? 'aktif=' + trip.isActive + ', güncelleme ' + age(trip.updatedAt) : 'kayıt yok';
+    if (loc !== undefined) s.konum = loc ? 'aktif=' + loc.isActive + ', güncelleme ' + age(loc.timestamp) : 'kayıt yok';
+    document.getElementById('o').textContent = 'Saat: ' + clock() + '\nGiriş: ' + s.giris + '\nBağlantı: ' + s.baglanti + '\nSefer: ' + s.sefer + '\nKonum: ' + s.konum + '\n\nOlaylar:\n' + log.slice(-15).join('\n');
+}
+const note = t => { log.push(clock() + ' ' + t); draw(); };
+const fail = (n, e) => note(n + ' HATA: ' + (e.code || e.message));
+try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database(), auth = firebase.auth();
+    let started = false;
+    auth.onAuthStateChanged(u => {
+        if (!u) { auth.signInAnonymously().catch(e => fail('Giriş', e)); return; }
+        s.giris = 'tamam'; draw();
+        if (started) return; started = true;
+        db.ref('.info/serverTimeOffset').on('value', x => offset = Number(x.val()) || 0);
+        db.ref('.info/connected').on('value', x => { s.baglanti = x.val() ? 'var' : 'yok'; note('bağlantı ' + s.baglanti); });
+        db.ref('tripState').on('value', x => { trip = x.val(); note('sefer aktif=' + (trip && trip.isActive)); }, e => fail('Sefer', e));
+        db.ref('liveLocation').on('value', x => { loc = x.val(); draw(); }, e => fail('Konum', e));
+    });
+} catch (e) { fail('Başlatma', e); }
+setInterval(draw, 1000);
+</script>
+</body></html>

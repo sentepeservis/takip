@@ -1188,9 +1188,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '4.5';
+        const APP_VERSION = '4.6';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['4.6', ['Sefer durumu 5 saniyede bir sunucudan doğrudan okunur; sayfayı aşağı çekmeye gerek kalmaması hedeflendi']],
             ['4.5', ['Sefer bitince veya başlayınca diğer telefonlardaki rozetin geç güncellenmesine karşı ek kontrol']],
             ['4.4', ['Diğer telefonlarda "Sefer Aktif" rozetinin güncellenmemesine karşı bağlantı düzeltmesi']],
             ['4.3', ['Bağlantı kısa süre kopunca seferin diğer telefonlarda "aktif değil" görünmesi düzeltildi']],
@@ -3257,16 +3258,6 @@ body.trip-on .live-dot { background:#16a34a !important; }
                 };
                 auth.onAuthStateChanged(user => { if (user) attachTripListeners(); });
                 window.addEventListener('online', () => { if (!auth.currentUser) auth.signInAnonymously().catch(() => {}); });
-                // Arka plandan dönen telefonda bağlantı sessizce ölmüş olabilir; sürücü değilse yeniden bağlanıp güncel durumu alır.
-                let hiddenAt = 0;
-                document.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState !== 'visible') { hiddenAt = Date.now(); return; }
-                    if (hiddenAt && Date.now() - hiddenAt > 15000 && !isDriverDevice && watchId === null) {
-                        liveDatabase.goOffline();
-                        liveDatabase.goOnline();
-                    }
-                    hiddenAt = 0;
-                });
             } catch (error) {
                 console.error('Firebase başlatılamadı:', error);
                 status.textContent = 'Bağlantı kurulamadı';
@@ -3528,7 +3519,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
                 !state.endedByAdmin && state.driverUid === uid) reclaimOwnTrip();
         }, 10000);
 
-        // Canlı bağlantı takılırsa: yolcu telefonu sunucudaki sefer kaydını ayrıca sorar, geride kaldıysa yeniden bağlanır.
+        // Canlı güncelleme gelmese de yolcu telefonu sefer durumunu sunucudan doğrudan okuyup ekrana uygular.
         let tripCheckBusy = false;
         async function checkTripStateFresh() {
             if (tripCheckBusy || !liveDatabase || isDriverDevice || watchId !== null || document.visibilityState !== 'visible') return;
@@ -3539,25 +3530,38 @@ body.trip-on .live-dot { background:#16a34a !important; }
             const timer = setTimeout(() => abort.abort(), 6000);
             try {
                 const token = await user.getIdToken();
-                const response = await fetch(`${FIREBASE_CONFIG.databaseURL.replace(/\/$/, '')}/tripState/updatedAt.json?auth=${encodeURIComponent(token)}`, { cache: 'no-store', signal: abort.signal });
-                if (!response.ok) return;
-                const remote = Number(await response.json());
-                if (remote && remote !== Number(lastReceivedTripState?.updatedAt || 0)) {
-                    // Normal gecikmeye 2 saniye tanı; hâlâ gelmediyse bağlantıyı yenile.
-                    await new Promise(resolve => setTimeout(resolve, 2000));
-                    if (!isDriverDevice && watchId === null && Number(lastReceivedTripState?.updatedAt || 0) < remote) {
-                        liveDatabase.goOffline();
-                        liveDatabase.goOnline();
-                    }
+                const read = async path => {
+                    const response = await fetch(`${FIREBASE_CONFIG.databaseURL.replace(/\/$/, '')}/${path}.json?auth=${encodeURIComponent(token)}`, { cache: 'no-store', signal: abort.signal });
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.json();
+                };
+                const [state, loc] = await Promise.all([read('tripState'), read('liveLocation')]);
+                if (isDriverDevice || watchId !== null) return;
+                if (loc && Number.isFinite(Number(loc.lat)) && Number.isFinite(Number(loc.lng)) &&
+                    Number(loc.timestamp) > Number(lastSharedLocation?.timestamp || 0)) {
+                    lastSharedLocation = {
+                        lat: Number(loc.lat), lng: Number(loc.lng), timestamp: Number(loc.timestamp),
+                        speedKmh: Number.isFinite(Number(loc.speedKmh)) ? Number(loc.speedKmh) : null,
+                        accuracyM: Number.isFinite(Number(loc.accuracyM)) ? Number(loc.accuracyM) : null,
+                        isActive: loc.isActive !== false
+                    };
+                    setLastGpsUpdate(lastSharedLocation.timestamp, lastSharedLocation.isActive);
+                    updatePassengerFromSharedLocation(lastSharedLocation);
                 }
-            } catch (_) {
-                // Ağ yoksa bir sonraki turda yeniden denenir.
+                if (state && Number(state.updatedAt) > Number(lastReceivedTripState?.updatedAt || 0)) {
+                    lastReceivedTripState = state;
+                    updateDriverControlAvailability(state);
+                    applySharedTripState(state);
+                }
+            } catch (error) {
+                console.warn('Sefer durumu doğrudan okunamadı:', error);
             } finally {
                 clearTimeout(timer);
                 tripCheckBusy = false;
             }
         }
-        setInterval(checkTripStateFresh, 8000);
+        setInterval(checkTripStateFresh, 5000);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkTripStateFresh(); });
 
         // Sürücü sayfası kapanır / bağlantı kopar ise sunucu seferi ve konumu otomatik pasif yapar.
         function armDisconnectGuard() {
