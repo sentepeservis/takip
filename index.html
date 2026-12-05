@@ -1153,7 +1153,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
     <div id="nxChatView" class="nx">
         <div id="nxChatList" aria-live="polite"></div>
         <div id="nxChatBar">
-            <div id="nxChatWho"><span id="nxChatWhoTxt"></span><input id="nxChatName" maxlength="30" placeholder="Adınızı yazın (bir kez sorulur)" autocomplete="off" hidden></div>
+            <div id="nxChatWho"><span id="nxChatWhoTxt"></span><input id="nxChatName" maxlength="30" placeholder="Adınızı yazın (bir kez sorulur)" autocomplete="off" hidden><button type="button" id="nxChatAdmin"></button></div>
             <div id="nxChatQuick" role="group" aria-label="Hazır mesajlar"></div>
             <div class="chat-row-in"><textarea id="nxChatText" rows="1" maxlength="300" placeholder="Mesaj yazın…" aria-label="Mesaj"></textarea><button id="nxChatSend" type="button" aria-label="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L21 4l-7.500 17-2.500-7z"/><path d="M11 14l10-10"/></svg></button></div>
         </div>
@@ -1465,9 +1465,10 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '7.8';
+        const APP_VERSION = '7.9';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['7.9', ['Sohbette yönetici girişi: PIN ile giren yönetici herkesin mesajını silebilir']],
             ['7.8', ['Sohbette yeni mesaj gelince titreşim; başka ekrandayken üstte uyarı; uygulama arka plandayken bildirim (bildirim izni verilmişse)']],
             ['7.7', ['Sohbet ve duyurular ayrıldı: alt menüde "Duyuru" yalnızca duyuruları gösterir (Mesajlar sekmesi kaldırıldı), mesajlaşma ana ekrandaki Sohbet kutusunda; okunmamış sayıları ayrı tutulur']],
             ['7.6', ['Ana ekrandaki "Duyuru / Mesaj" kutusu "Sohbet" oldu: anlık mesajlaşma gibi balonlar, altta sabit yazma çubuğu, yeni mesajda otomatik en alta kayma; adınız Varım / Yokum seçiminizden alınır, yoksa bir kez sorulur. Alttaki Mesaj menüsü (Mesajlar / Duyurular) eskisi gibi']],
@@ -5421,6 +5422,7 @@ const ALERT_CLIPS = {
         function chatDayLabel(at) { const w = formatMsgTime(at); return /^(Bugün|Az önce)/.test(w) ? 'Bugün' : w.startsWith('Dün') ? 'Dün' : new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); }
         function renderChat(list) {
             paintChatWho();
+            $id('nxChatAdmin').textContent = adminUnlocked ? '✓ Yönetici' : 'Yönetici';
             const box = $id('nxChatList');
             const nearBottom = document.documentElement.scrollHeight - window.scrollY - window.innerHeight < 260;
             box.replaceChildren();
@@ -5453,6 +5455,7 @@ const ALERT_CLIPS = {
             }
         }
         (function () {
+            $id('nxChatAdmin').addEventListener('click', () => { if (adminUnlocked || unlockAdmin()) renderMessages(); });
             const inp = $id('nxChatName'), ta = $id('nxChatText');
             function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 110) + 'px'; }
             QUICK_MESSAGES.forEach(([label, text]) => { const b = makeButton(label, '', () => { ta.value = ((ta.value.trim() ? ta.value.trim() + ' ' : '') + text).slice(0, 300); grow(); ta.focus(); }); $id('nxChatQuick').appendChild(b); });
@@ -6195,6 +6198,7 @@ body[data-view="chat"] #nxNav { display:none !important; }
 #nxChatWho { display:flex; align-items:center; gap:8px; min-height:24px; font-size:.8rem; color:#475b7a; margin:0 4px 6px; }
 #nxChatWho b { color:#14306e; }
 #nxChatWho button { border:0; background:none; color:#2563eb; font:inherit; font-weight:700; cursor:pointer; padding:2px 4px; }
+#nxChatAdmin { margin-left:auto; flex:none; border:0; background:none; color:#64748b; font:inherit; font-size:.75rem; font-weight:700; cursor:pointer; padding:4px 6px; }
 #nxChatName { flex:1; min-width:0; height:34px; border:1.5px solid #cfd8e8; border-radius:10px; padding:0 10px; font:inherit; font-size:.9rem; }
 #nxChatQuick { display:flex; gap:6px; overflow-x:auto; padding:0 2px 8px; scrollbar-width:none; }
 #nxChatQuick::-webkit-scrollbar { display:none; }
