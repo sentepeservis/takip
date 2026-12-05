@@ -876,6 +876,7 @@ html.no-pull, html.no-pull body { overscroll-behavior-y:contain; }
 #nxCard .nx-eta strong { font-size:3rem; font-weight:900; }
 #nxCard .nx-eta span { font-size:1.05rem; }
 #nxUpcoming h4 { color:#fff; margin:10px 4px 6px; font-size:.9rem; }
+.nx-nextline { color:#fff; text-align:center; font-size:.9rem; font-weight:600; margin:8px 4px; text-shadow:0 1px 4px #0006; }
 .nx-up { display:flex; align-items:center; gap:10px; background:#fff; color:#1f2937; border:3px solid transparent; border-radius:12px; padding:6px 9px; margin-bottom:5px; font-size:.9rem; font-weight:700; }
 .nx-up i { flex:0 0 28px; height:28px; border-radius:50%; background:#e5e7eb; display:flex; align-items:center; justify-content:center; font-style:normal; }
 .nx-up span { flex:1; min-width:0; overflow-wrap:anywhere; }
@@ -960,6 +961,30 @@ body[data-view="menu"] > #appFooter details[open] { display:block; text-align:le
 .nx-head button.nx-homebtn svg { width:20px; height:20px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
 .nx-head button.nx-homebtn em { font-style:normal; font-size:.88rem; font-weight:800; }
 .nx-head button[data-act="back"] { min-width:104px; display:flex; align-items:center; justify-content:flex-start; padding-left:8px; }
+/* Durağım kartı: sade ve dengeli bilgi düzeni */
+#nxCard { display:grid !important; grid-template-columns:1fr 1fr; align-items:center; gap:0; padding:20px 16px 16px; border:1px solid #d5e6d8; border-radius:22px; background:#fff !important; box-shadow:0 10px 28px #0b1f4d38; }
+#nxCard.live { background:linear-gradient(180deg,#f2faf3 0%,#fff 62%) !important; }
+#nxCard .nx-info, #nxCard .nx-eta { display:contents; }
+#nxCard .nx-badge { display:none; }
+#nxCard #nxRoute { grid-column:1/-1; order:1; text-align:center; font-size:.78rem; font-weight:800; letter-spacing:1.4px; color:#cc0a12; }
+#nxCard #nxMeta { grid-column:1/-1; order:2; text-align:center; margin:4px 0 0; font-size:.88rem; font-weight:500; color:#6b7280; }
+#nxCard #nxMineEta { grid-column:1/-1; order:3; display:block; text-align:center; margin:10px 0 0; font-size:4.6rem; font-weight:800; line-height:1; letter-spacing:-1px; color:#cc0a12; text-shadow:none; }
+#nxCard.txt #nxMineEta { font-size:2.2rem; letter-spacing:0; margin-top:14px; }
+#nxCard #nxMineNote { grid-column:1/-1; order:4; display:block; align-self:auto; margin:6px 0 0; padding:0; background:none; box-shadow:none; border-radius:0; text-align:center; color:#374151; font-size:1.02rem; font-weight:600; line-height:1.4; }
+#nxCard #nxMineNote:empty { display:none; }
+#nxCard:not(.live) #nxMineNote { margin:12px 2px 0; padding:11px 14px; border-radius:14px; background:#fff7e6; color:#92400e; border:1px solid #f3d9a4; font-size:.95rem; font-weight:600; }
+#nxCard #nxMineDist, #nxCard #nxMineSeq { order:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; margin:16px 0 0; padding:10px 6px; background:#f4f6fa; border:0; border-radius:0; color:#14306e; font-size:1.1rem; font-weight:800; line-height:1.2; min-height:62px; box-sizing:border-box; }
+#nxCard #nxMineDist { border-radius:14px 0 0 14px; border-right:1px solid #e1e6ef; }
+#nxCard #nxMineSeq { border-radius:0 14px 14px 0; }
+#nxCard #nxMineDist::before, #nxCard #nxMineSeq::before { font-size:.68rem; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:#6b7280; }
+#nxCard #nxMineDist::before { content:'Mesafe'; }
+#nxCard #nxMineSeq::before { content:'Durak sırası'; }
+#nxCard #nxMineDist:empty, #nxCard #nxMineSeq:empty { display:none; }
+#nxCard:has(#nxMineDist:empty) #nxMineSeq, #nxCard:has(#nxMineSeq:empty) #nxMineDist { grid-column:1/-1; border-radius:14px; }
+#nxFresh { background:rgba(255,255,255,.92); box-shadow:none; font-weight:600; color:#4b5563; font-size:.8rem; padding:7px 10px; }
+/* Yaklaşma uyarısı: sakin, tek renkli bildirim şeridi */
+.alert-banner { animation:nxToastIn .35s ease-out !important; border:0 !important; background:#cc0a12 !important; border-radius:16px !important; padding:13px 16px !important; font-size:.92rem !important; font-weight:700 !important; line-height:1.35; box-shadow:0 10px 28px #0b1f4d66 !important; }
+@keyframes nxToastIn { from { opacity:0; transform:translateX(-50%) translateY(-14px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
 #nxMenu .nx-menutop { display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #d5d9e0; border-radius:16px; padding:8px; margin-bottom:6px; box-shadow:0 4px 14px #0b1f4d26; }
 #nxMenu .nx-menutop button { display:flex; align-items:center; gap:6px; height:40px; padding:0 16px 0 12px; border:0; border-radius:20px; background:#cc0a12; color:#fff; font:inherit; font-size:.92rem; font-weight:800; cursor:pointer; }
 #nxMenu .nx-menutop button svg { width:20px; height:20px; stroke:#fff; stroke-width:2.2; }
@@ -970,6 +995,10 @@ body[data-view="menu"] > #appFooter details[open] { display:block; text-align:le
 #nxOrder .stop-item.nx-me b::after { display:block; width:max-content; margin:3px 0 0; }
 #nxCard.txt .nx-eta strong { font-size:2.4rem; letter-spacing:0; text-shadow:none; }
 #nxCard:not(.live) #nxMineNote { display:block; margin:12px 4px 4px; padding:12px 14px; border-radius:14px; background:#fff7e6; color:#92400e; border:1px solid #f3d9a4; box-shadow:none; font-size:.98rem; font-weight:600; line-height:1.45; }
+#nxCard:not(.live) #nxMineEta { color:#475b7a; }
+#nxCard:not(.live) #nxMineNote { display:flex; align-items:center; justify-content:center; gap:8px; background:#eef2f8; color:#475b7a; border:1px solid #d3dcea; }
+#nxCard:not(.live) #nxMineNote:empty { display:none; }
+#nxCard:not(.live) #nxMineNote::before { content:''; flex:0 0 20px; height:20px; background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475b7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 3'/></svg>"); }
 </style>
 </head>
 <body>
@@ -1302,9 +1331,10 @@ body[data-view="menu"] > #appFooter details[open] { display:block; text-align:le
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '5.0';
+        const APP_VERSION = '5.1';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['5.1', ['Durağım ekranında sefer yokken kart sakinleştirildi: gri-mavi renkler, saat simgesi ve kısa bilgi metni', '"Size gelene kadar" listesi kaldırıldı; yerine servisin sıradaki durağı tek satırda gösterilir']],
             ['5.0', ['Servis Nerede sekmeleri yenilendi: Durağım\'da büyük varış süresi ve size kadar olan duraklar; Detay\'da harita üstte; Durak Sırası\'nda durağınız işaretli']],
             ['4.9', ['Durağım ekranına harita ve son konum bilgisi eklendi; durak numaraları açık yazılıyor']],
             ['4.8', ['Şoför ekranında ve sefer sürerken aşağı çekerek yenileme engellendi', '5 saniyelik ek sunucu sorgusu kaldırıldı']],
@@ -4764,7 +4794,7 @@ body[data-view="menu"] > #appFooter details[open] { display:block; text-align:le
             set('nxMineSeq', plan.live && plan.nextIdx >= 0 && plan.mineIdx >= 0 ? `Sıradaki ${stopNumberLabel(stops[plan.nextIdx].id)} · Siz ${stopNumberLabel(stops[plan.mineIdx].id)}` : '');
             set('nxRoute', routeDirection === 'reverse' ? 'ŞENTEPE SERVİSİ · AKŞAM' : 'ŞENTEPE SERVİSİ');
             set('nxMeta', [info.plate, info.driverName, speed !== '--' ? `Hız: ${speed}` : ''].filter(Boolean).join(' • '));
-            set('nxMineNote', $id('targetNote').textContent);
+            set('nxMineNote', plan.live ? $id('targetNote').textContent : 'Servis yola çıkınca süre ve mesafe burada görünür.');
             $id('nxCard').classList.toggle('live', plan.live);
             renderUpcoming(plan);
             const fresh = $id('nxFresh');
@@ -4789,15 +4819,10 @@ body[data-view="menu"] > #appFooter details[open] { display:block; text-align:le
             box.replaceChildren();
             if (!seq.length) return;
             const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
-            box.appendChild(add('h4', '', 'Size gelene kadar'));
-            const shown = seq.length > 5 ? [...seq.slice(0, 4), null, seq[seq.length - 1]] : seq;
-            shown.forEach(k => {
-                if (k === null) { box.appendChild(add('div', 'nx-gap', `+ ${seq.length - 5} durak daha`)); return; }
-                const isMe = k === plan.mineIdx, isNext = k === plan.nextIdx;
-                const row = add('div', 'nx-up' + (isMe ? ' me' : isNext ? ' next' : ''), '');
-                row.append(add('i', '', stopNumberLabel(stops[k].id)), add('span', '', stopDisplayName(stops[k].name)), add('small', '', isMe ? 'Siz' : isNext ? 'Sıradaki' : ''));
-                box.appendChild(row);
-            });
+            const nxt = plan.nextIdx >= 0 ? stops[plan.nextIdx] : stops[seq[0]];
+            const line = add('div', 'nx-nextline', '');
+            line.append('Servisin sıradaki durağı: ', add('b', '', stopDisplayName(nxt.name)));
+            box.appendChild(line);
         }
         // Detay ve harita sekmesinde harita üstte durur.
         $id('statusCard').before(document.querySelector('.nx-map'));
