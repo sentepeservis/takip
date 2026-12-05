@@ -1188,9 +1188,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '4.4';
+        const APP_VERSION = '4.5';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['4.5', ['Sefer bitince veya başlayınca diğer telefonlardaki rozetin geç güncellenmesine karşı ek kontrol']],
             ['4.4', ['Diğer telefonlarda "Sefer Aktif" rozetinin güncellenmemesine karşı bağlantı düzeltmesi']],
             ['4.3', ['Bağlantı kısa süre kopunca seferin diğer telefonlarda "aktif değil" görünmesi düzeltildi']],
             ['4.2', ['Mesaj yazarken hazır mesaj: "Biraz gecikeceğim" düğmesine dokunmak "Biraz gecikeceğim, beni bekler misiniz?" cümlesini mesaj kutusuna ekler']],
@@ -3526,6 +3527,37 @@ body.trip-on .live-dot { background:#16a34a !important; }
             if (watchId !== null && isDriverDevice && uid && state?.isActive === false &&
                 !state.endedByAdmin && state.driverUid === uid) reclaimOwnTrip();
         }, 10000);
+
+        // Canlı bağlantı takılırsa: yolcu telefonu sunucudaki sefer kaydını ayrıca sorar, geride kaldıysa yeniden bağlanır.
+        let tripCheckBusy = false;
+        async function checkTripStateFresh() {
+            if (tripCheckBusy || !liveDatabase || isDriverDevice || watchId !== null || document.visibilityState !== 'visible') return;
+            const user = window.firebase?.auth?.().currentUser;
+            if (!user) return;
+            tripCheckBusy = true;
+            const abort = new AbortController();
+            const timer = setTimeout(() => abort.abort(), 6000);
+            try {
+                const token = await user.getIdToken();
+                const response = await fetch(`${FIREBASE_CONFIG.databaseURL.replace(/\/$/, '')}/tripState/updatedAt.json?auth=${encodeURIComponent(token)}`, { cache: 'no-store', signal: abort.signal });
+                if (!response.ok) return;
+                const remote = Number(await response.json());
+                if (remote && remote !== Number(lastReceivedTripState?.updatedAt || 0)) {
+                    // Normal gecikmeye 2 saniye tanı; hâlâ gelmediyse bağlantıyı yenile.
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    if (!isDriverDevice && watchId === null && Number(lastReceivedTripState?.updatedAt || 0) < remote) {
+                        liveDatabase.goOffline();
+                        liveDatabase.goOnline();
+                    }
+                }
+            } catch (_) {
+                // Ağ yoksa bir sonraki turda yeniden denenir.
+            } finally {
+                clearTimeout(timer);
+                tripCheckBusy = false;
+            }
+        }
+        setInterval(checkTripStateFresh, 8000);
 
         // Sürücü sayfası kapanır / bağlantı kopar ise sunucu seferi ve konumu otomatik pasif yapar.
         function armDisconnectGuard() {
