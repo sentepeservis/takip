@@ -1094,7 +1094,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         <h1>ŞENTEPE</h1><p>SERVİS CEP'TE</p>
         <button id="nxNews" data-go="msg" hidden></button>
         <button class="nx-search" id="nxSearch" data-go="find"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><span class="nx-text"><span id="nxSearchTitle">Durağınızı arayın…</span><small id="nxSearchSub">Servisin nerede olduğunu görün</small></span><span class="nx-go" aria-hidden="true">›</span></button>
-        <div class="nx-grid"><button class="nx-hot" data-go="rsvp"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 13-3.500M15 11l2.500 2.500L22 9"/></svg></b>Varım / Yokum<span id="nxRsvpCount" hidden><span class="rc-in"></span><span class="rc-out"></span></span></button><button data-go="msg"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg></b>Duyuru / Mesaj<em id="nxUnread" hidden></em></button><button data-go="notify"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></b>Bildirimler</button><button data-go="send"><b class="nx-green"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></b>Durak Konumu Gönder</button><button data-act="call"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></b>Şoförü Ara</button><button class="nx-food" type="button" data-go="yemek"><b><svg class="nx-ic" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 3v5a2.500 2.500 0 0 0 5 0V3M4.500 3v18"/><circle cx="16" cy="12" r="7"/><circle cx="16" cy="12" r="3.500"/><ellipse cx="28" cy="7" rx="2.500" ry="4"/><path d="M28 11v10"/></svg></b>Yemek Listesi</button></div>
+        <div class="nx-grid"><button class="nx-hot" data-go="rsvp"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 13-3.500M15 11l2.500 2.500L22 9"/></svg></b>Varım / Yokum<span id="nxRsvpCount" hidden><span class="rc-in"></span><span class="rc-out"></span></span></button><button data-go="chat"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg></b>Sohbet<em id="nxUnread" hidden></em></button><button data-go="notify"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></b>Bildirimler</button><button data-go="send"><b class="nx-green"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></b>Durak Konumu Gönder</button><button data-act="call"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></b>Şoförü Ara</button><button class="nx-food" type="button" data-go="yemek"><b><svg class="nx-ic" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 3v5a2.500 2.500 0 0 0 5 0V3M4.500 3v18"/><circle cx="16" cy="12" r="7"/><circle cx="16" cy="12" r="3.500"/><ellipse cx="28" cy="7" rx="2.500" ry="4"/><path d="M28 11v10"/></svg></b>Yemek Listesi</button></div>
         <a id="nxDriver" class="nx-start" href="?sofor" hidden><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></b><span>Seferi Başlat<small id="nxDriverSub"></small></span></a>
     
 
@@ -1150,6 +1150,14 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         <button id="nxMsgBack" type="button" aria-label="Kapat" tabindex="-1"></button>
         <button id="nxMsgNew" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg><span>Mesaj yaz</span></button>
     </div>
+    <div id="nxChatView" class="nx">
+        <div id="nxChatList" aria-live="polite"></div>
+        <div id="nxChatBar">
+            <div id="nxChatWho"><span id="nxChatWhoTxt"></span><input id="nxChatName" maxlength="30" placeholder="Adınızı yazın (bir kez sorulur)" autocomplete="off" hidden></div>
+            <div id="nxChatQuick" role="group" aria-label="Hazır mesajlar"></div>
+            <div class="chat-row-in"><textarea id="nxChatText" rows="1" maxlength="300" placeholder="Mesaj yazın…" aria-label="Mesaj"></textarea><button id="nxChatSend" type="button" aria-label="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L21 4l-7.500 17-2.500-7z"/><path d="M11 14l10-10"/></svg></button></div>
+        </div>
+    </div>
     <div id="nxFind" class="nx">
         <input id="nxQ" type="search" placeholder="Durak adı veya numarası" aria-label="Durak ara">
         <div class="nx-tabs"><button data-tab="all">Tümü</button><button data-tab="fav">Favoriler</button><button data-tab="past">Geçmiş</button><button data-tab="near">Yakın</button></div>
@@ -1176,8 +1184,8 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         <button data-go="home"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg></b>Ana Sayfa</button>
         <button data-go="find" data-tab="fav"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.800 5.800 6.200.900-4.500 4.400 1.100 6.300L12 17.400l-5.600 3 1.100-6.300L3 9.700l6.200-.900z"/></svg></b>Favoriler</button>
         <button class="nx-center" data-go="track"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17V6h13l6 6v5h-2M9 17h6M2 17h3M2 12h19M9 6v6M15 6v6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><br>Durağım</button>
-        <button data-go="rsvp"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 13-3.500M15 11l2.500 2.500L22 9"/></svg></b>Varım</button>
-        <button data-go="menu"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></b>Menü<em id="nxUnreadNav" hidden></em></button>
+        <button data-go="msg"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></b>Duyuru<em id="nxUnreadNav" hidden></em></button>
+        <button data-go="menu"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></b>Menü</button>
     </nav>
 
     <!-- Proximity Alert Banner -->
@@ -1457,9 +1465,13 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '7.4';
+        const APP_VERSION = '7.8';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['7.8', ['Sohbette yeni mesaj gelince titreşim; başka ekrandayken üstte uyarı; uygulama arka plandayken bildirim (bildirim izni verilmişse)']],
+            ['7.7', ['Sohbet ve duyurular ayrıldı: alt menüde "Duyuru" yalnızca duyuruları gösterir (Mesajlar sekmesi kaldırıldı), mesajlaşma ana ekrandaki Sohbet kutusunda; okunmamış sayıları ayrı tutulur']],
+            ['7.6', ['Ana ekrandaki "Duyuru / Mesaj" kutusu "Sohbet" oldu: anlık mesajlaşma gibi balonlar, altta sabit yazma çubuğu, yeni mesajda otomatik en alta kayma; adınız Varım / Yokum seçiminizden alınır, yoksa bir kez sorulur. Alttaki Mesaj menüsü (Mesajlar / Duyurular) eskisi gibi']],
+            ['7.5', ['Alt menü: "Varım" kaldırıldı (ana ekrandaki Varım / Yokum kutusu aynı işi yapar); yerine "Mesaj" geldi, okunmamış mesaj sayısı bu simgede görünür']],
             ['7.4', ['Yemek listesi yenilendi: tarih kutulu kartlar, hafta sonları "Hafta Sonu Tatili" kartı, yemeklere simgeler, enerji etiketi, bugün vurgusu']],
             ['7.3', ['Duyurular sesli: her duyuruda "Dinle" düğmesi; uygulama açıkken yeni duyuru gelince sesli okunur (Sesli uyarı açıksa)']],
             ['7.2', ['Sesli uyarılar artık kayıtlı erkek sesiyle çalınır; her telefonda aynı ses duyulur (iki durak kaldı, yaklaşıyor, ulaştı, uğramayacak)']],
@@ -4985,7 +4997,7 @@ const ALERT_CLIPS = {
     // ---- Yeni ana ekran ve "Servis Nerede?" (mevcut sefer koduna dokunmaz) ----
     (function () {
         'use strict';
-        const TITLES = { driver: 'Şoför Ekranı', yemek: 'Yemek Listesi', msg: 'Duyuru / Mesaj', send: 'Durak Konumu Gönder', find: 'Servis Nerede?', track: 'Servis Nerede?', map: 'Güzergâh Haritası', rsvp: 'Varım / Yokum', notify: 'Bildirimler', share: 'Servis Paylaşımı', manage: 'Durak Yönetimi', menu: 'Menü' };
+        const TITLES = { chat: 'Sohbet', driver: 'Şoför Ekranı', yemek: 'Yemek Listesi', msg: 'Duyurular', send: 'Durak Konumu Gönder', find: 'Servis Nerede?', track: 'Servis Nerede?', map: 'Güzergâh Haritası', rsvp: 'Varım / Yokum', notify: 'Bildirimler', share: 'Servis Paylaşımı', manage: 'Durak Yönetimi', menu: 'Menü' };
         let view = 'home', tab = 'all', myPos = null, nearNote = '', sig = '';
         let favs = loadJsonList('sentepe_fav_stops').map(String), past = loadJsonList('sentepe_past_stops').map(String);
 
@@ -5177,9 +5189,21 @@ const ALERT_CLIPS = {
             });
         }
         // Duyuru ve mesajlar: messages/{id} = { name, text, type, at, by }
-        let msgFilter = 'mesaj', msgKeepFilter = false, messages = [], msgRef = null, msgError = '', msgLoaded = false, msgBusy = false;
-        let seen = 0;
-        try { seen = Number(localStorage.getItem('sentepe_msg_seen')) || 0; localStorage.removeItem('sentepe_msg_name'); } catch (_) {}
+        let chatJump = true, msgFilter = 'duyuru', msgKeepFilter = false, messages = [], msgRef = null, msgError = '', msgLoaded = false, msgBusy = false;
+        let seen = 0, seenAnn = 0;
+        try { seen = Number(localStorage.getItem('sentepe_msg_seen')) || 0; seenAnn = Number(localStorage.getItem('sentepe_ann_seen')) || 0; localStorage.removeItem('sentepe_msg_name'); } catch (_) {}
+        // Yeni sohbet mesajı gelince: açık sohbette titreşim, başka ekranda üstte uyarı; uygulama arkadayken (bildirim izni varsa) bildirim.
+        function notifyIncomingChat(fresh) {
+            if (!fresh.length) return;
+            const m = fresh[fresh.length - 1];
+            const text = `${m.name}: ${m.text}`.slice(0, 120);
+            if (document.visibilityState === 'visible') {
+                if (view !== 'chat') showPassengerToast(`Sohbet · ${text}`);
+                try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (_) {}
+            } else if ('Notification' in window && Notification.permission === 'granted') {
+                showAppNotification('Şentepe Servis · Sohbet', { body: text, tag: 'sentepe-sohbet', renotify: true, vibrate: [200, 100, 200], icon: NOTIFICATION_ICON });
+            }
+        }
         function attachMessages() {
             if (msgRef || !liveDatabase || !attendanceAuthOk) return;
             msgRef = liveDatabase.ref('messages').limitToLast(50);
@@ -5194,6 +5218,7 @@ const ALERT_CLIPS = {
                         showPassengerToast(`Duyuru: ${m.text}`);
                         if (document.visibilityState === 'visible' && soundOn()) speakAlert(`Yeni duyuru. ${m.text}`);
                     });
+                if (msgLoaded) notifyIncomingChat(messages.filter(m => m.type !== 'duyuru' && !known.has(m.id) && m.by !== myUid()));
                 msgLoaded = true; msgError = '';
                 renderMessages();
             }, error => {
@@ -5288,33 +5313,39 @@ const ALERT_CLIPS = {
         }
         $id('nxMsgText').addEventListener('input', updateMsgCount);
         function renderMessages() {
+            // Sohbet ve duyurular ayrı okundu takibi yapar: seen (sohbet), seenAnn (duyuru).
+            const isAnnMsg = m => m.type === 'duyuru';
+            const newestAt = fn => { const m = messages.find(fn); return m ? (m.at || 0) : 0; };
             if (msgLoaded && messages.length) {
-                let stored = null;
-                try { stored = localStorage.getItem('sentepe_msg_seen'); } catch (_) {}
                 // İlk kurulumda eski mesajlar "okunmamış" sayılmasın; yalnızca bundan sonrakiler sayılsın.
-                if (stored === null && seen === 0) {
-                    seen = messages[0].at || 0;
-                    try { localStorage.setItem('sentepe_msg_seen', String(seen)); } catch (_) {}
-                }
+                try {
+                    if (localStorage.getItem('sentepe_msg_seen') === null && seen === 0) { seen = newestAt(m => !isAnnMsg(m)) || messages[0].at || 0; localStorage.setItem('sentepe_msg_seen', String(seen)); }
+                    if (localStorage.getItem('sentepe_ann_seen') === null && seenAnn === 0) { seenAnn = newestAt(isAnnMsg) || 1; localStorage.setItem('sentepe_ann_seen', String(seenAnn)); }
+                } catch (_) {}
             }
-            if (view === 'msg' && messages.length && document.visibilityState === 'visible') {
-                seen = Math.max(seen, messages[0].at || 0);
-                try { localStorage.setItem('sentepe_msg_seen', String(seen)); } catch (_) {}
+            if (messages.length && document.visibilityState === 'visible') {
+                try {
+                    if (view === 'chat') { seen = Math.max(seen, newestAt(m => !isAnnMsg(m))); localStorage.setItem('sentepe_msg_seen', String(seen)); }
+                    if (view === 'msg') { seenAnn = Math.max(seenAnn, newestAt(isAnnMsg)); localStorage.setItem('sentepe_ann_seen', String(seenAnn)); }
+                } catch (_) {}
             }
-            const unread = messages.filter(m => m.at > seen && m.by !== myUid()).length;
-            const label = unread > 99 ? '99+' : String(unread);
-            ['nxUnread', 'nxUnreadNav'].forEach(id => {
+            const unreadChat = messages.filter(m => !isAnnMsg(m) && m.at > seen && m.by !== myUid()).length;
+            const unreadAnn = messages.filter(m => isAnnMsg(m) && m.at > seenAnn && m.by !== myUid()).length;
+            const unread = unreadChat + unreadAnn;
+            [['nxUnread', unreadChat, 'okunmamış mesaj'], ['nxUnreadNav', unreadAnn, 'okunmamış duyuru']].forEach(([id, n, what]) => {
                 const e = $id(id);
                 if (!e) return;
-                if (e.textContent !== (unread ? label : '')) e.textContent = unread ? label : '';
-                e.hidden = !unread;
-                if (unread) e.setAttribute('aria-label', `${unread} okunmamış mesaj`); else e.removeAttribute('aria-label');
+                const label = n > 99 ? '99+' : String(n);
+                if (e.textContent !== (n ? label : '')) e.textContent = n ? label : '';
+                e.hidden = !n;
+                if (n) e.setAttribute('aria-label', `${n} ${what}`); else e.removeAttribute('aria-label');
             });
             try {
                 if (unread && navigator.setAppBadge) navigator.setAppBadge(unread).catch(() => {});
                 else if (!unread && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
             } catch (_) {}
             renderNews();
+            if (view === 'chat') { renderChat(messages.filter(m => m.type !== 'duyuru')); return; }
             const box = $id('nxMsgList');
             box.replaceChildren();
             const nAnn = messages.filter(m => m.type === 'duyuru').length;
@@ -5367,6 +5398,90 @@ const ALERT_CLIPS = {
             $id('nxAnnRow').hidden = !adminUnlocked;
             renderNameChips();
         }
+        // ---- Sohbet ekranı (ana ekrandaki Sohbet kutusu): balonlar, altta sabit yazma çubuğu ----
+        const CHAT_NAME_KEY = 'sentepe_chat_name';
+        let chatRenaming = false;
+        function chatName() {
+            try { const v = localStorage.getItem(CHAT_NAME_KEY); if (v) return v; } catch (_) {}
+            // Seçtiğiniz Varım / Yokum kişisi varsa adınız oradan alınır.
+            const p = myPeopleResolved()[0];
+            return p ? String(p.name || '').replace(/\s+/g, ' ').replace(/^\d+\s*\.\s*(Durak\s*)?/i, '').trim().slice(0, 30) : '';
+        }
+        function paintChatWho() {
+            const name = chatName(), inp = $id('nxChatName'), txt = $id('nxChatWhoTxt');
+            const askName = !name || chatRenaming;
+            inp.hidden = !askName;
+            txt.replaceChildren();
+            if (!askName) {
+                txt.append('Ad: ');
+                const b = document.createElement('b'); b.textContent = name; txt.appendChild(b);
+                txt.appendChild(makeButton('değiştir', '', () => { chatRenaming = true; paintChatWho(); inp.value = name; inp.focus(); inp.select(); }));
+            }
+        }
+        function chatDayLabel(at) { const w = formatMsgTime(at); return /^(Bugün|Az önce)/.test(w) ? 'Bugün' : w.startsWith('Dün') ? 'Dün' : new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); }
+        function renderChat(list) {
+            paintChatWho();
+            const box = $id('nxChatList');
+            const nearBottom = document.documentElement.scrollHeight - window.scrollY - window.innerHeight < 260;
+            box.replaceChildren();
+            const items = list.slice().reverse();
+            let lastDay = '';
+            items.forEach(m => {
+                const day = chatDayLabel(m.at || serverNow());
+                if (day !== lastDay) { lastDay = day; const h = document.createElement('div'); h.className = 'chat-day'; h.textContent = day; box.appendChild(h); }
+                const mine = m.by === myUid();
+                const row = document.createElement('div'); row.className = 'chat-row' + (mine ? ' mine' : '');
+                const bub = document.createElement('div'); bub.className = 'chat-bubble';
+                if (!mine) { const nm = document.createElement('b'); nm.textContent = m.name; bub.appendChild(nm); }
+                const p = document.createElement('p'); p.textContent = m.text; bub.appendChild(p);
+                const foot = document.createElement('div'); foot.className = 'chat-foot';
+                const tm = document.createElement('time'); tm.textContent = new Date(m.at || serverNow()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                foot.appendChild(tm);
+                if (adminUnlocked || mine) foot.appendChild(makeButton('Sil', 'chat-del', () => {
+                    if (confirm('Bu mesaj silinsin mi?')) liveDatabase.ref('messages/' + m.id).remove().catch(() => alert('Mesaj silinemedi.'));
+                }));
+                bub.appendChild(foot); row.appendChild(bub); box.appendChild(row);
+            });
+            if (!items.length) {
+                const empty = document.createElement('div'); empty.className = 'nx-empty';
+                empty.textContent = msgError || (!msgLoaded ? 'Bağlantı bekleniyor…' : 'Henüz mesaj yok. İlk mesajı siz yazın.');
+                box.appendChild(empty);
+            }
+            if (chatJump || nearBottom) {
+                if (msgLoaded) chatJump = false;
+                requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
+            }
+        }
+        (function () {
+            const inp = $id('nxChatName'), ta = $id('nxChatText');
+            function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 110) + 'px'; }
+            QUICK_MESSAGES.forEach(([label, text]) => { const b = makeButton(label, '', () => { ta.value = ((ta.value.trim() ? ta.value.trim() + ' ' : '') + text).slice(0, 300); grow(); ta.focus(); }); $id('nxChatQuick').appendChild(b); });
+            ta.addEventListener('input', grow);
+            inp.addEventListener('change', () => {
+                const v = inp.value.trim().slice(0, 30);
+                try { if (v) localStorage.setItem(CHAT_NAME_KEY, v); else localStorage.removeItem(CHAT_NAME_KEY); } catch (_) {}
+                chatRenaming = false; paintChatWho();
+            });
+            async function send() {
+                if (msgBusy) return;
+                const text = ta.value.trim().slice(0, 300);
+                if (!text) return;
+                if (!inp.hidden && inp.value.trim()) inp.dispatchEvent(new Event('change'));
+                const name = chatName();
+                if (!name) { inp.hidden = false; inp.focus(); return; }
+                if (!liveDatabase || !myUid()) { alert('Bağlantı henüz kurulmadı. Birkaç saniye sonra tekrar deneyin.'); return; }
+                msgBusy = true; $id('nxChatSend').disabled = true;
+                try {
+                    await liveDatabase.ref('messages').push({ name, text, type: 'mesaj', at: firebase.database.ServerValue.TIMESTAMP, by: myUid() });
+                    ta.value = ''; grow(); chatJump = true; ta.focus();
+                } catch (error) {
+                    console.error('Mesaj gönderilemedi:', error);
+                    alert('Mesaj gönderilemedi. İnternet bağlantısını ve Firebase kurallarındaki "messages" bölümünü kontrol edin.');
+                } finally { msgBusy = false; $id('nxChatSend').disabled = false; }
+            }
+            $id('nxChatSend').addEventListener('click', send);
+            ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } });
+        })();
         function openCompose() {
             if (document.body.classList.contains('msg-open')) return;
             const ann = msgFilter === 'duyuru';
@@ -5408,7 +5523,8 @@ const ALERT_CLIPS = {
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderMessages(); });
         function show(next) {
             document.body.classList.remove('msg-open');
-            if (next === 'msg' && view !== 'msg') { if (!msgKeepFilter) msgFilter = 'mesaj'; msgKeepFilter = false; $id('nxMsgName').value = ''; renderNameChips(); }
+            if (next === 'chat' && view !== 'chat') chatJump = true;
+            if (next === 'msg' && view !== 'msg') { msgFilter = 'duyuru'; msgKeepFilter = false; $id('nxMsgName').value = ''; renderNameChips(); }
             view = next;
             document.body.dataset.view = view;
             if (DRIVER_LITE) { // şoför ekranı ile ana sayfa aynı sayfada değişir; sayfa yenilenmez, GPS takibi kesilmez
@@ -5426,7 +5542,7 @@ const ALERT_CLIPS = {
             if (view === 'manage') $id('stopManagementCard').open = true;
             if (view === 'find') render(true);
             if (view === 'send') renderSend();
-            if (view === 'msg') renderMessages();
+            if (view === 'msg' || view === 'chat') renderMessages();
             window.scrollTo(0, 0);
             if (window.ensureGpsAlive) window.ensureGpsAlive('ekran değişti', 6000);
             // Gizliyken ölçülemeyen harita, görünür olunca yeniden boyutlandırılır.
@@ -6070,6 +6186,36 @@ body[data-view="msg"] #nxMsg { padding-bottom:84px; }
 #nxMsgNew { left:auto; right:max(14px, calc(50% - 248px)); margin:0; width:auto; height:50px; padding:0 20px 0 16px; border-radius:999px; background:#fff; color:#14306e; font-size:.98rem; box-shadow:0 10px 26px #0b1f4d59; }
 #nxMsgNew svg { box-sizing:content-box; width:18px; height:18px; padding:8px; margin-left:-8px; border-radius:50%; background:#cc0a12; color:#fff; }
 #nxCompose.ann-mode :is(.msg-quick, #nxAnnRow) { display:none !important; }
+</style>
+<style>
+/* Sohbet ekranı (ana ekrandaki Sohbet kutusu) */
+body[data-view="chat"] #nxChatView { display:block; color:#1f2937; padding-bottom:170px; }
+body[data-view="chat"] #nxNav { display:none !important; }
+#nxChatBar { position:fixed; left:0; right:0; bottom:0; max-width:600px; margin:0 auto; z-index:2100; box-sizing:border-box; background:#fff; box-shadow:0 -6px 20px #0b1f4d33; padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)); }
+#nxChatWho { display:flex; align-items:center; gap:8px; min-height:24px; font-size:.8rem; color:#475b7a; margin:0 4px 6px; }
+#nxChatWho b { color:#14306e; }
+#nxChatWho button { border:0; background:none; color:#2563eb; font:inherit; font-weight:700; cursor:pointer; padding:2px 4px; }
+#nxChatName { flex:1; min-width:0; height:34px; border:1.5px solid #cfd8e8; border-radius:10px; padding:0 10px; font:inherit; font-size:.9rem; }
+#nxChatQuick { display:flex; gap:6px; overflow-x:auto; padding:0 2px 8px; scrollbar-width:none; }
+#nxChatQuick::-webkit-scrollbar { display:none; }
+#nxChatQuick button { flex:none; border:0; background:#eef2f8; color:#14306e; border-radius:999px; padding:7px 12px; font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
+.chat-row-in { display:flex; align-items:flex-end; gap:8px; }
+#nxChatText { flex:1; min-width:0; resize:none; max-height:110px; border:1.5px solid #cfd8e8; border-radius:20px; padding:10px 14px; font:inherit; font-size:1rem; line-height:1.3; box-sizing:border-box; background:#f8fafc; }
+#nxChatSend { flex:none; width:46px; height:46px; border:0; border-radius:50%; background:#cc0a12; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+#nxChatSend:disabled { opacity:.5; }
+#nxChatSend svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.chat-day { color:#fff; font-size:.85rem; font-weight:800; margin:10px 4px 6px; text-shadow:0 1px 4px #0008; }
+.chat-row { display:flex; margin:4px 0; }
+.chat-row.mine { justify-content:flex-end; }
+.chat-bubble { max-width:82%; background:#fff; color:#1f2937; border-radius:18px 18px 18px 6px; padding:8px 12px 6px; box-shadow:0 1px 4px #0b1f4d26; }
+.chat-row.mine .chat-bubble { background:#dbeafe; border-radius:18px 18px 6px 18px; }
+.chat-bubble b { display:block; font-size:.78rem; color:#cc0a12; margin-bottom:2px; }
+.chat-bubble p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.35; }
+.chat-foot { display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-top:2px; font-size:.68rem; color:#64748b; }
+.chat-foot time { font-variant-numeric:tabular-nums; }
+.chat-del { border:0; background:none; font:inherit; font-size:.68rem; color:#94a3b8; cursor:pointer; padding:0; }
+/* Duyuru ekranı yalnızca duyuruları gösterir; mesajlaşma Sohbet'te */
+#nxMsgSeg { display:none !important; }
 </style>
 </body>
 </html>
