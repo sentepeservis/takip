@@ -1043,6 +1043,20 @@ body[data-view="track"][data-sub="detail"] > #serviceInfoBar { display:none !imp
 #nxCard:not(.live) #nxMineNote { display:flex; align-items:center; justify-content:center; gap:8px; background:#eef2f8; color:#475b7a; border:1px solid #d3dcea; }
 #nxCard:not(.live) #nxMineNote:empty { display:none; }
 #nxCard:not(.live) #nxMineNote::before { content:''; flex:0 0 20px; height:20px; background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475b7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 3'/></svg>"); }
+/* Ana ekran: sefer özeti ve tek dokunuşla Varım / Yokum */
+#nxRsvpSum { width:max-content; max-width:100%; margin:0 auto 10px; padding:6px 14px; border-radius:999px; background:#fffffff2; color:#1f2937; font-size:.9rem; font-weight:700; text-align:center; }
+#nxRsvpSum .in { color:#166534; } #nxRsvpSum .out { color:#991b1b; }
+#nxRsvpSum[hidden], #nxRsvpCard[hidden], #nxHome .nx-grid .nx-hot[hidden] { display:none !important; }
+#nxHome:has(#nxRsvpCard:not([hidden])) p { margin-bottom:14px; }
+#nxRsvpCard { background:#fff; color:#1f2937; border:2px solid #cc0a12; border-radius:16px; padding:12px; margin-bottom:10px; box-shadow:0 6px 18px #0b1f4d33; }
+#nxRsvpCard h2 { margin:0; font-size:1.05rem; font-weight:800; text-align:center; color:#1f2937; }
+#nxRsvpCard .who { margin:10px 0 6px; font-size:.88rem; font-weight:600; text-align:center; color:#4b5563; }
+#nxRsvpCard .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#nxRsvpCard button { min-height:56px; border-radius:12px; border:2px solid; font:inherit; font-size:1.1rem; font-weight:800; cursor:pointer; touch-action:manipulation; }
+#nxRsvpCard button.in { background:#f0fdf4; border-color:#86efac; color:#166534; }
+#nxRsvpCard button.out { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
+#nxRsvpCard button.in.active { background:#16a34a; border-color:#166534; color:#fff; }
+#nxRsvpCard button.out.active { background:#dc2626; border-color:#991b1b; color:#fff; }
 </style>
 </head>
 <body data-view="home">
@@ -1054,8 +1068,10 @@ body[data-view="track"][data-sub="detail"] > #serviceInfoBar { display:none !imp
         <div id="nxTripNote" hidden>Servis yola çıkınca burada görünür</div>
         
         <h1>ŞENTEPE</h1><p>SERVİS CEP'TE</p>
+        <div id="nxRsvpSum" hidden></div>
         <button id="nxNews" data-go="msg" hidden></button>
         <button class="nx-search" id="nxSearch" data-go="find"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><span class="nx-text"><span id="nxSearchTitle">Servis Nerede?</span><small id="nxSearchSub">Durağınızı seçin, servis yola çıkınca otomatik görünür</small></span><span class="nx-go" aria-hidden="true">›</span></button>
+        <div id="nxRsvpCard" hidden></div>
         <div class="nx-grid"><button class="nx-hot" data-go="rsvp"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 13-3.500M15 11l2.500 2.500L22 9"/></svg></b>Varım / Yokum</button><button data-go="msg"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg></b>Duyuru / Mesaj<em id="nxUnread" hidden></em></button><button data-go="notify"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></b>Bildirimler</button><button data-go="send"><b class="nx-green"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></b>Durak Konumu Gönder</button><button data-act="call"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></b>Şoförü Ara</button><button class="nx-food" type="button" data-go="yemek"><b><svg class="nx-ic" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 3v5a2.500 2.500 0 0 0 5 0V3M4.500 3v18"/><circle cx="16" cy="12" r="7"/><circle cx="16" cy="12" r="3.500"/><ellipse cx="28" cy="7" rx="2.500" ry="4"/><path d="M28 11v10"/></svg></b>Yemek Listesi</button></div>
         <a id="nxDriver" class="nx-start" href="?sofor" hidden><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></b><span>Seferi Başlat<small id="nxDriverSub"></small></span></a>
     
@@ -1397,9 +1413,10 @@ body[data-view="track"][data-sub="detail"] > #serviceInfoBar { display:none !imp
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '5.7';
+        const APP_VERSION = '5.8';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['5.8', ['Ana ekranda tek dokunuşla Varım / Yokum kartı ve cevap durumu', 'Ana ekranda sefer özeti: kaç varım, kaç yokum']],
             ['5.7', ['Açılışta eski sürüm görünümünün bir an belirip kaybolması giderildi: sayfa baştan yeni ana ekran düzeniyle açılır']],
             ['5.6', ['Varım / Yokum: düğmeler yeşil ve kırmızı tonlu, seçilince dolu renk olur', 'Cevap vermeyenlerin yanındaki kum saati kaldırıldı; yalnızca cevap verenlerde ✅ / ❌ görünür', 'Kişi listesi artık kendi içinde kaydırılmaz, sayfayla birlikte akar']],
             ['5.5', ['Ana ekranda "Servis Nerede?" kartı durak seçiliyse canlı durumu gösterir ("Durağım: ... · Tahmini 4 dk") ve doğrudan Durağım ekranını açar', 'Varım / Yokum özeti renkli sayaçlara dönüştü (varım, yokum, bekleniyor)', 'Üst çubukta Ana Sayfa düğmesi yalnızca simge oldu; başlık artık düğmenin altında kalmaz']],
@@ -2985,6 +3002,7 @@ body[data-view="track"][data-sub="detail"] > #serviceInfoBar { display:none !imp
             attendance = {};
             attendanceLoaded = false;
             lastMineSig = lastListSig = '';
+            renderRsvpHome();
             attendanceRef = liveDatabase.ref('attendance/' + key);
             attendanceRef.on('value', snapshot => {
                 const raw = snapshot.val() || {};
@@ -3009,6 +3027,8 @@ body[data-view="track"][data-sub="detail"] > #serviceInfoBar { display:none !imp
                 renderAttendance();
             }, error => {
                 console.error('Varım/yokum listesi okunamadı:', error);
+                attendanceLoaded = false;
+                renderRsvpHome();
                 const el = $id('rsvpSummary');
                 if (el) el.textContent = 'Katılım bilgisi alınamadı (Firebase kurallarını kontrol edin)';
             });
@@ -3076,9 +3096,54 @@ body[data-view="track"][data-sub="detail"] > #serviceInfoBar { display:none !imp
         }
 
         function renderAttendance(force = false) {
+            renderRsvpHome();
             renderRsvpMine(force);
             renderRsvpList(force);
             renderRosterAdmin(force);
+        }
+
+        // Ana ekran: adı seçili yolcu tek dokunuşla cevaplar; bilgi gelmeden kart ve özet gösterilmez.
+        let lastHomeSig = '';
+        function renderRsvpHome() {
+            const card = $id('nxRsvpCard'), sum = $id('nxRsvpSum');
+            const hot = document.querySelector('#nxHome .nx-grid .nx-hot');
+            if (!card || !sum || !hot) return;
+            const mine = attendanceLoaded && !isDriverView() ? myPeopleResolved() : [];
+            const records = Object.keys(attendance).map(id => attendance[id]);
+            const totalIn = records.filter(r => r.status === 'in').length;
+            const totalOut = records.filter(r => r.status === 'out').length;
+            const trip = attendanceDate.endsWith('aksam') ? 'Akşam seferi' : 'Sabah seferi';
+            const sig = JSON.stringify([attendanceLoaded, trip, totalIn, totalOut, mine.map(p => [p.id, p.name, attendance[p.id]?.status || ''])]);
+            if (sig === lastHomeSig) return;
+            lastHomeSig = sig;
+
+            const span = (cls, text) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+            sum.hidden = !attendanceLoaded;
+            sum.replaceChildren(`${trip}: `, span('in', `${totalIn} varım`), ' · ', span('out', `${totalOut} yokum`));
+
+            card.hidden = !mine.length;
+            hot.hidden = mine.length > 0;
+            card.replaceChildren();
+            if (!mine.length) return;
+            card.appendChild(Object.assign(document.createElement('h2'), { textContent: 'Servise binecek misiniz?' }));
+            mine.forEach(person => {
+                const status = attendance[person.id]?.status || '';
+                const who = document.createElement('div');
+                who.className = 'who';
+                who.textContent = `${person.name} · ${status === 'in' ? 'Varım ✅' : status === 'out' ? 'Yokum ❌' : 'Henüz cevap vermediniz'}`;
+                const row = document.createElement('div');
+                row.className = 'row';
+                [['in', 'Varım'], ['out', 'Yokum']].forEach(([value, text]) => {
+                    // Ana ekranda seçili düğmeye tekrar dokunmak cevabı silmez.
+                    const b = makeButton(text, value + (status === value ? ' active' : ''), () => {
+                        if (attendance[person.id]?.status !== value) setRsvp(person.id, value);
+                    });
+                    b.setAttribute('aria-pressed', String(status === value));
+                    b.setAttribute('aria-label', `${person.name}: ${text}`);
+                    row.appendChild(b);
+                });
+                card.append(who, row);
+            });
         }
 
         function makeButton(text, className, handler) {
