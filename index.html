@@ -1192,7 +1192,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
             ['4.2', ['Mesaj yazarken hazır mesaj: "Biraz gecikeceğim" düğmesine dokunmak "Biraz gecikeceğim, beni bekler misiniz?" cümlesini mesaj kutusuna ekler']],
-            ['4.1', ['Duyuru / Mesaj ekranı artık "Mesajlar" sekmesiyle açılır; Mesajlar ve Duyurular sekmeleri en üstte, büyük düğmeler hâlinde', 'Ad alanında öneriler: Varım / Yokum listesindeki isimler (durak numarası olmadan) tek dokunuşla seçilir']],
+            ['4.1', ['Duyuru / Mesaj ekranı artık "Mesajlar" sekmesiyle açılır; Mesajlar ve Duyurular sekmeleri en üstte, büyük düğmeler hâlinde', 'Ad alanında öneriler: Varım / Yokum listesindeki isimler (durak numarası olmadan) tek dokunuşla seçilir; ad artık hatırlanmaz, ekran her açıldığında boş gelir']],
             ['4.0', ['Duyuru / Mesaj ekranı yenilendi: düzenli mesaj formu ve karakter sayacı, Tümü/Duyurular/Mesajlar filtresi, kişi baş harfli kartlar, "Bugün 14:30" biçiminde saat, duyurular için belirgin etiket (emoji yerine çizgi simge)']],
             ['3.9', ['Şoför telefonunda seçilen durak artık "Durağım" kartında kullanılır: mesafe ve süre seçilen durağa göre gösterilir']],
             ['3.8', ['Unutulan sefer uyarısı: güzergâh tamamlanınca veya sefer 90 dakikayı geçince şoföre bitirmek isteyip istemediği sorulur', 'Uygulamayı kapatma düğmeleri kaldırıldı']],
@@ -4624,7 +4624,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
         // Duyuru ve mesajlar: messages/{id} = { name, text, type, at, by }
         let msgFilter = 'mesaj', msgKeepFilter = false, messages = [], msgRef = null, msgError = '', msgLoaded = false, msgBusy = false;
         let seen = 0;
-        try { seen = Number(localStorage.getItem('sentepe_msg_seen')) || 0; $id('nxMsgName').value = localStorage.getItem('sentepe_msg_name') || ''; } catch (_) {}
+        try { seen = Number(localStorage.getItem('sentepe_msg_seen')) || 0; localStorage.removeItem('sentepe_msg_name'); } catch (_) {}
         function attachMessages() {
             if (msgRef || !liveDatabase || !attendanceAuthOk) return;
             msgRef = liveDatabase.ref('messages').limitToLast(50);
@@ -4702,13 +4702,8 @@ body.trip-on .live-dot { background:#16a34a !important; }
             box.focus();
             box.setSelectionRange(box.value.length, box.value.length);
         }); b.title = text; $id('nxQuick').appendChild(b); });
-        let namePrefillDone = false;
         function renderNameChips() {
             const box = $id('nxNameSug'), hint = $id('nxNameHint');
-            if (!namePrefillDone) {
-                const mine = myPeopleResolved();
-                if (mine.length) { namePrefillDone = true; if (!$id('nxMsgName').value.trim()) $id('nxMsgName').value = mine[0].name; }
-            }
             const typed = $id('nxMsgName').value.trim().toLocaleLowerCase('tr-TR');
             const list = nameSuggestions().filter(n => {
                 const k = n.toLocaleLowerCase('tr-TR');
@@ -4816,7 +4811,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
             try {
                 await liveDatabase.ref('messages').push({ name, text, type: adminUnlocked && $id('nxAnn').checked ? 'duyuru' : 'mesaj', at: firebase.database.ServerValue.TIMESTAMP, by: myUid() });
                 $id('nxMsgText').value = ''; $id('nxAnn').checked = false; updateMsgCount();
-                try { localStorage.setItem('sentepe_msg_name', name); } catch (_) {}
+                $id('nxMsgName').value = ''; renderNameChips();
             } catch (error) {
                 console.error('Mesaj gönderilemedi:', error);
                 alert('Mesaj gönderilemedi. İnternet bağlantısını ve Firebase kurallarındaki "messages" bölümünü kontrol edin.');
@@ -4825,7 +4820,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
         setInterval(attachMessages, 1000);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderMessages(); });
         function show(next) {
-            if (next === 'msg' && view !== 'msg') { if (!msgKeepFilter) msgFilter = 'mesaj'; msgKeepFilter = false; }
+            if (next === 'msg' && view !== 'msg') { if (!msgKeepFilter) msgFilter = 'mesaj'; msgKeepFilter = false; $id('nxMsgName').value = ''; renderNameChips(); }
             view = next;
             document.body.dataset.view = view;
             if (DRIVER_LITE) { // şoför ekranı ile ana sayfa aynı sayfada değişir; sayfa yenilenmez, GPS takibi kesilmez
