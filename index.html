@@ -1122,7 +1122,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         <div id="nxMsgList" aria-live="polite"></div>
         <button id="nxMsgAdmin" type="button" class="rsvp-link">Yönetici girişi</button>
         <button id="nxMsgBack" type="button" aria-label="Kapat" tabindex="-1"></button>
-        <button id="nxMsgNew" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM12 7.500v6M9 10.500h6"/></svg><span>Mesaj yaz</span></button>
+        <button id="nxMsgNew" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg><span>Mesaj yaz</span></button>
     </div>
     <div id="nxFind" class="nx">
         <input id="nxQ" type="search" placeholder="Durak adı veya numarası" aria-label="Durak ara">
@@ -1434,7 +1434,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         const APP_VERSION = '7.1';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
-            ['7.1', ['Mesajlar ekranı yenilendi: liste önde, "Mesaj yaz" penceresi, yeni hazır mesajlar, gün başlıkları', 'Şoför bilgisi saate göre gelir: 12.00\'den önce sabah, sonrası akşam', 'Şoförü ara penceresi yenilendi: Sabah / Akşam şoförü, arama ve WhatsApp simgeleri', 'Bildirimler ekranı yeni kart düzeninde; Türkçe sesli uyarı (erkek sesi)', 'Tüm sayfalarda aynı üst çubuk', 'Ana ekranda Varım / Yokum kartında var / yok sayısı', 'Şoför ekranında şoför adı, plaka ve telefon', 'Hava verisi kaynağı Menü alt bilgisinde']],
+            ['7.1', ['Duyurular sekmesine "Duyuru yaz" düğmesi (yönetici girişiyle)', 'Mesajlar ekranı yenilendi: liste önde, "Mesaj yaz" penceresi, yeni hazır mesajlar, gün başlıkları', 'Şoför bilgisi saate göre gelir: 12.00\'den önce sabah, sonrası akşam', 'Şoförü ara penceresi yenilendi: Sabah / Akşam şoförü, arama ve WhatsApp simgeleri', 'Bildirimler ekranı yeni kart düzeninde; Türkçe sesli uyarı (erkek sesi)', 'Tüm sayfalarda aynı üst çubuk', 'Ana ekranda Varım / Yokum kartında var / yok sayısı', 'Şoför ekranında şoför adı, plaka ve telefon', 'Hava verisi kaynağı Menü alt bilgisinde']],
             ['5.9', ['Ana ekran kutuları yeniden yerleştirildi', 'Durak arama, arama alanı görünümüne getirildi']],
             ['5.7', ['Açılışta eski sürüm görünümünün bir an belirip kaybolması giderildi: sayfa baştan yeni ana ekran düzeniyle açılır']],
             ['5.6', ['Varım / Yokum: düğmeler yeşil ve kırmızı tonlu, seçilince dolu renk olur', 'Cevap vermeyenlerin yanındaki kum saati kaldırıldı; yalnızca cevap verenlerde ✅ / ❌ görünür', 'Kişi listesi artık kendi içinde kaydırılmaz, sayfayla birlikte akar']],
@@ -5270,7 +5270,6 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             $id('nxCntMsg').textContent = (messages.length - nAnn) || '';
             document.querySelectorAll('#nxMsgSeg button').forEach(b => { const on = b.dataset.f === msgFilter; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
             $id('nxCompose').hidden = msgFilter === 'duyuru' && !adminUnlocked;
-            $id('nxMsgNew').hidden = $id('nxCompose').hidden;
             $id('nxMsgNew').querySelector('span').textContent = msgFilter === 'duyuru' ? 'Duyuru yaz' : 'Mesaj yaz';
             const list = messages.filter(m => (m.type === 'duyuru') === (msgFilter === 'duyuru'));
             let lastDay = '';
@@ -5317,6 +5316,15 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         }
         function openCompose() {
             if (document.body.classList.contains('msg-open')) return;
+            const ann = msgFilter === 'duyuru';
+            if (ann) { // duyuruyu yalnızca yönetici yazar
+                if (!unlockAdmin()) return;
+                renderMessages();
+            }
+            $id('nxAnn').checked = ann;
+            $id('nxCompose').classList.toggle('ann-mode', ann);
+            $id('nxCompose').querySelector('h3').lastChild.textContent = ann ? 'Yeni duyuru' : 'Yeni mesaj';
+            $id('nxMsgText').placeholder = ann ? 'Tüm yolculara duyurmak istediğiniz metni yazın' : 'Servis ekibine ve diğer yolculara iletmek istediğiniz mesajı yazın';
             history.pushState({ v: 'msg', sheet: true }, ''); // telefonun geri tuşu pencereyi kapatır
             document.body.classList.add('msg-open');
         }
@@ -5958,6 +5966,12 @@ body.msg-open[data-view="msg"] #nxMsgBack { display:block; position:fixed; inset
 #nxMsg .msg-day { color:#fff; font-size:.85rem; font-weight:800; margin:6px 4px; text-shadow:0 1px 4px #0008; border-radius:0 !important; }
 #nxMsg > #nxMsgAdmin { display:block; margin:8px auto 0; padding:8px; color:#fff; font-size:.76rem; text-decoration:underline; text-shadow:0 1px 4px #0008; }
 body[data-view="msg"] #nxMsg { padding-bottom:84px; }
+</style>
+<style>
+/* Yazma düğmesi: sağ altta kompakt yüzen düğme */
+#nxMsgNew { left:auto; right:max(14px, calc(50% - 248px)); margin:0; width:auto; height:50px; padding:0 20px 0 16px; border-radius:999px; background:#fff; color:#14306e; font-size:.98rem; box-shadow:0 10px 26px #0b1f4d59; }
+#nxMsgNew svg { box-sizing:content-box; width:18px; height:18px; padding:8px; margin-left:-8px; border-radius:50%; background:#cc0a12; color:#fff; }
+#nxCompose.ann-mode :is(.msg-quick, #nxAnnRow) { display:none !important; }
 </style>
 </body>
 </html>
