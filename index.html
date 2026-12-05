@@ -1117,9 +1117,12 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             <span id="nxMsgCount" class="msg-count">0 / 300</span>
             <label id="nxAnnRow" hidden><input id="nxAnn" type="checkbox"><span>Duyuru olarak yayınla<br><small style="font-weight:600;opacity:.8">Ana ekranda öne çıkar ve yolculara bildirim olarak gösterilir.</small></span></label>
             <button id="nxMsgSend" type="button" class="btn btn-blue">Gönder</button>
-            <button id="nxMsgAdmin" type="button" class="rsvp-link">Yönetici girişi</button>
+            <button id="nxMsgClose" type="button">Kapat</button>
         </section>
         <div id="nxMsgList" aria-live="polite"></div>
+        <button id="nxMsgAdmin" type="button" class="rsvp-link">Yönetici girişi</button>
+        <button id="nxMsgBack" type="button" aria-label="Kapat" tabindex="-1"></button>
+        <button id="nxMsgNew" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM12 7.500v6M9 10.500h6"/></svg><span>Mesaj yaz</span></button>
     </div>
     <div id="nxFind" class="nx">
         <input id="nxQ" type="search" placeholder="Durak adı veya numarası" aria-label="Durak ara">
@@ -1134,7 +1137,6 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             <button class="nx-r" id="walkTimerBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></span><span class="tx">Yürüyüş sayacı (evden durağa)</span></button>
             <button class="nx-r" type="button" onclick="window.nxShowOnboarding && window.nxShowOnboarding()"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="tx">Tanıtımı yeniden göster</span></button>
             <button class="nx-r" data-act="walk"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4a1 1 0 1 0 0 2a1 1 0 0 0 0-2M7 21l3-4M16 21l-2-4l-3-3l1-6M6 12l2-3l4-1l3 3l3 1"/></svg></span><span class="tx">Durağa nasıl giderim?</span></button>
-            <a class="nx-r" href="https://open-meteo.com/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1 0-8a5.500 5.500 0 0 1 10.500 1.500a3.300 3.300 0 0 1 0 6.500z"/></svg></span><span class="tx">Hava verisi: Open-Meteo.com</span></a>
         </div>
         <div class="nx-menuh">Şoför ve yönetici</div>
         <div class="nx-grp">
@@ -1261,14 +1263,18 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
     <div id="callSheet" hidden>
         <button type="button" class="cs-back" data-cs="close" aria-label="Kapat"></button>
         <div class="cs-box" role="dialog" aria-modal="true" aria-labelledby="csTitle">
+            <div class="cs-grip" aria-hidden="true"></div>
             <h3 id="csTitle">Şoförü ara</h3>
-            <div class="cs-who" id="csWho"></div>
-            <div class="cs-num" id="csNum"></div>
-            <div class="cs-empty" id="csEmpty" hidden>Şoför numarası henüz eklenmedi.</div>
+            <div class="cs-tabs" role="group" aria-label="Sefer seçimi"><button type="button" data-cs="sabah">☀️ Sabah</button><button type="button" data-cs="aksam">🌙 Akşam</button></div>
+            <div class="cs-card">
+                <span class="cs-av"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                <div class="cs-info"><small id="csShiftName"></small><div class="cs-who" id="csWho"></div><span class="cs-plate" id="csPlate"></span></div>
+                <div class="cs-numrow" id="csNumRow"><div class="cs-num" id="csNum"></div><button type="button" class="cs-copy" id="csCopy" data-cs="copy" aria-label="Numarayı kopyala"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span id="csCopyText">Kopyala</span></button></div>
+            </div>
+            <div class="cs-empty" id="csEmpty" hidden>Bu sefer için şoför numarası henüz eklenmedi.</div>
             <div class="cs-actions" id="csActions">
-                <a class="cs-call" id="csCall" href="#">Ara</a>
-                <a class="cs-wa" id="csWa" href="#" target="_blank" rel="noopener">WhatsApp'tan yaz</a>
-                <button type="button" class="cs-copy" id="csCopy" data-cs="copy">Numarayı kopyala</button>
+                <a class="cs-call" id="csCall" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span>Ara</span></a>
+                <a class="cs-wa" id="csWa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-6 4zM8 9h8M8 12h5"/></svg><span>WhatsApp</span></a>
             </div>
             <div class="cs-q" id="csQ"><b>Hazır mesaj (WhatsApp için)</b></div>
             <button type="button" class="cs-close" data-cs="close">Kapat</button>
@@ -1406,7 +1412,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             <summary>Sürüm notları</summary>
             <ul id="appChangelog"></ul>
         </details>
-    </footer>
+    <div id="footWx">Hava verisi: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div></footer>
 
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1425,13 +1431,10 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '6.4';
+        const APP_VERSION = '7.1';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
-            ['6.4', ['Hava verisi kaynağı Menü\'ye taşındı']],
-            ['6.2', ['Yaklaşma uyarısı zil yerine Türkçe konuşma ile okunur']],
-            ['6.1', ['Şoför ekranında şoför adı, plaka ve telefon', 'Sesli uyarı; Bildirimler ekranından açılıp kapatılır ve denenir', 'Alt bilgi sadeleştirildi']],
-            ['6.0', ['Bildirimler ekranı yeni kart düzenine getirildi', 'Menü ve Şoför ekranı dahil tüm sayfalarda aynı üst çubuk: geri, başlık, Ana Sayfa', 'Ana ekranda Varım / Yokum kartında günlük var / yok sayısı']],
+            ['7.1', ['Mesajlar ekranı yenilendi: liste önde, "Mesaj yaz" penceresi, yeni hazır mesajlar, gün başlıkları', 'Şoför bilgisi saate göre gelir: 12.00\'den önce sabah, sonrası akşam', 'Şoförü ara penceresi yenilendi: Sabah / Akşam şoförü, arama ve WhatsApp simgeleri', 'Bildirimler ekranı yeni kart düzeninde; Türkçe sesli uyarı (erkek sesi)', 'Tüm sayfalarda aynı üst çubuk', 'Ana ekranda Varım / Yokum kartında var / yok sayısı', 'Şoför ekranında şoför adı, plaka ve telefon', 'Hava verisi kaynağı Menü alt bilgisinde']],
             ['5.9', ['Ana ekran kutuları yeniden yerleştirildi', 'Durak arama, arama alanı görünümüne getirildi']],
             ['5.7', ['Açılışta eski sürüm görünümünün bir an belirip kaybolması giderildi: sayfa baştan yeni ana ekran düzeniyle açılır']],
             ['5.6', ['Varım / Yokum: düğmeler yeşil ve kırmızı tonlu, seçilince dolu renk olur', 'Cevap vermeyenlerin yanındaki kum saati kaldırıldı; yalnızca cevap verenlerde ✅ / ❌ görünür', 'Kişi listesi artık kendi içinde kaydırılmaz, sayfayla birlikte akar']],
@@ -4224,8 +4227,12 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             const clean = String(text || '').replace(/[\p{Extended_Pictographic}\uFE0F]+/gu, '').replace(/~/g, 'yaklaşık ').replace(/\bdk\b/g, 'dakika').trim();
             const u = new SpeechSynthesisUtterance(clean);
             u.lang = 'tr-TR';
-            const voice = speechSynthesis.getVoices().find(v => /^tr([-_]|$)/i.test(v.lang));
+            // Erkek sesi: telefonda adı bilinen bir Türkçe erkek sesi varsa o, yoksa mevcut ses kalınlaştırılır.
+            const turkish = speechSynthesis.getVoices().filter(v => /^tr([-_]|$)/i.test(v.lang));
+            const male = turkish.find(v => /ahmet|tolga|\bcem\b|\bmale\b|erkek/i.test(v.name));
+            const voice = male || turkish[0];
             if (voice) u.voice = voice;
+            u.pitch = male ? 1 : 0.65;
             u.rate = 0.95;
             speechSynthesis.cancel();
             speechSynthesis.speak(u);
@@ -4633,7 +4640,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
                 const rev = watchId !== null ? routeDirection === 'reverse' : todayKey().endsWith('aksam');
                 dir.textContent = rev ? 'Akşam · ters güzergâh' : 'Sabah · normal güzergâh';
             }
-            const info = serviceInfo[todayKey().endsWith('aksam') && watchId === null ? 'aksam' : currentShift()] || {};
+            const info = serviceInfo[currentShift()] || {};
             [['liteDriver', info.driverName], ['litePlate', info.plate], ['litePhone', info.phone]].forEach(([id, value]) => {
                 const e = $id(id), text = value || 'Girilmemiş';
                 if (e.textContent !== text) e.textContent = text;
@@ -4682,10 +4689,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         try { serviceInfo = parseServiceInfo(JSON.parse(localStorage.getItem(SERVICE_INFO_KEY) || 'null')); } catch (_) {}
 
         // Rota ters çevrilince (akşam seferi) akşam şoförü görünür. Sefer yokken saate göre (12:00'den sonra akşam) belirlenir.
-        function currentShift() {
-            if (routeDirection === 'reverse') return 'aksam';
-            const live = watchId !== null || (lastReceivedTripState?.isActive === true && !isTripStaleLocal(lastReceivedTripState));
-            if (live) return 'sabah';
+        function currentShift() { // Türkiye saatiyle 12.00'den önce sabah, sonrası akşam şoförü
             return todayKey().endsWith('aksam') ? 'aksam' : 'sabah';
         }
 
@@ -4984,7 +4988,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             set('nxMineNote', plan.live ? $id('targetNote').textContent : 'Servis yola çıkınca süre ve mesafe burada görünür.');
             $id('nxCard').classList.toggle('live', plan.live);
             renderUpcoming(plan);
-            $id('nxCallLink').hidden = !driverPhone().ok;
+            $id('nxCallLink').hidden = !(driverPhone('sabah').ok || driverPhone('aksam').ok);
             const fresh = $id('nxFresh');
             const age = lastGpsUpdateTimestamp ? Math.max(0, Math.round((serverNow() - lastGpsUpdateTimestamp) / 1000)) : null;
             fresh.hidden = !plan.live || age === null;
@@ -4997,8 +5001,9 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         }
         // ---- Şoförü ara penceresi: ara, WhatsApp, kopyala, hazır mesaj ----
         let csMsg = '';
-        function driverPhone() {
-            const info = serviceInfo[currentShift()] || {};
+        let csShift = null; // pencerede seçili sefer; kapalıyken günün seferi
+        function driverPhone(shift) {
+            const info = serviceInfo[shift || currentShift()] || {};
             const raw = String(info.phone || '');
             const digits = raw.replace(/[^0-9+]/g, '');
             return { info, raw, digits, ok: digits.length >= 7 };
@@ -5012,18 +5017,21 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             return d;
         }
         function updateCallSheetLinks() {
-            const ph = driverPhone();
+            const ph = driverPhone(csShift);
             $id('csCall').href = ph.ok ? `tel:${ph.digits}` : '#';
             $id('csWa').href = ph.ok ? `https://wa.me/${waNumber(ph.digits)}${csMsg ? '?text=' + encodeURIComponent(csMsg) : ''}` : '#';
         }
-        function openCallSheet() {
-            const ph = driverPhone();
+        function openCallSheet(shift) {
+            csShift = shift || currentShift();
+            const ph = driverPhone(csShift);
             const stop = getPassengerStop();
             csMsg = '';
-            const who = [ph.info.driverName, ph.info.plate].filter(Boolean).join(' • ');
-            $id('csWho').textContent = who || (currentShift() === 'aksam' ? 'Akşam seferi' : 'Sabah seferi');
+            $id('csShiftName').textContent = (csShift === 'aksam' ? 'Akşam seferi' : 'Sabah seferi') + (csShift === currentShift() ? ' · şu anki' : '');
+            $id('csWho').textContent = ph.info.driverName || 'Şoför adı girilmemiş';
+            $id('csPlate').textContent = ph.info.plate || '';
             $id('csNum').textContent = ph.raw;
-            $id('csNum').hidden = !ph.ok;
+            $id('csNumRow').hidden = !ph.ok;
+            $id('callSheet').querySelectorAll('.cs-tabs button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cs === csShift)));
             $id('csEmpty').hidden = ph.ok;
             $id('csActions').hidden = !ph.ok;
             const q = $id('csQ');
@@ -5041,7 +5049,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
                 });
                 q.appendChild(btn);
             });
-            $id('csCopy').textContent = 'Numarayı kopyala';
+            $id('csCopyText').textContent = 'Kopyala';
             updateCallSheetLinks();
             $id('callSheet').hidden = false;
         }
@@ -5050,8 +5058,9 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             const b = event.target.closest('[data-cs]');
             if (!b) return;
             if (b.dataset.cs === 'close') closeCallSheet();
+            if (b.dataset.cs === 'sabah' || b.dataset.cs === 'aksam') openCallSheet(b.dataset.cs);
             if (b.dataset.cs === 'copy') {
-                const ph = driverPhone();
+                const ph = driverPhone(csShift);
                 let done = false;
                 try { await navigator.clipboard.writeText(ph.raw); done = true; } catch (_) {
                     try {
@@ -5062,7 +5071,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
                         t.remove();
                     } catch (_) {}
                 }
-                b.textContent = done ? 'Kopyalandı' : 'Kopyalanamadı';
+                $id('csCopyText').textContent = done ? 'Kopyalandı' : 'Kopyalanamadı';
             }
         });
         document.addEventListener('keydown', event => { if (event.key === 'Escape') closeCallSheet(); });
@@ -5189,7 +5198,10 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         }
         // Hazır mesajlar: dokunulunca mesaj kutusuna yazılır; göndermeden önce düzenlenebilir.
         const QUICK_MESSAGES = [
-            ['Biraz gecikeceğim', 'Biraz gecikeceğim, beni bekler misiniz?']
+            ['Biraz gecikeceğim', 'Biraz gecikeceğim, beni bekler misiniz?'],
+            ['Bugün binmeyeceğim', 'Bugün servise binmeyeceğim.'],
+            ['Duraktayım', 'Duraktayım.'],
+            ['Beni bekler misiniz?', 'Beni bekler misiniz?']
         ];
         QUICK_MESSAGES.forEach(([label, text]) => { const b = makeButton(label, '', () => {
             const box = $id('nxMsgText');
@@ -5258,9 +5270,15 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             $id('nxCntMsg').textContent = (messages.length - nAnn) || '';
             document.querySelectorAll('#nxMsgSeg button').forEach(b => { const on = b.dataset.f === msgFilter; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
             $id('nxCompose').hidden = msgFilter === 'duyuru' && !adminUnlocked;
+            $id('nxMsgNew').hidden = $id('nxCompose').hidden;
+            $id('nxMsgNew').querySelector('span').textContent = msgFilter === 'duyuru' ? 'Duyuru yaz' : 'Mesaj yaz';
             const list = messages.filter(m => (m.type === 'duyuru') === (msgFilter === 'duyuru'));
+            let lastDay = '';
             list.forEach(m => {
                 const isAnn = m.type === 'duyuru';
+                const when = formatMsgTime(m.at);
+                const day = /^(Bugün|Az önce)/.test(when) ? 'Bugün' : when.startsWith('Dün') ? 'Dün' : 'Daha önce';
+                if (day !== lastDay) { lastDay = day; const h = document.createElement('div'); h.className = 'msg-day'; h.textContent = day; box.appendChild(h); }
                 const item = document.createElement('article');
                 item.className = 'msg-card' + (isAnn ? ' ann' : '');
                 const av = document.createElement('div');
@@ -5276,7 +5294,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
                 head.appendChild(nm);
                 if (isAnn) { const tag = document.createElement('span'); tag.className = 'msg-tag'; tag.textContent = 'DUYURU'; head.appendChild(tag); }
                 const tm = document.createElement('time');
-                tm.textContent = formatMsgTime(m.at);
+                tm.textContent = formatMsgTime(m.at).replace(/^(Bugün|Dün) /, '');
                 tm.title = new Date(m.at).toLocaleString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                 head.appendChild(tm);
                 const txt = document.createElement('p');
@@ -5297,6 +5315,16 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             $id('nxAnnRow').hidden = !adminUnlocked;
             renderNameChips();
         }
+        function openCompose() {
+            if (document.body.classList.contains('msg-open')) return;
+            history.pushState({ v: 'msg', sheet: true }, ''); // telefonun geri tuşu pencereyi kapatır
+            document.body.classList.add('msg-open');
+        }
+        function closeCompose() { if (history.state?.sheet) history.back(); else document.body.classList.remove('msg-open'); }
+        $id('nxMsgNew').addEventListener('click', openCompose);
+        $id('nxMsgClose').addEventListener('click', closeCompose);
+        $id('nxMsgBack').addEventListener('click', closeCompose);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('msg-open')) closeCompose(); });
         $id('nxMsgAdmin').addEventListener('click', () => { if (unlockAdmin()) renderMessages(); });
         $id('nxMsgSend').addEventListener('click', async () => {
             if (msgBusy) return;
@@ -5309,6 +5337,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
                 await liveDatabase.ref('messages').push({ name, text, type: adminUnlocked && $id('nxAnn').checked ? 'duyuru' : 'mesaj', at: firebase.database.ServerValue.TIMESTAMP, by: myUid() });
                 $id('nxMsgText').value = ''; $id('nxAnn').checked = false; updateMsgCount();
                 $id('nxMsgName').value = ''; renderNameChips();
+                closeCompose();
             } catch (error) {
                 console.error('Mesaj gönderilemedi:', error);
                 alert('Mesaj gönderilemedi. İnternet bağlantısını ve Firebase kurallarındaki "messages" bölümünü kontrol edin.');
@@ -5317,6 +5346,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         setInterval(attachMessages, 1000);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderMessages(); });
         function show(next) {
+            document.body.classList.remove('msg-open');
             if (next === 'msg' && view !== 'msg') { if (!msgKeepFilter) msgFilter = 'mesaj'; msgKeepFilter = false; $id('nxMsgName').value = ''; renderNameChips(); }
             view = next;
             document.body.dataset.view = view;
@@ -5883,7 +5913,51 @@ body[data-view="driver"] > #serviceInfoBar, body[data-view="driver"] > #serviceI
 #passengerCard #soundTest { background:#eef2f8; color:#14306e; min-height:44px; }
 </style>
 <style>
-#nxMenu a.nx-r { box-sizing:border-box; text-decoration:none; color:inherit; }
+#footWx { display:none; }
+body[data-view="menu"] > #appFooter > #footWx { display:block !important; margin-top:3px !important; font-size:.62rem !important; opacity:.8; }
+body[data-view="menu"] > #appFooter > #footWx::before { content:none; }
+</style>
+<style>
+/* Şoförü ara penceresi */
+#callSheet .cs-box { padding-top:10px; max-height:94dvh; overflow:auto; box-sizing:border-box; }
+#callSheet svg { width:22px; height:22px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+#callSheet .cs-grip { width:42px; height:5px; border-radius:3px; background:#d5d9e0; margin:0 auto 10px; }
+#callSheet h3 { margin-bottom:10px; }
+#callSheet .cs-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:#eef2f8; border-radius:14px; margin-bottom:10px; }
+#callSheet .cs-tabs button { min-height:40px; border:0; border-radius:11px; background:transparent; color:#475b7a; font:inherit; font-weight:700; cursor:pointer; }
+#callSheet .cs-tabs button[aria-pressed="true"] { background:#14306e; color:#fff; }
+#callSheet .cs-card { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:0 12px; padding:14px; border:1px solid #d5d9e0; border-radius:16px; margin-bottom:10px; }
+#callSheet .cs-av { width:52px; height:52px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#eef2fa; color:#14306e; }
+#callSheet .cs-av svg { width:28px; height:28px; }
+#callSheet .cs-info small { display:block; font-size:.75rem; color:#6b7280; }
+#callSheet .cs-who { text-align:left; font-size:1.1rem; color:#14306e; font-weight:800; }
+#callSheet .cs-plate { display:inline-block; margin-top:3px; padding:1px 8px; border:1.5px solid #1f2937; border-radius:6px; font-size:.82rem; font-weight:800; letter-spacing:.5px; }
+#callSheet .cs-plate:empty { display:none; }
+#callSheet .cs-numrow { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; padding-top:10px; border-top:1px solid #eef0f3; }
+#callSheet .cs-numrow[hidden] { display:none; }
+#callSheet .cs-num { margin:0; text-align:left; font-size:1.3rem; }
+#callSheet .cs-copy { display:flex; align-items:center; gap:5px; min-height:38px; padding:0 12px; border:0; border-radius:10px; background:#eef2f8; color:#14306e; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+#callSheet .cs-copy svg { width:17px; height:17px; }
+#callSheet .cs-actions > * { grid-column:auto; min-height:54px; gap:8px; }
+</style>
+<style>
+/* Mesajlar: liste önde, yazma formu açılır pencerede */
+#nxMsg #nxCompose { display:none; }
+body.msg-open[data-view="msg"] #nxMsg #nxCompose:not([hidden]) { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:10041; width:100%; max-width:520px; margin:0 auto; max-height:94dvh; overflow:auto; box-sizing:border-box; border-radius:22px 22px 0 0; background:#fff; padding:16px 16px calc(12px + env(safe-area-inset-bottom,0px)); }
+#nxCompose > * { flex-shrink:0; }
+#nxCompose h3 { justify-content:center; }
+#nxCompose textarea { min-height:68px; }
+#nxCompose .msg-quick button, #nxCompose .msg-chips button { border-color:transparent; }
+#nxCompose #nxMsgSend { min-height:50px; background:#cc0a12; color:#fff; border-radius:14px; font-weight:800; box-shadow:none; }
+#nxMsgClose { min-height:42px; border:0; background:none; color:#475b7a; font:inherit; font-weight:700; cursor:pointer; }
+#nxMsgBack { display:none; }
+body.msg-open[data-view="msg"] #nxMsgBack { display:block; position:fixed; inset:0; z-index:10040; border:0; border-radius:0; padding:0; background:#0b1f4d8c; }
+#nxMsgNew { position:fixed; left:12px; right:12px; bottom:calc(96px + env(safe-area-inset-bottom,0px)); max-width:496px; margin:0 auto; z-index:60; display:flex; align-items:center; justify-content:center; gap:9px; height:52px; border:0; border-radius:16px; background:#cc0a12; color:#fff; font:inherit; font-size:1.05rem; font-weight:800; box-shadow:0 8px 20px #0005; cursor:pointer; }
+#nxMsgNew[hidden] { display:none; }
+#nxMsgNew svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#nxMsg .msg-day { color:#fff; font-size:.85rem; font-weight:800; margin:6px 4px; text-shadow:0 1px 4px #0008; border-radius:0 !important; }
+#nxMsg > #nxMsgAdmin { display:block; margin:8px auto 0; padding:8px; color:#fff; font-size:.76rem; text-decoration:underline; text-shadow:0 1px 4px #0008; }
+body[data-view="msg"] #nxMsg { padding-bottom:84px; }
 </style>
 </body>
 </html>
