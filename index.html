@@ -696,12 +696,37 @@
         #nxHome .nx-grid .nx-food b { margin:0; display:flex; width:auto; height:auto; padding:0; background:none; box-shadow:none; }
         #nxHome .nx-grid .nx-food svg { width:34px; height:26px; }
         body[data-view="yemek"] #nxFood { display:flex; flex-direction:column; gap:9px; color:#1f2937; }
-        .yl-day { background:#fffffff2; border-radius:14px; padding:12px 14px; border:2px solid transparent; }
-        .yl-day.today { border-color:#cc0a12; }
-        .yl-day summary { cursor:pointer; font-weight:800; }
-        .yl-day ul { list-style:none; margin:10px 0 0; padding:0; }
-        .yl-day li { padding:6px 0; border-top:1px solid #e5e7eb; font-weight:600; }
-        .yl-day small { display:block; margin-top:6px; color:#b00710; font-weight:800; }
+        .yl-month { display:flex; align-items:center; gap:10px; margin:2px 2px 4px; color:#fff; text-shadow:0 1px 4px #000a; }
+        .yl-month b { font-size:1.15rem; font-weight:800; }
+        .yl-month span { font-size:.8rem; font-weight:700; background:#ffffff2e; border-radius:999px; padding:3px 10px; }
+        .yl-day { background:#fffffff5; border-radius:20px; border:2px solid transparent; box-shadow:0 2px 10px #0f172a1f; overflow:hidden; }
+        .yl-day.today { border-color:#2563eb; box-shadow:0 0 0 3px #2563eb33, 0 2px 10px #0f172a1f; }
+        .yl-day.past:not(.today) { opacity:.72; }
+        .yl-day summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:14px; padding:14px 16px; }
+        .yl-day summary::-webkit-details-marker { display:none; }
+        .yl-day summary::after { content:'+'; margin-left:auto; font-size:1.7rem; line-height:1; font-weight:500; color:#2563eb; }
+        .yl-day[open] summary::after { content:'\2212'; }
+        .yl-tile { flex:none; width:62px; height:62px; border-radius:16px; background:#dfe8f6; color:#1e3a8a; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; }
+        .yl-tile b { font-size:1.6rem; font-weight:800; }
+        .yl-tile i { font-style:normal; font-size:.78rem; font-weight:600; }
+        .yl-day.today .yl-tile, .yl-day.today.off .yl-tile { background:#2563eb; color:#fff; }
+        .yl-day.off .yl-tile { background:#e8eefb; color:#3b6fd4; }
+        .yl-info { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; }
+        .yl-info strong { font-size:1.15rem; font-weight:800; color:#111827; }
+        .yl-info em { font-style:normal; font-size:.9rem; color:#6b7280; font-weight:500; }
+        .yl-badge { margin-top:3px; font-size:.8rem; font-weight:700; padding:3px 10px; border-radius:8px; background:#e3f8ea; color:#15803d; }
+        .yl-day.off .yl-badge { background:#e6effd; color:#2f6fdc; }
+        .yl-day.none .yl-badge { background:#f1f5f9; color:#64748b; }
+        .yl-now { font-size:.7rem; font-weight:800; letter-spacing:.04em; background:#2563eb; color:#fff; border-radius:999px; padding:2px 8px; margin-left:6px; vertical-align:middle; }
+        .yl-body { border-top:1.5px dashed #d8dee8; background:#f8fafc; padding:6px 16px 14px; }
+        .yl-body ul { list-style:none; margin:0; padding:0; }
+        .yl-body li { display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid #e9edf3; font-weight:600; color:#1f2937; }
+        .yl-body li:last-child { border-bottom:0; }
+        .yl-body li span { flex:none; width:34px; height:34px; border-radius:11px; background:#fff; box-shadow:0 1px 3px #0f172a1a; display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+        .yl-body li.main { font-weight:800; }
+        .yl-body li.main span { background:#fff4e5; }
+        .yl-kcal { display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:5px 12px; border-radius:999px; background:#fdecec; color:#b00710; font-weight:800; font-size:.85rem; }
+        .yl-body p { margin:12px 0 4px; font-style:italic; color:#475569; font-size:1.02rem; }
     </style>
 <style>.nx-menuh{color:#fff;text-shadow:0 1px 4px #000a;font-weight:800;margin:6px 2px 8px}</style><style>
 body[data-view="driver"] { padding-bottom:24px; }
@@ -1432,9 +1457,10 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '7.3';
+        const APP_VERSION = '7.4';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['7.4', ['Yemek listesi yenilendi: tarih kutulu kartlar, hafta sonları "Hafta Sonu Tatili" kartı, yemeklere simgeler, enerji etiketi, bugün vurgusu']],
             ['7.3', ['Duyurular sesli: her duyuruda "Dinle" düğmesi; uygulama açıkken yeni duyuru gelince sesli okunur (Sesli uyarı açıksa)']],
             ['7.2', ['Sesli uyarılar artık kayıtlı erkek sesiyle çalınır; her telefonda aynı ses duyulur (iki durak kaldı, yaklaşıyor, ulaştı, uğramayacak)']],
             ['7.1', ['Duyurular sekmesine "Duyuru yaz" düğmesi (yönetici girişiyle)', 'Mesajlar ekranı yenilendi: liste önde, "Mesaj yaz" penceresi, yeni hazır mesajlar, gün başlıkları', 'Şoför bilgisi saate göre gelir: 12.00\'den önce sabah, sonrası akşam', 'Şoförü ara penceresi yenilendi: Sabah / Akşam şoförü, arama ve WhatsApp simgeleri', 'Bildirimler ekranı yeni kart düzeninde; Türkçe sesli uyarı (erkek sesi)', 'Tüm sayfalarda aynı üst çubuk', 'Ana ekranda Varım / Yokum kartında var / yok sayısı', 'Şoför ekranında şoför adı, plaka ve telefon', 'Hava verisi kaynağı Menü alt bilgisinde']],
@@ -5655,27 +5681,72 @@ const ALERT_CLIPS = {
         };
         const foodKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         const foodDate = key => new Date(key + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+        function foodIcon(d) {
+            const t = d.toLocaleLowerCase('tr-TR');
+            if (/çorba/.test(t)) return '🥣';
+            if (/tatlı|helva|baklava|muhallebi|sütlaç|supangle|trileçe|aşure|keşkül|kadayıf|dolama|tulumba|ayva|havuç dilimi|dondurma/.test(t)) return '🍮';
+            if (/meyve suyu/.test(t)) return '🧃';
+            if (/meyve/.test(t)) return '🍎';
+            if (/ayran|^yoğurt$|haydari|cacık/.test(t)) return '🥛';
+            if (/turşu/.test(t)) return '🥒';
+            if (/salata|roka|piyaz|tarator|kısır/.test(t)) return '🥗';
+            if (/balık/.test(t)) return '🐟';
+            if (/tavuk|piliç/.test(t)) return '🍗';
+            if (/börek|mantı|muska/.test(t)) return '🥟';
+            if (/köfte|kebab|\bet\b|etli|döner|kavurma|rosto|ciğer|tantuni|şiş|sote|pirzola|haşlama|musakka|tava/.test(t)) return '🍖';
+            if (/pilav|makarna|bulgur|erişte/.test(t)) return '🍚';
+            if (/fasulye|bamya|kabak|kereviz|brokoli|patlıcan|ıspanak|sebze|nohut|patates|graten|zyt/.test(t)) return '🥬';
+            return '🍽️';
+        }
         function renderFoodList() {
             const box = document.getElementById('nxFood');
-            const today = foodKey(new Date()), keys = Object.keys(YEMEK_LISTESI).sort();
+            const now = new Date(), today = foodKey(now), keys = Object.keys(YEMEK_LISTESI).sort();
             // Bu ayın listesi yoksa eklenmiş son ay gösterilir.
             let month = today.slice(0, 7);
             if (!keys.some(k => k.startsWith(month))) month = keys[keys.length - 1].slice(0, 7);
-            const open = keys.find(k => k >= today);
-            box.replaceChildren(...keys.filter(k => k.startsWith(month)).map(key => {
-                const [cal, ...dishes] = YEMEK_LISTESI[key];
-                const day = document.createElement('details');
-                day.className = 'yl-day' + (key === today ? ' today' : '');
+            const [yy, mm] = month.split('-').map(Number);
+            const daysInMonth = new Date(yy, mm, 0).getDate();
+            const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+            const monthName = new Date(yy, mm - 1, 1, 12).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+            const header = el('div', 'yl-month');
+            header.append(el('b', '', monthName), el('span', '', 'Öğle yemeği menüsü'));
+            // Açılacak gün: bugün ya da (bugün listede değilse) sıradaki yemek günü.
+            const open = month === today.slice(0, 7) ? today : keys.find(k => k.startsWith(month));
+            const cards = [];
+            for (let n = 1; n <= daysInMonth; n++) {
+                const date = new Date(yy, mm - 1, n, 12), key = foodKey(date);
+                const weekend = date.getDay() === 0 || date.getDay() === 6;
+                const data = YEMEK_LISTESI[key];
+                const kind = data ? 'menu' : weekend ? 'off' : 'none';
+                const day = el('details', 'yl-day ' + kind + (key === today ? ' today' : '') + (key < today ? ' past' : ''));
                 day.open = key === open;
-                const head = document.createElement('summary');
-                head.textContent = foodDate(key) + (key === today ? ' (Bugün)' : '');
-                const list = document.createElement('ul');
-                dishes.forEach(dish => { const li = document.createElement('li'); li.textContent = dish; list.appendChild(li); });
-                const energy = document.createElement('small');
-                energy.textContent = `Toplam enerji: ${cal}`;
-                day.append(head, list, energy);
-                return day;
-            }));
+                const head = el('summary');
+                const tile = el('div', 'yl-tile');
+                tile.append(el('b', '', String(n)), el('i', '', date.toLocaleDateString('tr-TR', { month: 'long' })));
+                const info = el('div', 'yl-info');
+                const name = el('strong', '', date.toLocaleDateString('tr-TR', { weekday: 'long' }));
+                if (key === today) name.append(el('span', 'yl-now', 'BUGÜN'));
+                info.append(name,
+                    el('em', '', `${String(n).padStart(2, '0')}.${String(mm).padStart(2, '0')}.${yy}`),
+                    el('span', 'yl-badge', data ? 'Öğle yemeği menüsü' : weekend ? 'Hafta Sonu Tatili' : 'Menü bilgisi yok'));
+                head.append(tile, info);
+                const body = el('div', 'yl-body');
+                if (data) {
+                    const [cal, ...dishes] = data;
+                    const list = el('ul');
+                    dishes.forEach((dish, i) => {
+                        const li = el('li', i === 1 ? 'main' : '');
+                        li.append(el('span', '', foodIcon(dish)), document.createTextNode(dish));
+                        list.appendChild(li);
+                    });
+                    body.append(list, el('div', 'yl-kcal', `Toplam enerji: ${cal}`));
+                } else {
+                    body.appendChild(el('p', '', weekend ? 'Tatil günlerinde yemek servisi bulunmamaktadır.' : 'Bu gün için menü bilgisi girilmemiş.'));
+                }
+                day.append(head, body);
+                cards.push(day);
+            }
+            box.replaceChildren(header, ...cards);
             setTimeout(() => box.querySelector('details[open]')?.scrollIntoView({ block: 'center' }), 50);
         }
     </script>
