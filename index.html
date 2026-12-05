@@ -1188,9 +1188,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '4.6';
+        const APP_VERSION = '4.7';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['4.7', ['Ana ekrandaki sefer rozetinin açılışta çalışmaması ve güncellenmemesi düzeltildi']],
             ['4.6', ['Sefer durumu 5 saniyede bir sunucudan doğrudan okunur; sayfayı aşağı çekmeye gerek kalmaması hedeflendi']],
             ['4.5', ['Sefer bitince veya başlayınca diğer telefonlardaki rozetin geç güncellenmesine karşı ek kontrol']],
             ['4.4', ['Diğer telefonlarda "Sefer Aktif" rozetinin güncellenmemesine karşı bağlantı düzeltmesi']],
@@ -5033,7 +5034,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
             // Ana ekran düğmesi
             button.hidden = DRIVER_LITE ? false : live;
             const active = driving || live;
-            const uid = firebase?.auth?.().currentUser?.uid || null;
+            const uid = (window.firebase?.apps?.length ? firebase.auth().currentUser?.uid : null) || null;
             const otherDriving = live && !driving && lastReceivedTripState.driverUid !== uid;
             document.body.classList.toggle('trip-on', active);
             button.classList.toggle('driving', active);
@@ -5059,7 +5060,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
                 else { e.preventDefault(); window.goToView('track'); }
                 return;
             }
-            const uid = firebase?.auth?.().currentUser?.uid || null;
+            const uid = (window.firebase?.apps?.length ? firebase.auth().currentUser?.uid : null) || null;
             if (button.classList.contains('driving') && lastReceivedTripState?.driverUid !== uid) { // sefer başka telefonda
                 e.preventDefault(); window.goToView('track'); return;
             }
