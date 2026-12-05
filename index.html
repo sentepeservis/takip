@@ -1100,6 +1100,41 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
 .nx-prog .pb svg { width:19px; height:19px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .nx-prog .pn { position:absolute; top:31px; font-size:.68rem; font-weight:600; color:#475569; white-space:nowrap; transition:left .6s; }
 </style>
+<style>
+/* Kullanım kılavuzu: başlığa dokununca açılan kartlar */
+body[data-view="guide"] #nxGuide { display:flex; flex-direction:column; gap:9px; color:#1f2937; }
+#nxGuide .gd-intro { margin:0 2px 2px; color:#fff; font-size:.9rem; line-height:1.45; text-shadow:0 1px 4px #0006; display:flex; justify-content:space-between; gap:8px; }
+#nxGuide .gd-intro b { font-weight:700; white-space:nowrap; }
+#nxGuide .gd-c { background:#fff; border:1px solid #d5d9e0; border-radius:14px; box-shadow:0 3px 10px #0b1f4d1f; overflow:hidden; }
+#nxGuide .gd-h { display:flex; align-items:center; gap:12px; width:100%; margin:0; padding:12px; font:inherit; text-align:left; color:#1f2937; background:none; border:0; cursor:pointer; }
+#nxGuide .gd-h:active { background:#f3f4f6; }
+#nxGuide .gd-h .ic { position:relative; flex:0 0 38px; width:38px; height:38px; border-radius:10px; background:#f1f5f9; color:#14306e; display:flex; align-items:center; justify-content:center; }
+#nxGuide .gd-h .ic svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#nxGuide .gd-h .ck { position:absolute; right:-5px; top:-5px; width:16px; height:16px; border-radius:50%; background:#16a34a; color:#fff; font-size:.62rem; font-style:normal; font-weight:800; line-height:16px; text-align:center; display:none; border:2px solid #fff; box-sizing:content-box; }
+#nxGuide .gd-c.seen .ck { display:block; }
+#nxGuide .gd-h .gt { flex:1; font-size:1.02rem; font-weight:700; }
+#nxGuide .gd-h .chev { color:#9ca3af; font-size:1.6rem; line-height:1; transform:rotate(90deg); transition:transform .25s; }
+#nxGuide .gd-c.open .chev { transform:rotate(-90deg); color:#cc0a12; }
+#nxGuide .gd-b { display:grid; grid-template-rows:0fr; transition:grid-template-rows .25s ease; }
+#nxGuide .gd-c.open .gd-b { grid-template-rows:1fr; }
+#nxGuide .gd-bi { overflow:hidden; min-height:0; padding:0 14px; }
+#nxGuide .gd-c.open .gd-bi { padding-bottom:14px; }
+#nxGuide .gd-bi p { margin:0 0 10px; font-size:.9rem; line-height:1.5; color:#4b5563; }
+#nxGuide .gd-bi p b { color:#14306e; font-weight:700; }
+#nxGuide .gd-go { display:block; width:100%; margin:0; padding:11px 14px; font:inherit; font-size:.95rem; font-weight:700; color:#fff; background:#14306e; border:0; border-radius:12px; cursor:pointer; }
+#nxGuide .gd-go:active { transform:scale(.98); }
+#nxGuide .gd-tip { padding:12px 14px; border-radius:14px; background:#ffffffd9; color:#374151; font-size:.84rem; line-height:1.5; }
+#nxGuide .gd-tip b { color:#14306e; }
+</style>
+<style>
+/* "YENİ" rozeti: özelliğin ekranı bir kez açılınca kaybolur (data-new="<ekran adı>") */
+.nx-new { flex:0 0 auto; font-style:normal; font-size:.66rem; font-weight:800; letter-spacing:.4px; color:#fff; background:#cc0a12; padding:3px 8px; border-radius:999px; animation:nxNewPulse 2s ease-in-out infinite; }
+.nx-new[hidden] { display:none; }
+.nx-newdot { position:absolute; top:6px; left:calc(50% + 8px); width:10px; height:10px; border-radius:50%; background:#cc0a12; border:2px solid #fff; box-sizing:content-box; animation:nxNewPulse 2s ease-in-out infinite; }
+.nx-newdot[hidden] { display:none; }
+@keyframes nxNewPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .nx-new, .nx-newdot { animation:none; } }
+</style>
 </head>
 <body data-view="home">
 <script>if (/[?&]sofor(=|&|$)/.test(location.search)) document.body.dataset.view = 'driver';</script>
@@ -1183,9 +1218,24 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         <div id="nxList" aria-live="polite"></div>
     </div>
     <div id="nxFood" class="nx" aria-live="polite"></div>
+    <div id="nxGuide" class="nx">
+        <p class="gd-intro"><span>Başlıklara dokunarak ayrıntıyı açın.</span> <b id="gdCount"></b></p>
+        <div class="gd-c" data-k="find"><button type="button" class="gd-h" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><i class="ck" aria-hidden="true">✓</i></span><span class="gt">Durağınızı seçin</span><span class="chev" aria-hidden="true">›</span></button><div class="gd-b"><div class="gd-bi"><p>Ana ekrandaki arama kutusundan durağınızı bir kez seçin. Sonraki açılışlarda kutu <b>Durağım: …</b> diye durağınızı gösterir.</p><button type="button" class="gd-go" data-go="find">Durak seç ›</button></div></div></div>
+        <div class="gd-c" data-k="track"><button type="button" class="gd-h" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17V6h13l6 6v5h-2M9 17h6M2 17h3M2 12h19M9 6v6M15 6v6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><i class="ck" aria-hidden="true">✓</i></span><span class="gt">Servisi takip edin</span><span class="chev" aria-hidden="true">›</span></button><div class="gd-b"><div class="gd-bi"><p>Sefer başlayınca kutu uzar: <b>kalan süre</b>, <b>kalan durak sayısı</b> ve güzergâh çizgisi görünür. Lacivert rozet servis, kırmızı halka sizin durağınızdır. Dokunursanız harita açılır; alttaki kırmızı <b>Durağım</b> düğmesi de aynı yere götürür.</p><button type="button" class="gd-go" data-go="track">Servis Nerede? ekranını aç ›</button></div></div></div>
+        <div class="gd-c" data-k="rsvp"><button type="button" class="gd-h" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 13-3.500M15 11l2.500 2.500L22 9"/></svg><i class="ck" aria-hidden="true">✓</i></span><span class="gt">Varım / Yokum</span><span class="chev" aria-hidden="true">›</span></button><div class="gd-b"><div class="gd-bi"><p>Bugün servise binip binmeyeceğinizi bildirin. Durak başına sayılar ve araçtaki tahmini yolcu sayısı bu bildirimlere göre hesaplanır.</p><button type="button" class="gd-go" data-go="rsvp">Varım / Yokum’u aç ›</button></div></div></div>
+        <div class="gd-c" data-k="notify"><button type="button" class="gd-h" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><i class="ck" aria-hidden="true">✓</i></span><span class="gt">Bildirimler</span><span class="chev" aria-hidden="true">›</span></button><div class="gd-b"><div class="gd-bi"><p>Bildirimleri açın; servis durağınıza yaklaşınca haber verilir, uygulamayı sürekli açık tutmanız gerekmez. İsterseniz sesli uyarıyı da açabilirsiniz.</p><button type="button" class="gd-go" data-go="notify">Bildirimleri aç ›</button></div></div></div>
+        <div class="gd-c" data-k="chat"><button type="button" class="gd-h" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg><i class="ck" aria-hidden="true">✓</i></span><span class="gt">Sohbet</span><span class="chev" aria-hidden="true">›</span></button><div class="gd-b"><div class="gd-bi"><p>Diğer yolcularla anlık yazışın. Adınız bir kez sorulur, yeni mesaj gelince telefonunuz titrer.</p><button type="button" class="gd-go" data-go="chat">Sohbeti aç ›</button></div></div></div>
+        <div class="gd-c" data-k="msg"><button type="button" class="gd-h" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><i class="ck" aria-hidden="true">✓</i></span><span class="gt">Duyurular</span><span class="chev" aria-hidden="true">›</span></button><div class="gd-b"><div class="gd-bi"><p>Servis ekibinin duyuruları alt menüdeki <b>Duyuru</b> bölümünde toplanır. “Dinle” düğmesiyle sesli de dinleyebilirsiniz.</p><button type="button" class="gd-go" data-go="msg">Duyuruları aç ›</button></div></div></div>
+        <div class="gd-c" data-k="yemek"><button type="button" class="gd-h" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 6-4 9h4"/></svg><i class="ck" aria-hidden="true">✓</i></span><span class="gt">Yemek listesi</span><span class="chev" aria-hidden="true">›</span></button><div class="gd-b"><div class="gd-bi"><p>Günün öğle yemeği alt menüde <b>Yemek</b> bölümünde. Bugünün kartı vurgulu görünür.</p><button type="button" class="gd-go" data-go="yemek">Yemek listesini aç ›</button></div></div></div>
+        <div class="gd-c" data-k="call"><button type="button" class="gd-h" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><i class="ck" aria-hidden="true">✓</i></span><span class="gt">Şoförü ara</span><span class="chev" aria-hidden="true">›</span></button><div class="gd-b"><div class="gd-bi"><p>Ana ekrandaki <b>Şoförü Ara</b> ile sabah ya da akşam şoförünü arayın veya WhatsApp’tan yazın.</p><button type="button" class="gd-go" data-act="call">Şoförü ara ›</button></div></div></div>
+        <div class="gd-c" data-k="send"><button type="button" class="gd-h" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg><i class="ck" aria-hidden="true">✓</i></span><span class="gt">Durak konumu gönderin</span><span class="chev" aria-hidden="true">›</span></button><div class="gd-b"><div class="gd-bi"><p>Ana ekrandaki <b>Durak Konumu Gönder</b> ile bir durağın konumunu WhatsApp’tan misafirinize ya da yakınınıza iletin.</p><button type="button" class="gd-go" data-go="send">Konum gönder ›</button></div></div></div>
+        <div class="gd-c" data-k="menu"><button type="button" class="gd-h" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><i class="ck" aria-hidden="true">✓</i></span><span class="gt">Menüdeki pratikler</span><span class="chev" aria-hidden="true">›</span></button><div class="gd-b"><div class="gd-bi"><p><b>Favori duraklar</b>: sık kullandığınız durakları bulun. <b>Yürüyüş sayacı</b>: evden durağa kaç dakikada vardığınızı ölçer (kayıtlar yalnızca bu telefonda kalır). <b>Durağa nasıl giderim?</b>: yürüyüş yol tarifini açar.</p><button type="button" class="gd-go" data-go="menu">Menüyü aç ›</button></div></div></div>
+        <div class="gd-tip"><b>İpucu:</b> Uygulamayı telefonunuzun ana ekranına ekleyin; tarayıcı menüsünden “Ana ekrana ekle”yi seçmeniz yeterli. Ana ekranın altındaki “X kişi uygulamada” yazısı, o anda uygulamayı açık tutan kişi sayısıdır.</div>
+    </div>
     <div id="nxMenu" class="nx">
         <div class="nx-menuh">Genel</div>
         <div class="nx-grp">
+            <button class="nx-r" data-go="guide"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7M8 11h5"/></svg></span><span class="tx">Kullanım kılavuzu</span><em class="nx-new" data-new="guide">YENİ</em></button>
             <button class="nx-r" data-go="find" data-tab="fav"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.800 5.800 6.200.900-4.500 4.400 1.100 6.300L12 17.400l-5.600 3 1.100-6.300L3 9.700l6.200-.900z"/></svg></span><span class="tx">Favori duraklar</span></button>
             <button class="nx-r" id="walkTimerBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></span><span class="tx">Yürüyüş sayacı (evden durağa)</span></button>
             <button class="nx-r" type="button" onclick="window.nxShowOnboarding && window.nxShowOnboarding()"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="tx">Tanıtımı yeniden göster</span></button>
@@ -1204,7 +1254,7 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
         <button data-go="yemek"><b><svg class="nx-ic" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 3v5a2.500 2.500 0 0 0 5 0V3M4.500 3v18"/><circle cx="16" cy="12" r="7"/><circle cx="16" cy="12" r="3.500"/><ellipse cx="28" cy="7" rx="2.500" ry="4"/><path d="M28 11v10"/></svg></b>Yemek</button>
         <button class="nx-center" data-go="track"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17V6h13l6 6v5h-2M9 17h6M2 17h3M2 12h19M9 6v6M15 6v6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><br>Durağım</button>
         <button data-go="msg"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></b>Duyuru<em id="nxUnreadNav" hidden></em></button>
-        <button data-go="menu"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></b>Menü</button>
+        <button data-go="menu"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></b>Menü<i class="nx-newdot" id="nxMenuDot" hidden aria-hidden="true"></i></button>
     </nav>
 
     <!-- Proximity Alert Banner -->
@@ -1484,9 +1534,12 @@ body[data-view="home"] #nxHome p { margin-bottom:24px !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '8.1';
+        const APP_VERSION = '8.4';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['8.4', ['Yeni özellikler için "YENİ" rozeti: Kullanım kılavuzu satırında ve Menü simgesinde görünür, kılavuz bir kez açılınca kaybolur']],
+            ['8.3', ['Kullanım kılavuzu etkileşimli: başlığa dokununca kart açılır, içindeki düğmeyle ilgili ekrana geçilir; okunan başlıklar yeşil işaretlenir ve "3 / 10 okundu" sayacı görünür']],
+            ['8.2', ['Menüye "Kullanım kılavuzu" eklendi: durak seçimi, servis takibi, Varım / Yokum, bildirimler, sohbet, yemek ve diğer pratik özellikler kısa kartlarla anlatılır; kartlara dokununca ilgili ekran açılır']],
             ['8.1', ['"Durağım" kutusundaki servis simgesi uygulama temasına uyumlu: alt menüdeki servis çizgisiyle aynı, lacivert zeminli; durak adı simgeyle çakışmaz']],
             ['8.0', ['Alt menü: "Favoriler" yerine "Yemek" geldi, ana ekrandaki Yemek Listesi satırı kaldırıldı; favori duraklar Menü > Favori duraklar\'da', 'Sefer sürerken "Durağım" kutusu uzar: kalan süre, kalan durak sayısı ve güzergâh çizgisi (durak 1 → sizin durağınız); dokununca harita açılır', 'Uygulamayı kullanan kişi sayısı ana ekranın en altına taşındı']],
             ['7.9', ['Sohbette yönetici girişi: PIN ile giren yönetici herkesin mesajını silebilir']],
@@ -5019,7 +5072,7 @@ const ALERT_CLIPS = {
     // ---- Yeni ana ekran ve "Servis Nerede?" (mevcut sefer koduna dokunmaz) ----
     (function () {
         'use strict';
-        const TITLES = { chat: 'Sohbet', driver: 'Şoför Ekranı', yemek: 'Yemek Listesi', msg: 'Duyurular', send: 'Durak Konumu Gönder', find: 'Servis Nerede?', track: 'Servis Nerede?', map: 'Güzergâh Haritası', rsvp: 'Varım / Yokum', notify: 'Bildirimler', share: 'Servis Paylaşımı', manage: 'Durak Yönetimi', menu: 'Menü' };
+        const TITLES = { chat: 'Sohbet', driver: 'Şoför Ekranı', yemek: 'Yemek Listesi', msg: 'Duyurular', send: 'Durak Konumu Gönder', find: 'Servis Nerede?', track: 'Servis Nerede?', map: 'Güzergâh Haritası', rsvp: 'Varım / Yokum', notify: 'Bildirimler', share: 'Servis Paylaşımı', manage: 'Durak Yönetimi', menu: 'Menü', guide: 'Kullanım Kılavuzu' };
         let view = 'home', tab = 'all', myPos = null, nearNote = '', sig = '';
         let favs = loadJsonList('sentepe_fav_stops').map(String), past = loadJsonList('sentepe_past_stops').map(String);
 
@@ -6293,5 +6346,51 @@ body[data-view="chat"] #nxNav { display:none !important; }
 /* Duyuru ekranı yalnızca duyuruları gösterir; mesajlaşma Sohbet'te */
 #nxMsgSeg { display:none !important; }
 </style>
+<script>
+(function () {
+    const root = document.getElementById('nxGuide'); if (!root) return;
+    const KEY = 'sentepe_guide_seen';
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(seen)) seen = []; } catch (_) { seen = []; }
+    const cards = [...root.querySelectorAll('.gd-c')];
+    function paint() {
+        cards.forEach(c => c.classList.toggle('seen', seen.includes(c.dataset.k)));
+        const n = cards.filter(c => seen.includes(c.dataset.k)).length;
+        document.getElementById('gdCount').textContent = n >= cards.length ? 'Hepsini okudunuz ✓' : `${n} / ${cards.length} okundu`;
+    }
+    root.addEventListener('click', e => {
+        const h = e.target.closest('.gd-h'); if (!h) return;
+        const card = h.parentElement, open = !card.classList.contains('open');
+        cards.forEach(c => { c.classList.remove('open'); c.querySelector('.gd-h').setAttribute('aria-expanded', 'false'); });
+        if (open) {
+            card.classList.add('open'); h.setAttribute('aria-expanded', 'true');
+            if (!seen.includes(card.dataset.k)) { seen.push(card.dataset.k); try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (_) {} paint(); }
+            setTimeout(() => card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 280);
+        }
+    });
+    paint();
+})();
+</script>
+<script>
+(function () {
+    const KEY = 'sentepe_new_seen';
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(seen)) seen = []; } catch (_) { seen = []; }
+    function paint() {
+        document.querySelectorAll('[data-new]').forEach(e => { e.hidden = seen.includes(e.dataset.new); });
+        const dot = document.getElementById('nxMenuDot');
+        if (dot) dot.hidden = !document.querySelector('#nxMenu [data-new]:not([hidden])');
+    }
+    function mark(key) {
+        if (!key || seen.includes(key) || !document.querySelector('[data-new="' + key + '"]')) return;
+        seen.push(key);
+        try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (_) {}
+        paint();
+    }
+    // Rozetli bir özelliğin ekranı açılınca rozet kalkar.
+    new MutationObserver(() => mark(document.body.dataset.view)).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+    paint();
+})();
+</script>
 </body>
 </html>
