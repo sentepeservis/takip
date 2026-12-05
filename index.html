@@ -1188,9 +1188,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '4.2';
+        const APP_VERSION = '4.3';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['4.3', ['Bağlantı kısa süre kopunca seferin diğer telefonlarda "aktif değil" görünmesi düzeltildi']],
             ['4.2', ['Mesaj yazarken hazır mesaj: "Biraz gecikeceğim" düğmesine dokunmak "Biraz gecikeceğim, beni bekler misiniz?" cümlesini mesaj kutusuna ekler']],
             ['4.1', ['Duyuru / Mesaj ekranı artık "Mesajlar" sekmesiyle açılır; Mesajlar ve Duyurular sekmeleri en üstte, büyük düğmeler hâlinde', 'Ad alanında öneriler: Varım / Yokum listesindeki isimler (durak numarası olmadan) tek dokunuşla seçilir; ad artık hatırlanmaz, ekran her açıldığında boş gelir']],
             ['4.0', ['Duyuru / Mesaj ekranı yenilendi: düzenli mesaj formu ve karakter sayacı, Tümü/Duyurular/Mesajlar filtresi, kişi baş harfli kartlar, "Bugün 14:30" biçiminde saat, duyurular için belirgin etiket (emoji yerine çizgi simge)']],
@@ -1468,6 +1469,7 @@ body.trip-on .live-dot { background:#16a34a !important; }
 
         window.addEventListener('beforeunload', () => {
             if (watchId !== null && navigator.geolocation) {
+                pageClosing = true;
                 navigator.geolocation.clearWatch(watchId);
                 publishTripState(false).then(() => { isDriverDevice = false; publishDriverInactive(); });
             }
@@ -3236,7 +3238,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
                             if (state.isActive && state.driverUid && uid && state.driverUid !== uid) {
                                 handleOwnershipLost();
                                 applySharedTripState(state);
+                                return;
                             }
+                            // Eski bağlantının kopma koruması geç çalışırsa sefer sunucuda pasif kalır; sürücü yeniden yayınlar.
+                            if (!state.isActive && watchId !== null && uid && state.driverUid === uid) reclaimOwnTrip();
                             return;
                         }
                         applySharedTripState(state);
@@ -3485,6 +3490,26 @@ body.trip-on .live-dot { background:#16a34a !important; }
             return !lastSharedLocation || lastSharedLocation.isActive === false ||
                 serverNow() - lastSharedLocation.timestamp > TRIP_STALE_MS;
         }
+
+        let reclaimBusy = false, pageClosing = false;
+        async function reclaimOwnTrip() {
+            if (reclaimBusy || pageClosing) return;
+            reclaimBusy = true;
+            try {
+                if (await publishTripState(true)) {
+                    armDisconnectGuard();
+                    logTripEvent('sefer yeniden yayınlandı', 'bağlantı kopması sonrası');
+                }
+            } finally { reclaimBusy = false; }
+        }
+
+        // Güvenlik ağı: sefer bu telefonda sürerken sunucuda pasif görünüyorsa 10 saniyede bir düzeltilir.
+        setInterval(() => {
+            const state = lastReceivedTripState;
+            const uid = window.firebase?.auth?.().currentUser?.uid || null;
+            if (watchId !== null && isDriverDevice && uid && state?.isActive === false &&
+                !state.endedByAdmin && state.driverUid === uid) reclaimOwnTrip();
+        }, 10000);
 
         // Sürücü sayfası kapanır / bağlantı kopar ise sunucu seferi ve konumu otomatik pasif yapar.
         function armDisconnectGuard() {
