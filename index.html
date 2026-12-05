@@ -863,6 +863,8 @@ body.trip-on .live-dot { background:#16a34a !important; }
 .nx-start.driving b { background:#15803d; box-shadow:none; }
 #nxTrip { --dot:#dc2626; }
 #nxTrip.on { --dot:#16a34a; }
+/* Şoför ekranında ve bu telefon sefer sürerken aşağı çekince sayfa yenilenmez (yenileme seferi kapatır) */
+html.no-pull, html.no-pull body { overscroll-behavior-y:contain; }
 </style></head>
 <body>
     <div id="nxHome" class="nx">
@@ -1188,9 +1190,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '4.7';
+        const APP_VERSION = '4.8';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['4.8', ['Şoför ekranında ve sefer sürerken aşağı çekerek yenileme engellendi', '5 saniyelik ek sunucu sorgusu kaldırıldı']],
             ['4.7', ['Ana ekrandaki sefer rozetinin açılışta çalışmaması ve güncellenmemesi düzeltildi']],
             ['4.6', ['Sefer durumu 5 saniyede bir sunucudan doğrudan okunur; sayfayı aşağı çekmeye gerek kalmaması hedeflendi']],
             ['4.5', ['Sefer bitince veya başlayınca diğer telefonlardaki rozetin geç güncellenmesine karşı ek kontrol']],
@@ -3520,49 +3523,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
                 !state.endedByAdmin && state.driverUid === uid) reclaimOwnTrip();
         }, 10000);
 
-        // Canlı güncelleme gelmese de yolcu telefonu sefer durumunu sunucudan doğrudan okuyup ekrana uygular.
-        let tripCheckBusy = false;
-        async function checkTripStateFresh() {
-            if (tripCheckBusy || !liveDatabase || isDriverDevice || watchId !== null || document.visibilityState !== 'visible') return;
-            const user = window.firebase?.auth?.().currentUser;
-            if (!user) return;
-            tripCheckBusy = true;
-            const abort = new AbortController();
-            const timer = setTimeout(() => abort.abort(), 6000);
-            try {
-                const token = await user.getIdToken();
-                const read = async path => {
-                    const response = await fetch(`${FIREBASE_CONFIG.databaseURL.replace(/\/$/, '')}/${path}.json?auth=${encodeURIComponent(token)}`, { cache: 'no-store', signal: abort.signal });
-                    if (!response.ok) throw new Error('HTTP ' + response.status);
-                    return response.json();
-                };
-                const [state, loc] = await Promise.all([read('tripState'), read('liveLocation')]);
-                if (isDriverDevice || watchId !== null) return;
-                if (loc && Number.isFinite(Number(loc.lat)) && Number.isFinite(Number(loc.lng)) &&
-                    Number(loc.timestamp) > Number(lastSharedLocation?.timestamp || 0)) {
-                    lastSharedLocation = {
-                        lat: Number(loc.lat), lng: Number(loc.lng), timestamp: Number(loc.timestamp),
-                        speedKmh: Number.isFinite(Number(loc.speedKmh)) ? Number(loc.speedKmh) : null,
-                        accuracyM: Number.isFinite(Number(loc.accuracyM)) ? Number(loc.accuracyM) : null,
-                        isActive: loc.isActive !== false
-                    };
-                    setLastGpsUpdate(lastSharedLocation.timestamp, lastSharedLocation.isActive);
-                    updatePassengerFromSharedLocation(lastSharedLocation);
-                }
-                if (state && Number(state.updatedAt) > Number(lastReceivedTripState?.updatedAt || 0)) {
-                    lastReceivedTripState = state;
-                    updateDriverControlAvailability(state);
-                    applySharedTripState(state);
-                }
-            } catch (error) {
-                console.warn('Sefer durumu doğrudan okunamadı:', error);
-            } finally {
-                clearTimeout(timer);
-                tripCheckBusy = false;
-            }
-        }
-        setInterval(checkTripStateFresh, 5000);
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkTripStateFresh(); });
+        setInterval(() => {
+            const lite = new URLSearchParams(location.search).has('sofor');
+            document.documentElement.classList.toggle('no-pull', lite || watchId !== null);
+        }, 500);
 
         // Sürücü sayfası kapanır / bağlantı kopar ise sunucu seferi ve konumu otomatik pasif yapar.
         function armDisconnectGuard() {
