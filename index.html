@@ -1188,9 +1188,10 @@ body.trip-on .live-dot { background:#16a34a !important; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '4.3';
+        const APP_VERSION = '4.4';
         const APP_BUILD_DATE = '5 Aralık 2026';
         const APP_CHANGELOG = [
+            ['4.4', ['Diğer telefonlarda "Sefer Aktif" rozetinin güncellenmemesine karşı bağlantı düzeltmesi']],
             ['4.3', ['Bağlantı kısa süre kopunca seferin diğer telefonlarda "aktif değil" görünmesi düzeltildi']],
             ['4.2', ['Mesaj yazarken hazır mesaj: "Biraz gecikeceğim" düğmesine dokunmak "Biraz gecikeceğim, beni bekler misiniz?" cümlesini mesaj kutusuna ekler']],
             ['4.1', ['Duyuru / Mesaj ekranı artık "Mesajlar" sekmesiyle açılır; Mesajlar ve Duyurular sekmeleri en üstte, büyük düğmeler hâlinde', 'Ad alanında öneriler: Varım / Yokum listesindeki isimler (durak numarası olmadan) tek dokunuşla seçilir; ad artık hatırlanmaz, ekran her açıldığında boş gelir']],
@@ -3178,6 +3179,8 @@ body.trip-on .live-dot { background:#16a34a !important; }
                     throw error;
                 });
                 firebaseAuthReady.then(() => { attendanceAuthOk = true; attachAttendanceListener(); attachRosterListener(); attachRouteConfigListener(); attachServiceInfoListener(); initPresence(); }).catch(() => {});
+                // Sefer ve konum dinleyicileri giriş tamamlanınca kurulur; girişsiz kurulan dinleyici reddedilip kalıcı olarak kapanır.
+                const attachTripListeners = () => {
                 if (!firebaseLocationListenerAttached) {
                     firebaseLocationListenerAttached = true;
                     liveDatabase.ref('liveLocation').on('value', snapshot => {
@@ -3250,6 +3253,19 @@ body.trip-on .live-dot { background:#16a34a !important; }
                         updateSharedTripStatus(null, 'Sefer bilgisi alınamadı. Firebase erişim kurallarını kontrol edin.');
                     });
                 }
+                };
+                auth.onAuthStateChanged(user => { if (user) attachTripListeners(); });
+                window.addEventListener('online', () => { if (!auth.currentUser) auth.signInAnonymously().catch(() => {}); });
+                // Arka plandan dönen telefonda bağlantı sessizce ölmüş olabilir; sürücü değilse yeniden bağlanıp güncel durumu alır.
+                let hiddenAt = 0;
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState !== 'visible') { hiddenAt = Date.now(); return; }
+                    if (hiddenAt && Date.now() - hiddenAt > 15000 && !isDriverDevice && watchId === null) {
+                        liveDatabase.goOffline();
+                        liveDatabase.goOnline();
+                    }
+                    hiddenAt = 0;
+                });
             } catch (error) {
                 console.error('Firebase başlatılamadı:', error);
                 status.textContent = 'Bağlantı kurulamadı';
