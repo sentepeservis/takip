@@ -1363,10 +1363,10 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
         <!-- Varım / Yokum: yolcular listeden adını seçer, bugünkü katılım durumunu bildirir, herkes görür -->
         <div class="rsvp-panel" id="rsvpPanel">
             <div id="rsvpMineBox"></div>
-            <details class="rsvp-details" id="rsvpDetails" open>
-                <summary id="rsvpSummary">Bugün: --</summary>
+            <div class="rsvp-details" id="rsvpDetails">
                 <div id="rsvpList"></div>
-            </details>
+                <div id="rsvpSummary">Bugün: --</div>
+            </div>
         </div>
 
         <div class="mini-grid">
@@ -1567,9 +1567,10 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '8.7';
+        const APP_VERSION = '8.8';
         const APP_BUILD_DATE = '6 Aralık 2026';
         const APP_CHANGELOG = [
+            ['8.8', ['Kişi seçimi arama kutusu ve durak filtresiyle tek dokunuşa indi, listede durak numaraları kalktı, varım / yokum etiketlerinde tik ve çarpı simgeleri. Varım / Yokum ekranı uygulamanın yeni kart tasarımına uyduruldu: tek beyaz kart, adınızın baş harfi ve durak etiketi, çizgi simgeli yeşil Varım / kırmızı Yokum düğmeleri, üç sayaç kutusu (varım, yokum, bekleniyor), Hepsi / Duraklara göre seçici ve renk kodlu yolcu etiketleri']],
             ['8.7', ['Sohbet ekranı yenilendi: hazır mesajlar ikiye indi (Biraz gecikeceğim, Beni bekler misiniz?), yazma alanı mikrofon ve Gönder düğmesiyle tek yuvarlak kutuda, adınızın baş harfi görünür, kendi mesajınızı "Düzenle" ile değiştirebilirsiniz (balonda "düzenlendi" yazar), art arda gelen mesajlar gruplanır, kişi adları farklı renklerde, tarih ayracı ortalı, 250 karakterden sonra sayaç çıkar']],
             ['8.6', ['Sohbette sesle yazma: mesaj kutusundaki "Sesle yaz" düğmesine dokunup konuşun, yazıya çevrilir; yazarak ve sesle birlikte kullanılabilir']],
             ['8.5', ['Servis paylaşımı ekranı sadeleşti: çift başlık kalktı, düğmeler uygulama temasına uyumlu (lacivert / kırmızı, çizgi simgeler), sefer açıklaması "Seferi başlat" altına taşındı, "Rotayı ters çevir" geçerli yönü gösterir, "Şu anki konumu durak yap" daha sönük ve PIN uyarılı']],
@@ -3048,6 +3049,9 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
         let attendanceLoaded = false;
         let attendanceAuthOk = false;
         let rsvpPicking = false;
+        let rsvpPickQ = '';
+        let rsvpGuestForm = false;
+        let rsvpPickStop = 'all';
         let rsvpView = 'all';
         let lastMineSig = '', lastListSig = '', lastRosterAdminSig = '';
 
@@ -3235,7 +3239,8 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             if (!id || myPeopleIds.includes(id)) return;
             myPeopleIds.push(id);
             saveJsonList(MY_PEOPLE_KEY, myPeopleIds);
-            rsvpPicking = false;
+            rsvpPicking = false; rsvpGuestForm = false;
+            rsvpPickQ = ''; rsvpPickStop = 'all';
             const person = getPerson(id);
             if (person) selectPassengerStop(person.stopId);
             renderAttendance(true);
@@ -3251,6 +3256,16 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             if (!confirm(`“${name}” adı, “${stop.name}” durağı için eklensin mi?\n(Yanlışsa önce yukarıdan durağı değiştirin.)`)) return;
             const id = `g_${(myUid() || 'x').slice(0, 10)}_${Date.now().toString(36)}`;
             myGuests.push({ id, name, stopId: String(stop.id) });
+            saveJsonList(MY_GUESTS_KEY, myGuests);
+            claimPerson(id);
+        }
+
+        function addGuestFromForm(rawName, stopId) {
+            const name = String(rawName || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+            if (!name) { alert('Lütfen adınızı yazın.'); return; }
+            if (!stopId || !stops.some(st => String(st.id) === String(stopId))) { alert('Lütfen durağınızı seçin.'); return; }
+            const id = `g_${(myUid() || 'x').slice(0, 10)}_${Date.now().toString(36)}`;
+            myGuests.push({ id, name, stopId: String(stopId) });
             saveJsonList(MY_GUESTS_KEY, myGuests);
             claimPerson(id);
         }
@@ -3285,7 +3300,7 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             const mine = myPeopleResolved();
             const picking = rsvpPicking || !mine.length;
             const roster = currentRoster();
-            const sig = JSON.stringify([driver, picking, mine.map(p => [p.id, p.name, p.stopId, attendance[p.id]?.status || '']),
+            const sig = JSON.stringify([driver, picking, rsvpGuestForm, mine.map(p => [p.id, p.name, p.stopId, attendance[p.id]?.status || '']),
                 picking ? roster.map(r => [r.id, r.name, r.stopId]) : '', stops.map(s => [s.id, s.name])]);
             if (!force && sig === lastMineSig) return;
             lastMineSig = sig;
@@ -3293,31 +3308,62 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             box.style.display = driver ? 'none' : 'block';
             if (driver) return;
 
+            if (picking && rsvpGuestForm) {
+                const gl = document.createElement('span');
+                gl.className = 'target-label rsvp-q';
+                gl.textContent = 'Adınızı ve durağınızı seçin';
+                const form = document.createElement('div');
+                form.className = 'rsvp-guest-form';
+                const nameIn = document.createElement('input');
+                nameIn.type = 'text';
+                nameIn.className = 'rsvp-search';
+                nameIn.placeholder = 'Adınız';
+                nameIn.maxLength = 30;
+                nameIn.autocomplete = 'off';
+                nameIn.setAttribute('aria-label', 'Adınız');
+                const stopSel = document.createElement('select');
+                stopSel.className = 'target-select';
+                stopSel.setAttribute('aria-label', 'Durağınız');
+                const ph = document.createElement('option');
+                ph.value = ''; ph.textContent = 'Durağınızı seçin';
+                stopSel.appendChild(ph);
+                stops.forEach(st => {
+                    const o = document.createElement('option');
+                    o.value = String(st.id);
+                    o.textContent = `${stopNumberLabel(st.id)}. ${String(st.name).replace(/^\s*\d+\s*\.\s*(Durak\s+)?/i, '')}`;
+                    stopSel.appendChild(o);
+                });
+                const pre = getPassengerStop();
+                if (pre) stopSel.value = String(pre.id);
+                const row = document.createElement('div');
+                row.className = 'rsvp-guest-actions';
+                row.append(
+                    makeButton('Ekle', 'rsvp-link rsvp-guest-ok', () => addGuestFromForm(nameIn.value, stopSel.value)),
+                    makeButton('Vazgeç', 'rsvp-link', () => { rsvpGuestForm = false; renderAttendance(true); }));
+                form.append(nameIn, stopSel, row);
+                box.append(gl, form);
+                return;
+            }
             if (picking) {
                 const label = document.createElement('span');
                 label.className = 'target-label';
                 label.textContent = 'Siz kimsiniz?';
-                const select = document.createElement('select');
-                select.className = 'target-select';
-                select.setAttribute('aria-label', 'Adınızı seçin');
-                const first = document.createElement('option');
-                first.value = ''; first.textContent = 'Adınızı seçin…';
-                select.appendChild(first);
-                const knownStops = new Set(stops.map(s => String(s.id)));
-                const addGroup = (title, people) => {
-                    if (!people.length) return;
-                    const group = document.createElement('optgroup');
-                    group.label = title;
-                    people.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; group.appendChild(o); });
-                    select.appendChild(group);
-                };
-                stops.forEach(stop => addGroup(stop.name, roster.filter(r => r.stopId === String(stop.id) && !myPeopleIds.includes(r.id))));
-                addGroup('Diğer', roster.filter(r => !knownStops.has(r.stopId) && !myPeopleIds.includes(r.id)));
-                box.append(label, select);
-                box.appendChild(makeButton('Bu benim', 'btn btn-blue', () => claimPerson(select.value)));
+                label.className = 'target-label rsvp-q';
+                const hint = document.createElement('div');
+                hint.className = 'rsvp-pick-hint';
+                hint.textContent = 'Aşağıdaki listeden adınıza dokunun';
+                const search = document.createElement('input');
+                search.type = 'search';
+                search.className = 'rsvp-search';
+                search.placeholder = 'Adınızı arayın…';
+                search.setAttribute('aria-label', 'Adınızı arayın');
+                search.autocomplete = 'off';
+                search.value = rsvpPickQ;
+                search.addEventListener('input', () => { rsvpPickQ = search.value; renderRsvpList(true); });
+                box.append(label, hint, search);
                 const links = document.createElement('div');
                 links.className = 'rsvp-links';
-                links.appendChild(makeButton('Listede adım yok', 'rsvp-link', addGuest));
+                links.appendChild(makeButton('Listede adım yok', 'rsvp-link', () => { rsvpGuestForm = true; renderAttendance(true); }));
                 if (mine.length) links.appendChild(makeButton('Vazgeç', 'rsvp-link', () => { rsvpPicking = false; renderAttendance(true); }));
                 box.appendChild(links);
                 return;
@@ -3326,25 +3372,36 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             const label = document.createElement('span');
             label.className = 'target-label';
             label.textContent = 'Bugün servise binecek misiniz?';
+            label.className = 'target-label rsvp-q';
             box.appendChild(label);
             mine.forEach(person => {
                 const status = attendance[person.id]?.status || '';
                 const row = document.createElement('div');
                 row.className = 'rsvp-person';
+                const avatar = document.createElement('span');
+                avatar.className = 'rsvp-avatar';
+                avatar.setAttribute('aria-hidden', 'true');
+                avatar.textContent = (person.name || '?').trim().charAt(0).toLocaleUpperCase('tr-TR');
                 const name = document.createElement('div');
                 name.className = 'rsvp-person-name';
-                name.textContent = person.name;
+                name.appendChild(document.createTextNode(person.name));
                 const small = document.createElement('small');
                 small.textContent = stopNameById(person.stopId) || 'Durak bulunamadı';
                 name.appendChild(small);
+                const head = document.createElement('div');
+                head.className = 'rsvp-person-head';
+                head.append(avatar, name);
                 const buttons = document.createElement('div');
                 buttons.className = 'rsvp-row';
-                const inBtn = makeButton('✅ Varım', 'rsvp-btn rsvp-in' + (status === 'in' ? ' active' : ''), () => setRsvp(person.id, 'in'));
-                const outBtn = makeButton('❌ Yokum', 'rsvp-btn rsvp-out' + (status === 'out' ? ' active' : ''), () => setRsvp(person.id, 'out'));
+                const inBtn = makeButton('Varım', 'rsvp-btn rsvp-in' + (status === 'in' ? ' active' : ''), () => setRsvp(person.id, 'in'));
+                const outBtn = makeButton('Yokum', 'rsvp-btn rsvp-out' + (status === 'out' ? ' active' : ''), () => setRsvp(person.id, 'out'));
                 inBtn.setAttribute('aria-pressed', String(status === 'in'));
                 outBtn.setAttribute('aria-pressed', String(status === 'out'));
+                const ic = d => { const w = document.createElement('span'); w.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return w.firstChild; };
+                inBtn.prepend(ic('M5 12.5l4.500 4.500L19 7.500'));
+                outBtn.prepend(ic('M6 6l12 12M18 6L6 18'));
                 buttons.append(inBtn, outBtn);
-                row.append(name, buttons);
+                row.append(head, buttons);
                 box.appendChild(row);
             });
             const note = document.createElement('div');
@@ -3372,13 +3429,16 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             const list = $id('rsvpList');
             if (!list) return;
             const roster = currentRoster();
-            const sig = JSON.stringify([attendance, roster.map(r => [r.id, r.name, r.stopId]), stops.map(s => [s.id, s.name]), myPeopleIds, rsvpView]);
+            const sig = JSON.stringify([attendance, roster.map(r => [r.id, r.name, r.stopId]), stops.map(s => [s.id, s.name]), myPeopleIds, rsvpView, rsvpPicking, rsvpPickQ]);
             if (!force && sig === lastListSig) return;
             lastListSig = sig;
 
             const rosterIds = new Set(roster.map(r => r.id));
             const guestRecords = Object.keys(attendance).filter(id => !rosterIds.has(id)).map(id => ({ id, name: attendance[id].name, stopId: attendance[id].stopId, guest: true }));
             const everyone = roster.map(r => ({ ...r, guest: false })).concat(guestRecords);
+            const qTr = t => String(t || '').toLocaleLowerCase('tr-TR');
+            const searchQ = (rsvpPicking || !myPeopleResolved().length) ? qTr(rsvpPickQ.trim()) : '';
+            const everyoneAll = everyone;
             const records = Object.keys(attendance).map(id => attendance[id]);
             const totalIn = records.filter(r => r.status === 'in').length;
             const totalOut = records.filter(r => r.status === 'out').length;
@@ -3386,26 +3446,36 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             const sumEl = $id('rsvpSummary');
             const chip = (cls, n, label) => { const c = document.createElement('span'); c.className = 'rs-chip ' + cls; const b = document.createElement('b'); b.textContent = String(n); c.append(b, label); return c; };
             const sumLabel = document.createElement('span');
-            sumLabel.textContent = 'Bugün';
+            sumLabel.textContent = 'Bugünkü katılım';
+            sumLabel.className = 'rs-title';
             sumEl.replaceChildren(sumLabel, chip('rs-in', totalIn, 'varım'), chip('rs-out', totalOut, 'yokum'), ...(roster.length ? [chip('rs-wait', waiting, 'bekleniyor')] : []));
 
             list.replaceChildren();
             const toggle = document.createElement('div');
-            toggle.className = 'rsvp-links';
-            toggle.style.marginTop = '8px';
+            toggle.className = 'rsvp-seg';
             toggle.append(
-                makeButton((rsvpView === 'all' ? '● ' : '') + 'Hepsi', 'rsvp-link', () => { rsvpView = 'all'; renderAttendance(true); }),
-                makeButton((rsvpView === 'stop' ? '● ' : '') + 'Duraklara göre', 'rsvp-link', () => { rsvpView = 'stop'; renderAttendance(true); }));
+                makeButton('Hepsi', rsvpView === 'all' ? 'on' : '', () => { rsvpView = 'all'; renderAttendance(true); }),
+                makeButton('Duraklara göre', rsvpView === 'stop' ? 'on' : '', () => { rsvpView = 'stop'; renderAttendance(true); }));
+            toggle.children[0].setAttribute('aria-pressed', String(rsvpView === 'all'));
+            toggle.children[1].setAttribute('aria-pressed', String(rsvpView === 'stop'));
             list.appendChild(toggle);
             const body = document.createElement('div');
             body.className = 'rsvp-scroll';
             list.appendChild(body);
             const stopNo = p => stopNumberLabel(p.stopId);
+            const pickingNow = rsvpPicking || !myPeopleResolved().length;
+            const makePickable = (chip, p) => {
+                if (!pickingNow || p.guest || myPeopleIds.includes(p.id)) return;
+                chip.classList.add('pickable');
+                chip.setAttribute('role', 'button');
+                chip.tabIndex = 0;
+                chip.addEventListener('click', () => claimPerson(p.id));
+            };
 
             if (rsvpView === 'all') {
                 // Tek liste, güzergâh sırasıyla: yeşil = varım, kırmızı = yokum, gri = henüz bildirmedi.
                 const order = new Map(stops.map((stop, i) => [String(stop.id), i]));
-                const sorted = everyone.slice().sort((x, y) => (order.has(x.stopId) ? order.get(x.stopId) : 999) - (order.has(y.stopId) ? order.get(y.stopId) : 999));
+                const sorted = everyone.filter(p => !searchQ || qTr(p.name).includes(searchQ)).sort((x, y) => (order.has(x.stopId) ? order.get(x.stopId) : 999) - (order.has(y.stopId) ? order.get(y.stopId) : 999));
                 const chips = document.createElement('div');
                 chips.className = 'rsvp-chips';
                 chips.style.marginTop = '10px';
@@ -3413,37 +3483,64 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
                     const status = attendance[p.id]?.status || 'wait';
                     const chip = document.createElement('span');
                     chip.className = `rsvp-chip ${status}` + (myPeopleIds.includes(p.id) ? ' me' : '');
-                    chip.textContent = (status === 'in' ? '✅ ' : status === 'out' ? '❌ ' : '') + p.name + (myPeopleIds.includes(p.id) ? ' (siz)' : '');
-                    if (stopNo(p)) { const n = document.createElement('small'); n.textContent = `· ${stopNo(p)}`; chip.appendChild(n); }
+                    chip.textContent = p.name + (myPeopleIds.includes(p.id) ? ' (siz)' : '');
+                    makePickable(chip, p);
                     chips.appendChild(chip);
                 });
                 body.appendChild(chips);
                 const legend = document.createElement('div');
                 legend.className = 'rsvp-note';
-                legend.textContent = 'Yeşil: varım · Kırmızı: yokum · Gri: henüz bildirmedi · Sayı: durak numarası';
+                legend.textContent = '✓ varım · ✕ yokum · Gri nokta: henüz bildirmedi';
+                legend.classList.add('rsvp-legend');
                 body.appendChild(legend);
                 return;
             }
             const knownStops = new Set(stops.map(s => String(s.id)));
-            const groups = stops.map(stop => ({ title: stop.name, items: everyone.filter(p => p.stopId === String(stop.id)) }));
-            groups.push({ title: 'Diğer', items: everyone.filter(p => !knownStops.has(p.stopId)) });
+            const groups = stops.map(stop => ({ no: stopNumberLabel(stop.id), title: stop.name, items: everyone.filter(p => p.stopId === String(stop.id) && (!searchQ || qTr(p.name).includes(searchQ))) }));
+            if (routeDirection === 'reverse') groups.reverse();
+            groups.push({ no: '•', title: 'Diğer', items: everyone.filter(p => !knownStops.has(p.stopId) && (!searchQ || qTr(p.name).includes(searchQ))) });
+            const timeline = document.createElement('div');
+            timeline.className = 'rsvp-timeline';
             groups.filter(g => g.items.length).forEach(group => {
-                const box = document.createElement('div');
-                box.className = 'rsvp-stop';
-                const title = document.createElement('div');
-                title.className = 'rsvp-stop-name';
-                title.textContent = group.title;
+                const row = document.createElement('div');
+                row.className = 'rsvp-trow';
+                const badge = document.createElement('div');
+                badge.className = 'rsvp-tno';
+                badge.textContent = group.no;
+                const main = document.createElement('div');
+                main.className = 'rsvp-tmain';
+                const head = document.createElement('div');
+                head.className = 'rsvp-tname';
+                head.textContent = String(group.title).replace(/^\s*\d+\s*\.\s*(Durak\s+)?/i, '') || group.title;
+                const nIn = group.items.filter(p => attendance[p.id]?.status === 'in').length;
+                const nOut = group.items.filter(p => attendance[p.id]?.status === 'out').length;
+                const cnt = document.createElement('span');
+                cnt.className = 'rsvp-tcount';
+                const cIn = document.createElement('i'); cIn.className = 'ci'; cIn.textContent = '✓ ' + nIn;
+                const cOut = document.createElement('i'); cOut.className = 'co'; cOut.textContent = '✕ ' + nOut;
+                cnt.append(cIn, cOut);
+                head.appendChild(cnt);
                 const chips = document.createElement('div');
                 chips.className = 'rsvp-chips';
                 group.items.forEach(p => {
                     const status = attendance[p.id]?.status || 'wait';
                     const chip = document.createElement('span');
                     chip.className = `rsvp-chip ${status}` + (myPeopleIds.includes(p.id) ? ' me' : '');
-                    chip.textContent = (status === 'in' ? '✅ ' : status === 'out' ? '❌ ' : '') + p.name + (myPeopleIds.includes(p.id) ? ' (siz)' : '');
+                    chip.textContent = p.name + (myPeopleIds.includes(p.id) ? ' (siz)' : '');
+                    makePickable(chip, p);
                     chips.appendChild(chip);
                 });
-                box.append(title, chips);
-                body.appendChild(box);
+                const lowTr = t => String(t || '').toLocaleLowerCase('tr-TR');
+                if (group.items.some(p => lowTr(head.firstChild.textContent).includes(lowTr(p.name)))) head.classList.add('dup');
+                main.append(head, chips);
+                row.append(badge, main);
+                timeline.appendChild(row);
+            });
+            body.appendChild(timeline);
+            requestAnimationFrame(() => {
+                timeline.classList.remove('tight', 'tighter');
+                if (body.scrollHeight > body.clientHeight + 1) timeline.classList.add('tight');
+                if (body.scrollHeight > body.clientHeight + 1) timeline.classList.add('tighter');
             });
         }
 
@@ -6590,5 +6687,224 @@ body[data-view="chat"] #nxChatView { padding-bottom: calc(var(--chatbar-h, 190px
     }, 1000);
 })();
 </script>
+<style id="rsvp-polish">
+/* Varım / Yokum – yeni kart tasarımı */
+body[data-view="rsvp"] > #statusCard { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+body[data-view="rsvp"] #rsvpPanel { background:#fff !important; border:1px solid #d5d9e0 !important; border-radius:18px !important; box-shadow:0 8px 22px #0b1f4d30; padding:16px !important; margin:0 !important; color:#1f2937; }
+#rsvpPanel .rsvp-q { display:block; font-size:1.05rem; font-weight:800; color:#14306e; margin:0 0 12px; }
+#rsvpMineBox .rsvp-person { border:1px solid #e5e7eb; border-radius:16px; background:#f4f7fc; padding:12px !important; margin-bottom:10px; }
+#rsvpMineBox .rsvp-person:first-of-type { padding-top:12px !important; }
+.rsvp-person-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.rsvp-avatar { flex:none; width:44px; height:44px; border-radius:50%; background:#14306e; color:#fff; font-weight:800; font-size:1.2rem; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px #0b1f4d40; }
+#rsvpMineBox .rsvp-person-name { margin:0; font-size:1.05rem; color:#0b1f4d; min-width:0; }
+#rsvpMineBox .rsvp-person-name small { display:inline-block; margin-top:4px; padding:2px 10px; border-radius:999px; background:#fff; border:1px solid #d5d9e0; color:#475b7a; font-size:.74rem; font-weight:700; }
+#rsvpMineBox .rsvp-row { gap:10px; }
+#rsvpMineBox .rsvp-btn { min-height:54px; border-radius:14px; font-size:1.02rem; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; border-width:2px; }
+#rsvpMineBox .rsvp-btn svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+#rsvpMineBox .rsvp-btn.rsvp-in.active { box-shadow:0 4px 12px #16a34a55; }
+#rsvpMineBox .rsvp-btn.rsvp-out.active { box-shadow:0 4px 12px #dc262655; }
+#rsvpPanel .rsvp-note { color:#6b7280; font-size:.76rem; text-align:center; margin-top:8px; }
+#rsvpPanel .rsvp-links { justify-content:center; gap:6px 10px; margin-top:6px; }
+#rsvpPanel .rsvp-link { color:#14306e; font-size:.84rem; font-weight:800; padding:10px 14px; min-height:44px; border-radius:12px; background:#eef2f8; border:1px solid #d5d9e0; }
+#rsvpMineBox .target-select { min-height:50px; border-radius:14px; font-size:1rem; margin-bottom:10px; }
+#rsvpMineBox .btn { min-height:50px; border-radius:14px; font-weight:800; width:100%; }
+/* sayaç kutuları */
+#rsvpPanel .rsvp-details { margin-top:14px; border-top:1px solid #e5e7eb; padding-top:14px; }
+#rsvpDetails #rsvpSummary { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
+#rsvpDetails #rsvpSummary::after { content:none; }
+#rsvpSummary .rs-title { grid-column:1 / -1; font-size:.8rem; font-weight:800; color:#475b7a; text-transform:uppercase; letter-spacing:.04em; }
+#rsvpSummary .rs-chip { flex-direction:column; align-items:center; gap:2px; padding:10px 4px; border-radius:14px; font-size:.78rem; font-weight:800; background:#f1f5f9; color:#475b7a; border:1px solid #d5d9e0; }
+#rsvpSummary .rs-chip b { font-size:1.6rem; line-height:1.1; color:#0b1f4d; }
+#rsvpSummary .rs-in { background:#ecfdf3; border-color:#86efac; color:#166534; }
+#rsvpSummary .rs-in b { color:#15803d; }
+#rsvpSummary .rs-out { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
+#rsvpSummary .rs-out b { color:#cc0a12; }
+/* Hepsi / Duraklara göre */
+.rsvp-seg { display:flex; gap:6px; background:#e8ecf4; border-radius:14px; padding:5px; margin-top:12px; }
+.rsvp-seg button { flex:1; min-height:44px; border:0; background:none; border-radius:10px; font:inherit; font-size:.9rem; font-weight:800; color:#475569; cursor:pointer; }
+.rsvp-seg button.on { background:#fff; color:#cc0a12; box-shadow:0 2px 8px #0f172a33; }
+/* yolcu etiketleri */
+#rsvpList .rsvp-chips { gap:7px; margin-top:12px; }
+body[data-view] #rsvpList .rsvp-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; font-size:.82rem; font-weight:700; background:#f1f5f9; color:#475b7a; border:1px solid #d5d9e0; }
+#rsvpList .rsvp-chip::before { content:''; width:8px; height:8px; border-radius:50%; background:#9ca3af; flex:none; }
+body[data-view] #rsvpList .rsvp-chip.in { background:#ecfdf3; color:#166534; border-color:#86efac; }
+#rsvpList .rsvp-chip.in::before { background:#16a34a; }
+body[data-view] #rsvpList .rsvp-chip.out { background:#fef2f2; color:#991b1b; border-color:#fca5a5; }
+#rsvpList .rsvp-chip.out::before { background:#dc2626; }
+#rsvpList .rsvp-chip.me { box-shadow:0 0 0 2px #14306e; }
+#rsvpList .rsvp-chip small { opacity:1; margin:0; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:#14306e; color:#fff; font-size:.68rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+#rsvpList .rsvp-stop { background:#f4f7fc; border:1px solid #e5e7eb; border-radius:14px; padding:10px 12px; margin-top:10px; }
+body[data-view] #rsvpList .rsvp-stop-name { color:#14306e; font-size:.86rem; margin-bottom:2px; }
+#rsvpList .rsvp-stop .rsvp-chips { margin-top:6px; }
+#rsvpList .rsvp-legend { text-align:left; margin-top:12px; padding:8px 10px; background:#f4f7fc; border-radius:10px; }
+/* kişi seçimi */
+.rsvp-search { width:100%; min-height:50px; padding:0 14px 0 42px; border-radius:14px; font-size:1rem; margin-bottom:10px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.200' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 12px center / 20px; }
+.rsvp-pills { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:8px; -webkit-overflow-scrolling:touch; }
+.rsvp-pill { flex:none; min-height:38px; padding:0 14px; border-radius:999px; background:#eef2f8; border:1px solid #d5d9e0; color:#475b7a; font-weight:800; font-size:.82rem; cursor:pointer; white-space:nowrap; }
+.rsvp-pill.on { background:#14306e; border-color:#14306e; color:#fff; }
+.rsvp-pick-list { max-height:46vh; overflow-y:auto; }
+.rsvp-pick { width:100%; display:flex; align-items:center; gap:12px; padding:10px 12px; margin-bottom:8px; border:1px solid #e5e7eb; border-radius:14px; background:#f4f7fc; cursor:pointer; text-align:left; font:inherit; color:#0b1f4d; }
+.rsvp-pick:active { background:#e8ecf4; }
+.rsvp-pick .rsvp-avatar { width:38px; height:38px; font-size:1rem; }
+.rsvp-pick-name { flex:1; min-width:0; font-weight:800; overflow-wrap:anywhere; }
+.rsvp-pick-name small { display:block; font-weight:600; font-size:.72rem; color:#475b7a; margin-top:2px; }
+.rsvp-pick i { font-style:normal; font-size:1.4rem; color:#14306e; }
+/* tek sayfa yerleşimi: katılım özeti altta, kaydırma yok */
+body[data-view="rsvp"] #rsvpPanel { display:flex; flex-direction:column; height:calc(100dvh - 196px); min-height:420px; padding:14px !important; }
+body[data-view="rsvp"] #rsvpMineBox { flex:none; }
+body[data-view="rsvp"] #rsvpPanel .rsvp-details { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; margin-top:10px; padding-top:10px; }
+body[data-view="rsvp"] #rsvpList { flex:1 1 auto; min-height:0; overflow-y:auto; display:flex; flex-direction:column; }
+body[data-view="rsvp"] #rsvpList .rsvp-scroll { flex:1; min-height:0; overflow-y:auto; }
+body[data-view="rsvp"] #rsvpPanel #rsvpSummary { flex:none; margin-top:10px; padding-top:10px !important; border-top:1px solid #e5e7eb !important; gap:6px; }
+body[data-view="rsvp"] #rsvpSummary .rs-title { display:none; }
+body[data-view="rsvp"] #rsvpSummary .rs-chip { flex-direction:row; justify-content:center; align-items:baseline; gap:6px; padding:8px 4px; border-radius:12px; font-size:.8rem; }
+body[data-view="rsvp"] #rsvpSummary .rs-chip b { font-size:1.35rem; }
+body[data-view="rsvp"] #rsvpPanel .rsvp-q { font-size:1rem; margin-bottom:8px; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-person { padding:10px !important; margin-bottom:6px; }
+body[data-view="rsvp"] .rsvp-person-head { margin-bottom:8px; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-btn { min-height:48px; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-note { display:none; }
+body[data-view="rsvp"] #rsvpPanel .rsvp-links { margin-top:2px; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-links .rsvp-link { padding:6px 12px; min-height:36px; font-size:.78rem; }
+body[data-view="rsvp"] .rsvp-seg { margin-top:0; }
+body[data-view="rsvp"] .rsvp-seg button { min-height:38px; }
+body[data-view="rsvp"] #rsvpList .rsvp-chips { margin-top:10px; }
+body[data-view="rsvp"] #rsvpList .rsvp-legend { margin-top:8px; font-size:.7rem; padding:6px 8px; }
+body[data-view="rsvp"] .rsvp-pick-list { max-height:none; }
+body[data-view="rsvp"] #rsvpMineBox { flex:none; }
+body[data-view="rsvp"] #rsvpPanel:has(.rsvp-pick-list) #rsvpMineBox { flex:1 1 auto; min-height:0; overflow-y:auto; }
+#rsvpDetails:not([open]) #rsvpSummary::after { content:none !important; }
+#rsvpMineBox .rsvp-person-name small { margin-left:6px; }
+body[data-view="rsvp"] #rsvpPanel:has(.rsvp-pick-list) .rsvp-details { display:none; }
+/* her şey tek sayfada: sıkı yerleşim */
+body[data-view="rsvp"] { padding-bottom:74px; }
+body[data-view="rsvp"] #rsvpPanel { height:calc(100dvh - 190px); min-height:0; padding:12px !important; }
+body[data-view="rsvp"] #rsvpPanel .rsvp-q { font-size:.92rem; margin-bottom:6px; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-person { padding:8px !important; margin-bottom:4px; }
+body[data-view="rsvp"] .rsvp-person-head { margin-bottom:6px; gap:10px; }
+body[data-view="rsvp"] .rsvp-person-head .rsvp-avatar { width:36px; height:36px; font-size:1rem; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-btn { min-height:44px; font-size:.95rem; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-links .rsvp-link { min-height:32px; padding:4px 10px; font-size:.74rem; }
+body[data-view="rsvp"] #rsvpPanel .rsvp-details { margin-top:6px; padding-top:8px; }
+body[data-view="rsvp"] .rsvp-seg { padding:4px; }
+body[data-view="rsvp"] .rsvp-seg button { min-height:34px; font-size:.82rem; }
+body[data-view="rsvp"] #rsvpList .rsvp-chips { gap:5px; margin-top:8px; }
+body[data-view="rsvp"] #rsvpList .rsvp-chip { padding:3px 9px 3px 5px; font-size:.76rem; gap:4px; }
+body[data-view="rsvp"] #rsvpList .rsvp-chip::before { width:15px !important; height:15px !important; }
+body[data-view="rsvp"] #rsvpList .rsvp-chip.wait::before { width:8px !important; height:8px !important; margin:0 3px; }
+body[data-view="rsvp"] #rsvpList .rsvp-legend { display:none; }
+body[data-view="rsvp"] #rsvpList .rsvp-scroll > div:not(.rsvp-chips) { }
+/* Duraklara göre: gruplar yan yana akar */
+body[data-view="rsvp"] #rsvpList .rsvp-scroll:has(.rsvp-stop) { display:flex; flex-wrap:wrap; gap:6px 5px; align-content:flex-start; margin-top:8px; }
+body[data-view="rsvp"] #rsvpList .rsvp-stop { margin:0; padding:5px 7px; border-radius:12px; flex:1 1 auto; max-width:100%; }
+body[data-view="rsvp"] #rsvpList .rsvp-stop-name { font-size:.68rem; margin-bottom:3px; text-transform:uppercase; letter-spacing:.03em; }
+body[data-view="rsvp"] #rsvpList .rsvp-stop .rsvp-chips { margin-top:0; }
+body[data-view="rsvp"] #rsvpPanel #rsvpSummary { margin-top:6px; padding-top:8px !important; }
+body[data-view="rsvp"] #rsvpSummary .rs-chip { padding:6px 4px; }
+body[data-view="rsvp"] #rsvpSummary .rs-chip b { font-size:1.2rem; }
+@media (max-height:720px) {
+body[data-view="rsvp"] { padding-bottom:64px; }
+body[data-view="rsvp"] #rsvpPanel { height:calc(100dvh - 176px); padding:10px !important; }
+body[data-view="rsvp"] #rsvpPanel .rsvp-q { font-size:.82rem; margin-bottom:4px; }
+body[data-view="rsvp"] .rsvp-person-head { margin-bottom:5px; }
+body[data-view="rsvp"] .rsvp-person-head .rsvp-avatar { width:26px; height:26px; font-size:.8rem; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-person-name { font-size:.92rem; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-btn { min-height:38px; font-size:.88rem; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-links .rsvp-link { min-height:26px; padding:2px 10px; font-size:.7rem; }
+body[data-view="rsvp"] #rsvpPanel .rsvp-links { margin-top:0; }
+body[data-view="rsvp"] .rsvp-seg button { min-height:30px; font-size:.76rem; }
+body[data-view="rsvp"] #rsvpList .rsvp-chips { gap:4px; margin-top:6px; }
+body[data-view="rsvp"] #rsvpList .rsvp-chip { padding:2px 8px 2px 4px; font-size:.7rem; }
+body[data-view="rsvp"] #rsvpList .rsvp-chip::before { width:13px !important; height:13px !important; }
+body[data-view="rsvp"] #rsvpSummary .rs-chip { padding:4px 4px; font-size:.72rem; }
+body[data-view="rsvp"] #rsvpSummary .rs-chip b { font-size:1.05rem; }
+}
+body[data-view="rsvp"] #rsvpList .rsvp-stop { display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:3px 6px; border-radius:12px; }
+body[data-view="rsvp"] #rsvpList .rsvp-stop-name { margin:0 2px 0 0; font-size:.6rem; line-height:1.1; max-width:76px; letter-spacing:0; }
+body[data-view="rsvp"] #rsvpList .rsvp-scroll:has(.rsvp-stop) { gap:4px; }
+body[data-view="rsvp"] #rsvpList .rsvp-scroll:has(.rsvp-stop) { gap:5px 4px; align-items:center; }
+body[data-view="rsvp"] #rsvpList .rsvp-stop, body[data-view="rsvp"] #rsvpList .rsvp-stop .rsvp-chips { display:contents; }
+body[data-view="rsvp"] #rsvpList .rsvp-stop-name { display:inline-block; margin:0 0 0 4px; padding:3px 8px; border-radius:8px; background:#14306e; color:#fff !important; font-size:.64rem; max-width:none; white-space:nowrap; text-transform:none; }
+/* tik / çarpı simgeleri */
+#rsvpList .rsvp-chip.in::before, #rsvpList .rsvp-chip.out::before { width:18px; height:18px; border-radius:0; background:center/contain no-repeat; }
+#rsvpList .rsvp-chip.in::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%2316a34a'/%3E%3Cpath d='M5.500 10.500l3 3 6-6.500' fill='none' stroke='white' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#rsvpList .rsvp-chip.out::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23dc2626'/%3E%3Cpath d='M6.500 6.500l7 7M13.500 6.500l-7 7' fill='none' stroke='white' stroke-width='2.400' stroke-linecap='round'/%3E%3C/svg%3E"); }
+body[data-view] #rsvpList .rsvp-chip.in { background:#dcfce7; border-color:#4ade80; color:#14532d; }
+body[data-view] #rsvpList .rsvp-chip.out { background:#fee2e2; border-color:#f87171; color:#7f1d1d; }
+</style>
+<style id="rsvp-timeline-polish">
+/* Duraklara göre: numaralı dikey hat */
+body[data-view="rsvp"] #rsvpList .rsvp-timeline { display:block; padding:10px 2px 4px; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow { display:flex; gap:10px; position:relative; padding-bottom:12px; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow:not(:last-child)::before { content:''; position:absolute; left:15px; top:32px; bottom:0; width:3px; border-radius:2px; background:#c7d2e6; }
+body[data-view="rsvp"] #rsvpList .rsvp-tno { flex:none; width:32px; height:32px; border-radius:50%; background:#14306e; color:#fff; font-weight:800; font-size:.95rem; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px #0b1f4d55; z-index:1; }
+body[data-view="rsvp"] #rsvpList .rsvp-tmain { flex:1; min-width:0; background:#f4f7fc; border:1px solid #e1e6ef; border-radius:14px; padding:7px 9px 8px; }
+body[data-view="rsvp"] #rsvpList .rsvp-tname { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.82rem; font-weight:800; color:#14306e; }
+body[data-view="rsvp"] #rsvpList .rsvp-tcount { display:inline-flex; gap:6px; flex:none; font-size:.7rem; }
+body[data-view="rsvp"] #rsvpList .rsvp-tcount i { font-style:normal; font-weight:800; padding:1px 7px; border-radius:999px; }
+body[data-view="rsvp"] #rsvpList .rsvp-tcount .ci { background:#dcfce7; color:#15803d; }
+body[data-view="rsvp"] #rsvpList .rsvp-tcount .co { background:#fee2e2; color:#b91c1c; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow .rsvp-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+/* Varım / Yokum: net yeşil ve kırmızı */
+body[data-view] #rsvpMineBox .rsvp-btn.rsvp-in { background:#dcfce7 !important; border-color:#22c55e !important; color:#15803d !important; }
+body[data-view] #rsvpMineBox .rsvp-btn.rsvp-out { background:#fee2e2 !important; border-color:#ef4444 !important; color:#b91c1c !important; }
+body[data-view] #rsvpMineBox .rsvp-btn.rsvp-in.active { background:#16a34a !important; border-color:#166534 !important; color:#fff !important; }
+body[data-view] #rsvpMineBox .rsvp-btn.rsvp-out.active { background:#dc2626 !important; border-color:#991b1b !important; color:#fff !important; }
+</style>
+<style id="rsvp-pick-inline">
+#rsvpMineBox .rsvp-pick-hint { font-size:.9rem; font-weight:700; color:#14306e; background:#eef2f8; border:1px dashed #94a3b8; border-radius:12px; padding:8px 10px; text-align:center; margin-bottom:4px; }
+#rsvpList .rsvp-chip.pickable { cursor:pointer; border-color:#14306e !important; background:#fff !important; color:#14306e !important; box-shadow:0 1px 4px #0b1f4d33; }
+#rsvpList .rsvp-chip.pickable:active { background:#dbe4f5 !important; }
+</style>
+<style id="rsvp-compact">
+/* Duraklara göre: tek ekrana sığan sıkı düzen */
+body[data-view="rsvp"] #rsvpList .rsvp-timeline { padding:4px 0 0; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow { gap:7px; padding-bottom:5px; align-items:flex-start; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow:not(:last-child)::before { left:10px; top:22px; width:2px; }
+body[data-view="rsvp"] #rsvpList .rsvp-tno { width:22px; height:22px; font-size:.72rem; box-shadow:none; margin-top:1px; }
+body[data-view="rsvp"] #rsvpList .rsvp-tmain { display:flex; flex-wrap:wrap; align-items:center; gap:3px 5px; background:none; border:0; padding:0; min-height:24px; }
+body[data-view="rsvp"] #rsvpList .rsvp-tname { font-size:.66rem; font-weight:800; color:#14306e; background:#e3e9f5; border-radius:8px; padding:2px 7px; flex:none; }
+body[data-view="rsvp"] #rsvpList .rsvp-tname.dup { display:none; }
+body[data-view="rsvp"] #rsvpList .rsvp-tcount { display:none; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow .rsvp-chips { display:contents; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow .rsvp-chip { padding:2px 8px 2px 4px; font-size:.74rem; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow .rsvp-chip::before { width:14px !important; height:14px !important; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow .rsvp-chip.wait::before { width:8px !important; height:8px !important; }
+</style>
+<style id="rsvp-compact2">
+body[data-view="rsvp"] #rsvpList .rsvp-trow { padding-bottom:3px; }
+body[data-view="rsvp"] #rsvpList .rsvp-tmain { min-height:22px; gap:3px 4px; }
+body[data-view="rsvp"] #rsvpList .rsvp-tno { width:20px; height:20px; font-size:.68rem; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow:not(:last-child)::before { left:9px; top:20px; }
+body[data-view="rsvp"] #rsvpList .rsvp-trow .rsvp-chip { padding:1px 7px 1px 3px; font-size:.72rem; }
+body[data-view="rsvp"] #rsvpList .rsvp-timeline.tight .rsvp-trow { padding-bottom:1px; }
+body[data-view="rsvp"] #rsvpList .rsvp-timeline.tight .rsvp-trow .rsvp-chip { font-size:.68rem; padding:0 6px 0 3px; }
+body[data-view="rsvp"] #rsvpList .rsvp-timeline.tight .rsvp-tno { width:18px; height:18px; font-size:.62rem; }
+body[data-view="rsvp"] #rsvpList .rsvp-timeline.tight .rsvp-tmain { min-height:20px; }
+body[data-view="rsvp"] #rsvpList .rsvp-timeline.tighter .rsvp-trow .rsvp-chip { font-size:.62rem; }
+body[data-view="rsvp"] #rsvpList .rsvp-timeline.tighter .rsvp-trow .rsvp-chip::before { width:11px !important; height:11px !important; }
+body[data-view="rsvp"] #rsvpList .rsvp-timeline.tighter .rsvp-tmain { min-height:18px; }
+body[data-view="rsvp"] #rsvpList .rsvp-timeline.tighter .rsvp-tno { width:16px; height:16px; }
+</style>
+<style id="rsvp-noname">
+body[data-view="rsvp"] #rsvpList .rsvp-tname { display:none !important; }
+</style>
+<style id="rsvp-search-inline">
+#rsvpMineBox .rsvp-search { padding-left:14px !important; min-height:40px; margin:6px 0 0; font-size:.92rem; }
+</style>
+<style id="rsvp-form-fix">
+#rsvpMineBox .rsvp-search { margin:8px 0 10px !important; }
+#rsvpMineBox .rsvp-pick-hint { margin-bottom:0 !important; }
+#rsvpMineBox .rsvp-links { margin-top:6px !important; position:relative; }
+body[data-view="rsvp"] #rsvpPanel .rsvp-links { margin-top:6px !important; }
+.rsvp-guest-form { display:flex; flex-direction:column; gap:10px; }
+.rsvp-guest-form .rsvp-search { margin:0 !important; padding-left:14px !important; }
+.rsvp-guest-form .target-select { margin:0 !important; }
+.rsvp-guest-actions { display:flex; gap:10px; justify-content:center; }
+.rsvp-guest-actions .rsvp-link { flex:1; }
+#rsvpMineBox .rsvp-guest-ok { background:#dcfce7 !important; border:2px solid #22c55e !important; color:#15803d !important; font-weight:800; }
+body[data-view="rsvp"] #rsvpPanel:has(.rsvp-guest-form) .rsvp-details { display:none; }
+body[data-view="rsvp"] #rsvpMineBox .rsvp-links .rsvp-link, body[data-view="rsvp"] .rsvp-guest-actions .rsvp-link { min-height:40px; font-size:.85rem; }
+</style>
 </body>
 </html>
