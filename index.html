@@ -1238,8 +1238,10 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
         <div id="nxChatList" aria-live="polite"></div>
         <div id="nxChatBar">
             <div id="nxChatWho"><span id="nxChatWhoTxt"></span><input id="nxChatName" maxlength="30" placeholder="Adınızı yazın (bir kez sorulur)" autocomplete="off" hidden><button type="button" id="nxChatAdmin"></button></div>
+            <div class="chat-quick-cap"><div>Hazır mesajlar <span>· dokunun, isterseniz düzenleyin</span></div><em id="nxChatCount" hidden></em></div>
             <div id="nxChatQuick" role="group" aria-label="Hazır mesajlar"></div>
-            <div class="chat-row-in"><textarea id="nxChatText" rows="1" maxlength="300" placeholder="Mesaj yazın…" aria-label="Mesaj"></textarea><button id="nxChatMic" type="button" aria-label="Sesle yaz" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="nxChatSend" type="button" aria-label="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L21 4l-7.500 17-2.500-7z"/><path d="M11 14l10-10"/></svg></button></div>
+            <div id="nxChatEdit" class="chat-edit" hidden><span>Mesajı düzenliyorsunuz</span><button id="nxChatEditCancel" type="button">Vazgeç</button></div>
+            <div class="chat-row-in"><textarea id="nxChatText" rows="1" maxlength="300" placeholder="Mesajınızı yazın…" aria-label="Mesaj"></textarea><button id="nxChatMic" type="button" aria-label="Sesle yaz" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="nxChatSend" type="button" aria-label="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L21 4l-7.500 17-2.500-7z"/><path d="M11 14l10-10"/></svg></button></div>
         </div>
     </div>
     <div id="nxFind" class="nx">
@@ -1565,9 +1567,10 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '8.6';
+        const APP_VERSION = '8.7';
         const APP_BUILD_DATE = '6 Aralık 2026';
         const APP_CHANGELOG = [
+            ['8.7', ['Sohbet ekranı yenilendi: hazır mesajlar ikiye indi (Biraz gecikeceğim, Beni bekler misiniz?), yazma alanı mikrofon ve Gönder düğmesiyle tek yuvarlak kutuda, adınızın baş harfi görünür, kendi mesajınızı "Düzenle" ile değiştirebilirsiniz (balonda "düzenlendi" yazar), art arda gelen mesajlar gruplanır, kişi adları farklı renklerde, tarih ayracı ortalı, 250 karakterden sonra sayaç çıkar']],
             ['8.6', ['Sohbette sesle yazma: mesaj kutusundaki "Sesle yaz" düğmesine dokunup konuşun, yazıya çevrilir; yazarak ve sesle birlikte kullanılabilir']],
             ['8.5', ['Servis paylaşımı ekranı sadeleşti: çift başlık kalktı, düğmeler uygulama temasına uyumlu (lacivert / kırmızı, çizgi simgeler), sefer açıklaması "Seferi başlat" altına taşındı, "Rotayı ters çevir" geçerli yönü gösterir, "Şu anki konumu durak yap" daha sönük ve PIN uyarılı']],
             ['8.4', ['Yeni özellikler için "YENİ" rozeti: Kullanım kılavuzu satırında ve Menü simgesinde görünür, kılavuz bir kez açılınca kaybolur']],
@@ -5435,8 +5438,6 @@ const ALERT_CLIPS = {
         // Hazır mesajlar: dokunulunca mesaj kutusuna yazılır; göndermeden önce düzenlenebilir.
         const QUICK_MESSAGES = [
             ['Biraz gecikeceğim', 'Biraz gecikeceğim, beni bekler misiniz?'],
-            ['Bugün binmeyeceğim', 'Bugün servise binmeyeceğim.'],
-            ['Duraktayım', 'Duraktayım.'],
             ['Beni bekler misiniz?', 'Beni bekler misiniz?']
         ];
         QUICK_MESSAGES.forEach(([label, text]) => { const b = makeButton(label, '', () => {
@@ -5632,11 +5633,14 @@ const ALERT_CLIPS = {
             inp.hidden = !askName;
             txt.replaceChildren();
             if (!askName) {
-                txt.append('Ad: ');
+                const av = document.createElement('span'); av.className = 'chat-me-av'; av.textContent = (name.trim()[0] || '?').toLocaleUpperCase('tr-TR'); txt.appendChild(av);
                 const b = document.createElement('b'); b.textContent = name; txt.appendChild(b);
                 txt.appendChild(makeButton('değiştir', '', () => { chatRenaming = true; paintChatWho(); inp.value = name; inp.focus(); inp.select(); }));
             }
         }
+        let chatEditHook = null;
+        const CHAT_NAME_COLORS = ['#b00710', '#1d4ed8', '#047857', '#b45309', '#6d28d9', '#0e7490', '#a21caf', '#be123c'];
+        function chatNameColor(key) { let h = 0; const t = String(key || ''); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return CHAT_NAME_COLORS[h % CHAT_NAME_COLORS.length]; }
         function chatDayLabel(at) { const w = formatMsgTime(at); return /^(Bugün|Az önce)/.test(w) ? 'Bugün' : w.startsWith('Dün') ? 'Dün' : new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); }
         function renderChat(list) {
             paintChatWho();
@@ -5645,18 +5649,22 @@ const ALERT_CLIPS = {
             const nearBottom = document.documentElement.scrollHeight - window.scrollY - window.innerHeight < 260;
             box.replaceChildren();
             const items = list.slice().reverse();
-            let lastDay = '';
+            let lastDay = '', prev = null;
             items.forEach(m => {
                 const day = chatDayLabel(m.at || serverNow());
-                if (day !== lastDay) { lastDay = day; const h = document.createElement('div'); h.className = 'chat-day'; h.textContent = day; box.appendChild(h); }
+                if (day !== lastDay) { lastDay = day; prev = null; const h = document.createElement('div'); h.className = 'chat-day'; h.textContent = day; box.appendChild(h); }
                 const mine = m.by === myUid();
-                const row = document.createElement('div'); row.className = 'chat-row' + (mine ? ' mine' : '');
+                const cont = !!prev && prev.by === m.by && prev.name === m.name && Math.abs((m.at || 0) - (prev.at || 0)) < 5 * 60 * 1000;
+                prev = m;
+                const row = document.createElement('div'); row.className = 'chat-row' + (mine ? ' mine' : '') + (cont ? ' cont' : '');
                 const bub = document.createElement('div'); bub.className = 'chat-bubble';
-                if (!mine) { const nm = document.createElement('b'); nm.textContent = m.name; bub.appendChild(nm); }
+                if (!mine && !cont) { const nm = document.createElement('b'); nm.textContent = m.name; nm.style.color = chatNameColor(m.name || m.by); bub.appendChild(nm); }
                 const p = document.createElement('p'); p.textContent = m.text; bub.appendChild(p);
                 const foot = document.createElement('div'); foot.className = 'chat-foot';
                 const tm = document.createElement('time'); tm.textContent = new Date(m.at || serverNow()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                if (m.editedAt) { const ed = document.createElement('span'); ed.className = 'chat-edited'; ed.textContent = 'düzenlendi'; foot.appendChild(ed); }
                 foot.appendChild(tm);
+                if (mine) foot.appendChild(makeButton('Düzenle', 'chat-del chat-ed', () => { if (chatEditHook) chatEditHook(m); }));
                 if (adminUnlocked || mine) foot.appendChild(makeButton('Sil', 'chat-del', () => {
                     if (confirm('Bu mesaj silinsin mi?')) liveDatabase.ref('messages/' + m.id).remove().catch(() => alert('Mesaj silinemedi.'));
                 }));
@@ -5675,10 +5683,52 @@ const ALERT_CLIPS = {
         (function () {
             $id('nxChatAdmin').addEventListener('click', () => { if (adminUnlocked || unlockAdmin()) renderMessages(); });
             const inp = $id('nxChatName'), ta = $id('nxChatText');
-            function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 110) + 'px'; }
+            function grow() {
+                ta.style.height = 'auto';
+                const extra = ta.offsetHeight - ta.clientHeight;
+                ta.style.height = Math.min(Math.max(ta.scrollHeight + extra, 44), 110) + 'px';
+                ta.style.overflowY = ta.scrollHeight + extra > 110 ? 'auto' : 'hidden';
+                $id('nxChatSend').classList.toggle('idle', !ta.value.trim());
+                const n = ta.value.length, c = $id('nxChatCount');
+                c.hidden = n < 250; c.textContent = n + ' / 300'; c.classList.toggle('warn', n >= 290);
+            }
+            grow();
+            try { const bar = $id('nxChatBar'); new ResizeObserver(() => document.documentElement.style.setProperty('--chatbar-h', bar.offsetHeight + 'px')).observe(bar); } catch (_) {}
             QUICK_MESSAGES.forEach(([label, text]) => { const b = makeButton(label, '', () => { ta.value = ((ta.value.trim() ? ta.value.trim() + ' ' : '') + text).slice(0, 300); grow(); ta.focus(); }); $id('nxChatQuick').appendChild(b); });
             ta.addEventListener('input', grow);
             let abortChatMic = () => {};
+            // ---- Kendi mesajını düzenleme: alttaki yazma kutusu düzenleme kipine geçer ----
+            let editingId = null, editOrig = '', editDraft = '';
+            const chatBar = $id('nxChatBar');
+            function startEdit(m) {
+                if (msgBusy) return;
+                if (!editingId) editDraft = ta.value;
+                editingId = m.id; editOrig = m.text;
+                chatBar.classList.add('editing'); $id('nxChatEdit').hidden = false;
+                ta.value = m.text; grow(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+            }
+            function endEdit() {
+                if (!editingId) return;
+                editingId = null; chatBar.classList.remove('editing'); $id('nxChatEdit').hidden = true;
+                ta.value = editDraft; editDraft = ''; grow();
+            }
+            async function saveEdit(text) {
+                if (text === editOrig) { endEdit(); return; }
+                if (!messages.some(x => x.id === editingId)) { alert('Bu mesaj artık yok.'); endEdit(); return; }
+                if (!liveDatabase || !myUid()) { alert('Bağlantı henüz kurulmadı. Birkaç saniye sonra tekrar deneyin.'); return; }
+                msgBusy = true; $id('nxChatSend').disabled = true;
+                try {
+                    await liveDatabase.ref('messages/' + editingId).update({ text, editedAt: firebase.database.ServerValue.TIMESTAMP });
+                    endEdit();
+                } catch (error) {
+                    console.error('Mesaj düzenlenemedi:', error);
+                    alert('Mesaj düzenlenemedi. İnternet bağlantısını ve güncel Firebase kurallarını (database.rules.json) kontrol edin.');
+                } finally { msgBusy = false; $id('nxChatSend').disabled = false; }
+            }
+            chatEditHook = startEdit;
+            $id('nxChatEditCancel').addEventListener('click', endEdit);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') endEdit(); });
+            new MutationObserver(endEdit).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
             inp.addEventListener('change', () => {
                 const v = inp.value.trim().slice(0, 30);
                 try { if (v) localStorage.setItem(CHAT_NAME_KEY, v); else localStorage.removeItem(CHAT_NAME_KEY); } catch (_) {}
@@ -5689,6 +5739,7 @@ const ALERT_CLIPS = {
                 const text = ta.value.trim().slice(0, 300);
                 abortChatMic();
                 if (!text) return;
+                if (editingId) { await saveEdit(text); return; }
                 if (!inp.hidden && inp.value.trim()) inp.dispatchEvent(new Event('change'));
                 const name = chatName();
                 if (!name) { inp.hidden = false; inp.focus(); return; }
@@ -6446,6 +6497,43 @@ body[data-view="chat"] #nxNav { display:none !important; }
 .chat-del { border:0; background:none; font:inherit; font-size:.68rem; color:#94a3b8; cursor:pointer; padding:0; }
 /* Duyuru ekranı yalnızca duyuruları gösterir; mesajlaşma Sohbet'te */
 #nxMsgSeg { display:none !important; }
+</style>
+<style>
+/* Sohbet cilası (8.7): tüm hazır mesajlar görünür, ortalı tarih, sade yazma kutusu */
+body[data-view="chat"] #nxChatView { padding-bottom: calc(var(--chatbar-h, 190px) + 16px); }
+#nxChatBar { border-radius:18px 18px 0 0; padding-top:10px; }
+.chat-quick-cap { font-size:.72rem; font-weight:800; color:#475b7a; margin:0 4px 6px; }
+.chat-quick-cap span { font-weight:600; color:#7b8aa3; }
+#nxChatQuick { display:grid; grid-template-columns:1fr 1fr; gap:6px; overflow:visible; padding:0 0 10px; }
+#nxChatQuick button { min-width:0; border:1.5px solid #dbe3f0; background:#f4f7fc; color:#14306e; border-radius:12px; padding:9px 8px; font:inherit; font-size:.8rem; font-weight:700; line-height:1.2; text-align:center; cursor:pointer; }
+#nxChatQuick button:active { background:#e1e9f6; }
+#nxChatQuick { grid-template-columns:1fr 1fr; }
+.chat-quick-cap { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.chat-quick-cap em { font-style:normal; font-size:.7rem; font-weight:700; color:#64748b; font-variant-numeric:tabular-nums; }
+.chat-quick-cap em.warn { color:#b00710; }
+#nxChatWhoTxt { display:inline-flex; align-items:center; }
+.chat-me-av { width:22px; height:22px; border-radius:50%; background:#14306e; color:#fff; font-size:.72rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; margin-right:7px; flex:none; }
+/* Yazma alanı: mikrofon ve Gönder düğmesi kutunun içinde, tek parça */
+.chat-row-in { gap:2px; background:#f1f5fb; border:1.5px solid #d3ddef; border-radius:28px; padding:3px; transition:border-color .15s, box-shadow .15s, background .15s; }
+.chat-row-in:focus-within { background:#fff; border-color:#2563eb; box-shadow:0 0 0 3px #2563eb22; }
+#nxChatText { height:44px; min-height:44px; padding:11px 8px 11px 14px; border:0; border-radius:0; background:transparent; box-shadow:none; outline:none; overflow-y:hidden; scrollbar-width:none; }
+.chat-row-in #nxChatMic { width:40px; height:40px; border:0; background:transparent; margin-bottom:2px; }
+.chat-row-in #nxChatMic.on { background:#b00710; color:#fff; }
+.chat-row-in #nxChatSend { width:44px; height:44px; }
+#nxChatText::-webkit-scrollbar { display:none; }
+#nxChatSend.idle:not(:disabled) { opacity:.45; }
+.chat-edit { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 2px 8px; padding:7px 12px; border-radius:12px; background:#fff4e5; color:#8a4b00; font-size:.8rem; font-weight:700; }
+.chat-edit[hidden] { display:none; }
+.chat-edit button { border:0; background:none; color:#b00710; font:inherit; font-weight:800; cursor:pointer; padding:2px 4px; }
+#nxChatBar.editing .chat-quick-cap, #nxChatBar.editing #nxChatQuick { display:none; }
+#nxChatBar.editing .chat-row-in { border-color:#d97706; box-shadow:0 0 0 3px #d9770622; }
+.chat-edited { font-style:italic; }
+.chat-del.chat-ed { color:#3b6fd4; font-weight:700; }
+.chat-day { width:max-content; margin:16px auto 8px; padding:4px 14px; border-radius:999px; background:#ffffff2b; color:#fff; font-size:.74rem; font-weight:700; text-shadow:none; }
+.chat-row.cont { margin-top:2px; }
+.chat-bubble b { font-size:.76rem; }
+@media (prefers-reduced-motion:no-preference) { .chat-bubble { animation:chatPop .16s ease-out; } }
+@keyframes chatPop { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
 </style>
 <script>
 (function () {
