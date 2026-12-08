@@ -1567,9 +1567,10 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '8.8';
-        const APP_BUILD_DATE = '6 Aralık 2026';
+        const APP_VERSION = '8.9';
+        const APP_BUILD_DATE = '8 Aralık 2026';
         const APP_CHANGELOG = [
+            ['8.9', ['Sohbette tepki: mesajın altındaki "Tepki" ile 👍 ✅ ❤️ 😂 🙏 bırakılabilir']],
             ['8.8', ['Kişi seçimi arama kutusu ve durak filtresiyle tek dokunuşa indi, listede durak numaraları kalktı, varım / yokum etiketlerinde tik ve çarpı simgeleri. Varım / Yokum ekranı uygulamanın yeni kart tasarımına uyduruldu: tek beyaz kart, adınızın baş harfi ve durak etiketi, çizgi simgeli yeşil Varım / kırmızı Yokum düğmeleri, üç sayaç kutusu (varım, yokum, bekleniyor), Hepsi / Duraklara göre seçici ve renk kodlu yolcu etiketleri']],
             ['8.7', ['Sohbet ekranı yenilendi: hazır mesajlar ikiye indi (Biraz gecikeceğim, Beni bekler misiniz?), yazma alanı mikrofon ve Gönder düğmesiyle tek yuvarlak kutuda, adınızın baş harfi görünür, kendi mesajınızı "Düzenle" ile değiştirebilirsiniz (balonda "düzenlendi" yazar), art arda gelen mesajlar gruplanır, kişi adları farklı renklerde, tarih ayracı ortalı, 250 karakterden sonra sayaç çıkar']],
             ['8.6', ['Sohbette sesle yazma: mesaj kutusundaki "Sesle yaz" düğmesine dokunup konuşun, yazıya çevrilir; yazarak ve sesle birlikte kullanılabilir']],
@@ -5739,7 +5740,25 @@ const ALERT_CLIPS = {
         const CHAT_NAME_COLORS = ['#b00710', '#1d4ed8', '#047857', '#b45309', '#6d28d9', '#0e7490', '#a21caf', '#be123c'];
         function chatNameColor(key) { let h = 0; const t = String(key || ''); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return CHAT_NAME_COLORS[h % CHAT_NAME_COLORS.length]; }
         function chatDayLabel(at) { const w = formatMsgTime(at); return /^(Bugün|Az önce)/.test(w) ? 'Bugün' : w.startsWith('Dün') ? 'Dün' : new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); }
+        // ---- Mesaj tepkileri: reactions/{mesajId}/{uid} = emoji (kişi başı bir tepki) ----
+        const CHAT_REACTIONS = ['👍', '✅', '❤️', '😂', '🙏'];
+        let reactions = {}, reactRef = null, reactOpenId = null;
+        function attachReactions() {
+            if (reactRef || !liveDatabase || !attendanceAuthOk) return;
+            reactRef = liveDatabase.ref('reactions').orderByKey().limitToLast(50);
+            reactRef.on('value', snap => { reactions = snap.val() || {}; if (view === 'chat') renderMessages(); },
+                error => { console.warn('Tepkiler okunamadı:', error); reactRef = null; });
+        }
+        function toggleReaction(id, emoji) {
+            if (!liveDatabase || !myUid()) { alert('Bağlantı henüz kurulmadı. Birkaç saniye sonra tekrar deneyin.'); return; }
+            const mineNow = (reactions[id] || {})[myUid()];
+            const ref = liveDatabase.ref('reactions/' + id + '/' + myUid());
+            reactOpenId = null; renderMessages();
+            (mineNow === emoji ? ref.remove() : ref.set(emoji))
+                .catch(() => alert('Tepki kaydedilemedi. Firebase kurallarına "reactions" bölümü eklenmeli.'));
+        }
         function renderChat(list) {
+            attachReactions();
             paintChatWho();
             $id('nxChatAdmin').textContent = adminUnlocked ? '✓ Yönetici' : 'Yönetici';
             const box = $id('nxChatList');
@@ -5761,10 +5780,22 @@ const ALERT_CLIPS = {
                 const tm = document.createElement('time'); tm.textContent = new Date(m.at || serverNow()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
                 if (m.editedAt) { const ed = document.createElement('span'); ed.className = 'chat-edited'; ed.textContent = 'düzenlendi'; foot.appendChild(ed); }
                 foot.appendChild(tm);
+                foot.appendChild(makeButton('☺ Tepki', 'chat-del chat-react-btn', () => { reactOpenId = reactOpenId === m.id ? null : m.id; renderMessages(); }));
                 if (mine) foot.appendChild(makeButton('Düzenle', 'chat-del chat-ed', () => { if (chatEditHook) chatEditHook(m); }));
                 if (adminUnlocked || mine) foot.appendChild(makeButton('Sil', 'chat-del', () => {
                     if (confirm('Bu mesaj silinsin mi?')) liveDatabase.ref('messages/' + m.id).remove().catch(() => alert('Mesaj silinemedi.'));
                 }));
+                const votes = Object.entries(reactions[m.id] || {});
+                const chips = document.createElement('div'); chips.className = 'chat-reacts';
+                CHAT_REACTIONS.forEach(e => {
+                    const n = votes.filter(v => v[1] === e).length, picking = reactOpenId === m.id;
+                    if (!n && !picking) return;
+                    const on = votes.some(v => v[0] === myUid() && v[1] === e);
+                    const chip = makeButton(n ? e + ' ' + n : e, 'chat-chip' + (on ? ' on' : ''), () => toggleReaction(m.id, e));
+                    chip.setAttribute('aria-pressed', String(on));
+                    chips.appendChild(chip);
+                });
+                if (chips.childElementCount) bub.appendChild(chips);
                 bub.appendChild(foot); row.appendChild(bub); box.appendChild(row);
             });
             if (!items.length) {
@@ -6625,6 +6656,10 @@ body[data-view="chat"] #nxChatView { padding-bottom: calc(var(--chatbar-h, 190px
 #nxChatBar.editing .chat-quick-cap, #nxChatBar.editing #nxChatQuick { display:none; }
 #nxChatBar.editing .chat-row-in { border-color:#d97706; box-shadow:0 0 0 3px #d9770622; }
 .chat-edited { font-style:italic; }
+.chat-reacts { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.chat-chip { border:1.5px solid #d3ddef; background:#f1f5fb; color:#1f2937; border-radius:999px; min-height:32px; padding:3px 10px; font:inherit; font-size:.9rem; cursor:pointer; }
+.chat-chip.on { border-color:#2563eb; background:#e0ecff; font-weight:700; }
+.chat-del.chat-react-btn { margin-right:auto; }
 .chat-del.chat-ed { color:#3b6fd4; font-weight:700; }
 .chat-day { width:max-content; margin:16px auto 8px; padding:4px 14px; border-radius:999px; background:#ffffff2b; color:#fff; font-size:.74rem; font-weight:700; text-shadow:none; }
 .chat-row.cont { margin-top:2px; }
