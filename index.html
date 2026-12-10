@@ -1241,7 +1241,9 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             <div class="chat-quick-cap"><div>Hazır mesajlar <span>· dokunun, isterseniz düzenleyin</span></div><em id="nxChatCount" hidden></em></div>
             <div id="nxChatQuick" role="group" aria-label="Hazır mesajlar"></div>
             <div id="nxChatEdit" class="chat-edit" hidden><span>Mesajı düzenliyorsunuz</span><button id="nxChatEditCancel" type="button">Vazgeç</button></div>
-            <div class="chat-row-in"><textarea id="nxChatText" rows="1" maxlength="300" placeholder="Mesajınızı yazın…" aria-label="Mesaj"></textarea><button id="nxChatMic" type="button" aria-label="Sesle yaz" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="nxChatSend" type="button" aria-label="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L21 4l-7.500 17-2.500-7z"/><path d="M11 14l10-10"/></svg></button></div>
+            <div id="nxChatAtt" class="chat-att" hidden></div>
+            <input id="nxChatFile" type="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" hidden>
+            <div class="chat-row-in"><button id="nxChatAttach" type="button" aria-label="Dosya veya görsel ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.500l-8.500 8.500a5.500 5.500 0 0 1-7.800-7.800l8.800-8.800a3.700 3.700 0 0 1 5.200 5.200l-8.800 8.800a1.800 1.800 0 0 1-2.600-2.600l8-8"/></svg></button><textarea id="nxChatText" rows="1" maxlength="300" placeholder="Mesajınızı yazın…" aria-label="Mesaj"></textarea><button id="nxChatMic" type="button" aria-label="Sesle yaz" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="nxChatSend" type="button" aria-label="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L21 4l-7.500 17-2.500-7z"/><path d="M11 14l10-10"/></svg></button></div>
         </div>
     </div>
     <div id="nxFind" class="nx">
@@ -1567,9 +1569,10 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '8.9';
-        const APP_BUILD_DATE = '8 Aralık 2026';
+        const APP_VERSION = '9.0';
+        const APP_BUILD_DATE = '10 Aralık 2026';
         const APP_CHANGELOG = [
+            ['9.0', ['Sohbette dosya ve görsel ekleme: yazma kutusundaki ataç düğmesiyle fotoğraf (galeri veya kamera) ya da dosya (PDF, Word, Excel vb., en çok 400 KB) eklenir; göndermeden önce önizleme görünür. Fotoğraflar küçültülerek gönderilir, balonda küçük resim görünür, dokununca büyür. Dosyaya dokununca indirilir']],
             ['8.9', ['Sohbette tepki: mesajın altındaki "Tepki" ile 👍 ✅ ❤️ 😂 🙏 bırakılabilir']],
             ['8.8', ['Kişi seçimi arama kutusu ve durak filtresiyle tek dokunuşa indi, listede durak numaraları kalktı, varım / yokum etiketlerinde tik ve çarpı simgeleri. Varım / Yokum ekranı uygulamanın yeni kart tasarımına uyduruldu: tek beyaz kart, adınızın baş harfi ve durak etiketi, çizgi simgeli yeşil Varım / kırmızı Yokum düğmeleri, üç sayaç kutusu (varım, yokum, bekleniyor), Hepsi / Duraklara göre seçici ve renk kodlu yolcu etiketleri']],
             ['8.7', ['Sohbet ekranı yenilendi: hazır mesajlar ikiye indi (Biraz gecikeceğim, Beni bekler misiniz?), yazma alanı mikrofon ve Gönder düğmesiyle tek yuvarlak kutuda, adınızın baş harfi görünür, kendi mesajınızı "Düzenle" ile değiştirebilirsiniz (balonda "düzenlendi" yazar), art arda gelen mesajlar gruplanır, kişi adları farklı renklerde, tarih ayracı ortalı, 250 karakterden sonra sayaç çıkar']],
@@ -5757,6 +5760,62 @@ const ALERT_CLIPS = {
             (mineNow === emoji ? ref.remove() : ref.set(emoji))
                 .catch(() => alert('Tepki kaydedilemedi. Firebase kurallarına "reactions" bölümü eklenmeli.'));
         }
+        // ---- Ekler (9.0): iletide küçük resim/ad (att), tam içerik media/{mesajId} altında, dokununca yüklenir ----
+        const CHAT_ATT_PLACEHOLDER = { img: '📷 Fotoğraf', file: '📎 Dosya' };
+        const mediaCache = {};
+        function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+        function fileIcon(name) {
+            const e = (String(name).split('.').pop() || '').toLowerCase();
+            return e === 'pdf' ? '📕' : /^docx?$/.test(e) ? '📘' : /^(xlsx?|csv)$/.test(e) ? '📗' : /^pptx?$/.test(e) ? '📙' : e === 'zip' ? '🗜️' : '📄';
+        }
+        async function loadMedia(id) {
+            if (mediaCache[id]) return mediaCache[id];
+            if (!liveDatabase) throw new Error('offline');
+            const snap = await liveDatabase.ref('media/' + id).once('value');
+            const v = snap.val();
+            if (!v || typeof v.d !== 'string') throw new Error('empty');
+            if (Object.keys(mediaCache).length > 8) delete mediaCache[Object.keys(mediaCache)[0]];
+            return (mediaCache[id] = v);
+        }
+        function openLightbox(m) {
+            let lb = $id('nxLightbox');
+            if (!lb) {
+                lb = document.createElement('div'); lb.id = 'nxLightbox'; lb.hidden = true;
+                lb.addEventListener('click', () => { lb.hidden = true; lb.replaceChildren(); });
+                document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) { lb.hidden = true; lb.replaceChildren(); } });
+                document.body.appendChild(lb);
+            }
+            lb.replaceChildren();
+            const x = document.createElement('button'); x.className = 'lb-x'; x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Kapat');
+            const wait = document.createElement('span'); wait.className = 'lb-wait'; wait.textContent = 'Yükleniyor…';
+            const img = document.createElement('img'); img.alt = m.att.n || 'Fotoğraf'; img.src = m.att.t || '';
+            lb.append(img, x, wait); lb.hidden = false;
+            loadMedia(m.id).then(v => { img.src = v.d; wait.remove(); }).catch(() => { wait.textContent = 'Tam boy görsel açılamadı.'; });
+        }
+        async function downloadAtt(m, btn) {
+            btn.disabled = true;
+            try {
+                const v = await loadMedia(m.id);
+                const a = document.createElement('a'); a.href = v.d; a.download = m.att.n || 'dosya';
+                document.body.appendChild(a); a.click(); a.remove();
+            } catch (_) { alert('Dosya açılamadı. İnternet bağlantınızı kontrol edin.'); }
+            finally { btn.disabled = false; }
+        }
+        function attNode(m) {
+            const a = m.att;
+            if (!a || typeof a !== 'object') return null;
+            if (a.k === 'img' && typeof a.t === 'string' && a.t.startsWith('data:image/')) {
+                const img = document.createElement('img'); img.className = 'chat-img'; img.src = a.t; img.alt = 'Gönderilen fotoğraf'; img.loading = 'lazy';
+                img.addEventListener('click', () => openLightbox(m));
+                return img;
+            }
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'chat-file';
+            const ic = document.createElement('span'); ic.className = 'ico'; ic.textContent = fileIcon(a.n);
+            const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(a.n || 'Dosya').slice(0, 80);
+            const sm = document.createElement('small'); sm.textContent = fmtSize(+a.s || 0) + ' · indirmek için dokunun'; nm.appendChild(sm);
+            b.append(ic, nm); b.addEventListener('click', () => downloadAtt(m, b));
+            return b;
+        }
         function renderChat(list) {
             attachReactions();
             paintChatWho();
@@ -5775,7 +5834,8 @@ const ALERT_CLIPS = {
                 const row = document.createElement('div'); row.className = 'chat-row' + (mine ? ' mine' : '') + (cont ? ' cont' : '');
                 const bub = document.createElement('div'); bub.className = 'chat-bubble';
                 if (!mine && !cont) { const nm = document.createElement('b'); nm.textContent = m.name; nm.style.color = chatNameColor(m.name || m.by); bub.appendChild(nm); }
-                const p = document.createElement('p'); p.textContent = m.text; bub.appendChild(p);
+                const an = attNode(m); if (an) bub.appendChild(an);
+                if (!(an && m.text === CHAT_ATT_PLACEHOLDER[m.att.k === 'img' ? 'img' : 'file'])) { const p = document.createElement('p'); p.textContent = m.text; bub.appendChild(p); }
                 const foot = document.createElement('div'); foot.className = 'chat-foot';
                 const tm = document.createElement('time'); tm.textContent = new Date(m.at || serverNow()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
                 if (m.editedAt) { const ed = document.createElement('span'); ed.className = 'chat-edited'; ed.textContent = 'düzenlendi'; foot.appendChild(ed); }
@@ -5783,7 +5843,7 @@ const ALERT_CLIPS = {
                 foot.appendChild(makeButton('☺ Tepki', 'chat-del chat-react-btn', () => { reactOpenId = reactOpenId === m.id ? null : m.id; renderMessages(); }));
                 if (mine) foot.appendChild(makeButton('Düzenle', 'chat-del chat-ed', () => { if (chatEditHook) chatEditHook(m); }));
                 if (adminUnlocked || mine) foot.appendChild(makeButton('Sil', 'chat-del', () => {
-                    if (confirm('Bu mesaj silinsin mi?')) liveDatabase.ref('messages/' + m.id).remove().catch(() => alert('Mesaj silinemedi.'));
+                    if (confirm('Bu mesaj silinsin mi?')) { delete mediaCache[m.id]; liveDatabase.ref().update(m.att ? { ['messages/' + m.id]: null, ['media/' + m.id]: null } : { ['messages/' + m.id]: null }).catch(() => alert('Mesaj silinemedi.')); }
                 }));
                 const votes = Object.entries(reactions[m.id] || {});
                 const chips = document.createElement('div'); chips.className = 'chat-reacts';
@@ -5816,7 +5876,7 @@ const ALERT_CLIPS = {
                 const extra = ta.offsetHeight - ta.clientHeight;
                 ta.style.height = Math.min(Math.max(ta.scrollHeight + extra, 44), 110) + 'px';
                 ta.style.overflowY = ta.scrollHeight + extra > 110 ? 'auto' : 'hidden';
-                $id('nxChatSend').classList.toggle('idle', !ta.value.trim());
+                $id('nxChatSend').classList.toggle('idle', !ta.value.trim() && !pending);
                 const n = ta.value.length, c = $id('nxChatCount');
                 c.hidden = n < 250; c.textContent = n + ' / 300'; c.classList.toggle('warn', n >= 290);
             }
@@ -5825,6 +5885,46 @@ const ALERT_CLIPS = {
             QUICK_MESSAGES.forEach(([label, text]) => { const b = makeButton(label, '', () => { ta.value = ((ta.value.trim() ? ta.value.trim() + ' ' : '') + text).slice(0, 300); grow(); ta.focus(); }); $id('nxChatQuick').appendChild(b); });
             ta.addEventListener('input', grow);
             let abortChatMic = () => {};
+            // ---- Ek seçme: fotoğraf küçültülür, dosya en çok 400 KB ----
+            const fileInp = $id('nxChatFile'), attBox = $id('nxChatAtt');
+            const MAX_FILE = 400 * 1024;
+            let pending = null;
+            function paintPending() {
+                attBox.replaceChildren(); attBox.hidden = !pending;
+                if (!pending) return;
+                if (pending.k === 'img') { const i = document.createElement('img'); i.src = pending.t; i.alt = ''; attBox.appendChild(i); }
+                else { const ic = document.createElement('span'); ic.className = 'ico'; ic.textContent = fileIcon(pending.n); attBox.appendChild(ic); }
+                const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = pending.n;
+                const sm = document.createElement('small'); sm.textContent = fmtSize(pending.s); nm.appendChild(sm);
+                attBox.appendChild(nm);
+                attBox.appendChild(makeButton('Kaldır', '', () => { pending = null; paintPending(); grow(); }));
+                $id('nxChatSend').classList.remove('idle');
+            }
+            function readDataUrl(file) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(file); }); }
+            function loadImage(url) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('img')); i.src = url; }); }
+            function shrink(img, max, q) {
+                const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+                const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * sc)); c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+                const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+                return c.toDataURL('image/jpeg', q);
+            }
+            $id('nxChatAttach').addEventListener('click', () => fileInp.click());
+            fileInp.addEventListener('change', async () => {
+                const f = fileInp.files && fileInp.files[0]; fileInp.value = '';
+                if (!f) return;
+                try {
+                    if (/^image\//.test(f.type)) {
+                        const img = await loadImage(await readDataUrl(f));
+                        let full = shrink(img, 1280, 0.72);
+                        if (full.length > 450000) full = shrink(img, 1024, 0.6);
+                        pending = { k: 'img', n: (f.name || 'fotoğraf').slice(0, 60), s: Math.round(full.length * 0.75), t: shrink(img, 360, 0.6), d: full, m: 'image/jpeg' };
+                    } else {
+                        if (f.size > MAX_FILE) { alert('Dosya çok büyük. En çok ' + fmtSize(MAX_FILE) + ' olabilir (seçilen: ' + fmtSize(f.size) + ').'); return; }
+                        pending = { k: 'file', n: (f.name || 'dosya').slice(0, 60), s: f.size, d: await readDataUrl(f), m: f.type || 'application/octet-stream' };
+                    }
+                    paintPending(); ta.focus();
+                } catch (e) { console.warn('Ek okunamadı:', e); alert('Seçilen dosya okunamadı.'); }
+            });
             // ---- Kendi mesajını düzenleme: alttaki yazma kutusu düzenleme kipine geçer ----
             let editingId = null, editOrig = '', editDraft = '';
             const chatBar = $id('nxChatBar');
@@ -5864,21 +5964,29 @@ const ALERT_CLIPS = {
             });
             async function send() {
                 if (msgBusy) return;
-                const text = ta.value.trim().slice(0, 300);
+                const text0 = ta.value.trim().slice(0, 300), text = text0 || (pending ? CHAT_ATT_PLACEHOLDER[pending.k] : '');
                 abortChatMic();
-                if (!text) return;
-                if (editingId) { await saveEdit(text); return; }
+                if (!text && !pending) return;
+                if (editingId) { if (text) await saveEdit(text); return; }
                 if (!inp.hidden && inp.value.trim()) inp.dispatchEvent(new Event('change'));
                 const name = chatName();
                 if (!name) { inp.hidden = false; inp.focus(); return; }
                 if (!liveDatabase || !myUid()) { alert('Bağlantı henüz kurulmadı. Birkaç saniye sonra tekrar deneyin.'); return; }
                 msgBusy = true; $id('nxChatSend').disabled = true;
                 try {
-                    await liveDatabase.ref('messages').push({ name, text, type: 'mesaj', at: firebase.database.ServerValue.TIMESTAMP, by: myUid() });
+                    const msg = { name, text, type: 'mesaj', at: firebase.database.ServerValue.TIMESTAMP, by: myUid() };
+                    if (pending) {
+                        const id = liveDatabase.ref('messages').push().key;
+                        msg.att = { k: pending.k, n: pending.n, s: pending.s }; if (pending.t) msg.att.t = pending.t;
+                        await liveDatabase.ref().update({ ['messages/' + id]: msg, ['media/' + id]: { d: pending.d, m: pending.m } });
+                        pending = null; paintPending();
+                    } else {
+                        await liveDatabase.ref('messages').push(msg);
+                    }
                     ta.value = ''; grow(); chatJump = true; ta.focus();
                 } catch (error) {
                     console.error('Mesaj gönderilemedi:', error);
-                    alert('Mesaj gönderilemedi. İnternet bağlantısını ve Firebase kurallarındaki "messages" bölümünü kontrol edin.');
+                    alert(pending ? 'Ek gönderilemedi. İnternet bağlantısını ve Firebase kurallarındaki "messages" ile "media" bölümlerini kontrol edin.' : 'Mesaj gönderilemedi. İnternet bağlantısını ve Firebase kurallarındaki "messages" bölümünü kontrol edin.');
                 } finally { msgBusy = false; $id('nxChatSend').disabled = false; }
             }
             $id('nxChatSend').addEventListener('click', send);
@@ -6666,6 +6774,29 @@ body[data-view="chat"] #nxChatView { padding-bottom: calc(var(--chatbar-h, 190px
 .chat-bubble b { font-size:.76rem; }
 @media (prefers-reduced-motion:no-preference) { .chat-bubble { animation:chatPop .16s ease-out; } }
 @keyframes chatPop { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+/* Sohbet ekleri (9.0) */
+#nxChatAttach { flex:none; width:40px; height:40px; margin-bottom:2px; border:0; border-radius:50%; background:transparent; color:#14306e; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+#nxChatAttach svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#nxChatAttach:active { background:#e1e9f6; }
+#nxChatBar.editing #nxChatAttach { display:none; }
+.chat-att { display:flex; align-items:center; gap:10px; margin:0 2px 8px; padding:7px 10px; border-radius:12px; background:#eef2f8; color:#14306e; font-size:.8rem; font-weight:700; }
+.chat-att[hidden] { display:none; }
+.chat-att img { width:48px; height:48px; border-radius:8px; object-fit:cover; flex:none; }
+.chat-att .ico { width:48px; height:48px; border-radius:8px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex:none; }
+.chat-att .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.chat-att .nm small { display:block; font-weight:600; color:#64748b; }
+.chat-att button { border:0; background:none; color:#b00710; font:inherit; font-weight:800; cursor:pointer; padding:4px 6px; }
+.chat-img { display:block; width:100%; max-width:240px; max-height:300px; object-fit:cover; border-radius:12px; cursor:zoom-in; margin:2px 0 4px; background:#e5eaf3; }
+.chat-file { display:flex; align-items:center; gap:10px; width:100%; max-width:260px; border:1.5px solid #d3ddef; background:#f4f7fc; color:#14306e; border-radius:12px; padding:8px 10px; font:inherit; text-align:left; cursor:pointer; margin:2px 0 4px; }
+.chat-file .ico { font-size:1.6rem; flex:none; }
+.chat-file .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; font-size:.85rem; }
+.chat-file small { display:block; font-weight:600; color:#64748b; font-size:.72rem; }
+.chat-file:disabled { opacity:.6; }
+#nxLightbox { position:fixed; inset:0; z-index:5000; background:#000d; display:flex; align-items:center; justify-content:center; padding:12px; box-sizing:border-box; }
+#nxLightbox[hidden] { display:none; }
+#nxLightbox img { max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; }
+#nxLightbox .lb-x { position:absolute; top:calc(10px + env(safe-area-inset-top,0px)); right:12px; width:42px; height:42px; border:0; border-radius:50%; background:#fff; color:#14306e; font-size:1.3rem; font-weight:800; cursor:pointer; }
+#nxLightbox .lb-wait { color:#fff; font-weight:700; position:absolute; }
 </style>
 <script>
 (function () {
