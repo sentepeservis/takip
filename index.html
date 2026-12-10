@@ -1495,6 +1495,7 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
                     <select id="rosterStopSelect" class="target-select" aria-label="Yolcunun durağı"></select>
                     <button class="btn btn-blue" onclick="addRosterPerson()">➕ Yolcu ekle</button>
                 </div>
+                <button class="btn btn-blue" type="button" onclick="openWaImport()" style="margin-top:8px;">💬 WhatsApp mesajlarından Varım/Yokum aktar</button>
                 <div id="rosterAdminList" style="margin-top:10px;font-size:.8rem;"></div>
             </div>
         </div>
@@ -1569,9 +1570,10 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '9.0';
+        const APP_VERSION = '9.1';
         const APP_BUILD_DATE = '10 Aralık 2026';
         const APP_CHANGELOG = [
+            ['9.1', ['Yönetici: WhatsApp grubundan kopyalanan mesajları yapıştırınca Varım / Yokum otomatik eşleşir. “Varım”, “geliyorum” gibi ifadeler Varım, “yokum”, “gelmiyorum” gibi ifadeler Yokum olur. Türkan ile Ali, Hülya ile Ertuğrul’dan biri “varız” derse ikisi birlikte, yalnızca “varım” derse sadece kendisi işaretlenir. İşaretlemeden önce önizleme görünür, eşleşmeyen adlar elle seçilir']],
             ['9.0', ['Sohbette dosya ve görsel ekleme: yazma kutusundaki ataç düğmesiyle fotoğraf (galeri veya kamera) ya da dosya (PDF, Word, Excel vb., en çok 400 KB) eklenir; göndermeden önce önizleme görünür. Fotoğraflar küçültülerek gönderilir, balonda küçük resim görünür, dokununca büyür. Dosyaya dokununca indirilir']],
             ['8.9', ['Sohbette tepki: mesajın altındaki "Tepki" ile 👍 ✅ ❤️ 😂 🙏 bırakılabilir']],
             ['8.8', ['Kişi seçimi arama kutusu ve durak filtresiyle tek dokunuşa indi, listede durak numaraları kalktı, varım / yokum etiketlerinde tik ve çarpı simgeleri. Varım / Yokum ekranı uygulamanın yeni kart tasarımına uyduruldu: tek beyaz kart, adınızın baş harfi ve durak etiketi, çizgi simgeli yeşil Varım / kırmızı Yokum düğmeleri, üç sayaç kutusu (varım, yokum, bekleniyor), Hepsi / Duraklara göre seçici ve renk kodlu yolcu etiketleri']],
@@ -3605,6 +3607,155 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             }
         }
 
+        // ---- WhatsApp grubundan kopyalanan mesajlarla Varım/Yokum eşleştirme (9.1) ----
+        // "Türkan veya Ali varız" derse ikisi birlikte; yalnızca "varım" derse yalnız kendisi.
+        const WA_PAIRS = [['Türkan', 'Ali'], ['Hülya', 'Ertuğrul']];
+        function waNorm(t) {
+            return String(t || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u')
+                .normalize('NFD').replace(/[̀-ͯ]/g, '');
+        }
+        function waTokens(name) { return waNorm(name).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean); }
+        function waClassify(text) {
+            if (/\?/.test(text) || text.length > 100) return null;
+            const t = waNorm(text);
+            const neg = /\b(yokum|yokuz|yok|gelmiyorum|gelmiyoruz|gelemiyorum|gelemiyoruz|gelmeyecegim|gelmeyecegiz|gelemeyecegim|gelemeyecegiz|binmiyorum|binmiyoruz|binmeyecegim|binmeyecegiz|izinliyim|izinliyiz|olmayacagim|olmayacagiz|olmuyorum)\b/;
+            const pos = /\b(varim|variz|geliyorum|geliyoruz|gelecegim|gelecegiz|gelirim|geliriz|binecegim|binecegiz|binerim|bineriz|olacagim|olacagiz|olurum|oluruz|oluyorum|oluyoruz)\b/;
+            const plural = /(variz|yokuz|geliyoruz|gelmiyoruz|gelemiyoruz|gelecegiz|gelmeyecegiz|gelemeyecegiz|geliriz|binmiyoruz|binmeyecegiz|binecegiz|bineriz|olacagiz|olmayacagiz|oluyoruz|oluruz|izinliyiz)/;
+            const n = neg.test(t), p = pos.test(t);
+            if (n === p) return null; // ikisi de yok ya da çelişkili: işaretlenmez
+            return { status: n ? 'out' : 'in', plural: plural.test(t) };
+        }
+        // WhatsApp dışa aktarma / kopyalama biçimleri: "10.12.2026 07:15 - Ad: mesaj", "[10.12.2026 07:15:33] Ad: mesaj", "[07:15, 10.12.2026] Ad: mesaj", ya da başlıksız "Ad: mesaj"
+        function waParse(raw) {
+            const re1 = /^\[?(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?,?\s+(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*(?:[ap]\.?m\.?)?\]?\s*(?:[-–—]\s*)?([^:\n]{1,60}?):\s?([\s\S]*)$/i;
+            const re2 = /^\[(\d{1,2}):(\d{2})(?::\d{2})?,\s*(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\]\s*([^:\n]{1,60}?):\s?([\s\S]*)$/;
+            const datePrefix = /^\[?(\d{1,2}[./]\d{1,2}([./]\d{2,4})?\s+\d{1,2}[:.]\d{2}|\d{1,2}:\d{2},)/;
+            const lines = String(raw || '').split(/\r?\n/).map(l => l.replace(/[‎‏‪-‮]/g, '').trimEnd());
+            const hasHeader = lines.some(l => re1.test(l) || re2.test(l));
+            const msgs = []; let cur = null;
+            const ty = +todayKey().slice(0, 4);
+            const ymd = (d, m, y) => { y = y ? +y : ty; if (y < 100) y += 2000; return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; };
+            lines.forEach(line => {
+                if (!line.trim()) return;
+                if (hasHeader) {
+                    let m = line.match(re1), date, sender, text;
+                    if (m) { date = ymd(m[1], m[2], m[3]); sender = m[6]; text = m[7]; }
+                    else if ((m = line.match(re2))) { date = ymd(m[3], m[4], m[5]); sender = m[6]; text = m[7]; }
+                    if (m) { cur = { sender: sender.trim(), text, date }; msgs.push(cur); return; }
+                    if (datePrefix.test(line)) { cur = null; return; } // sistem mesajı
+                    if (cur) cur.text += '\n' + line.trim();
+                } else {
+                    const m = line.match(/^([^:\n]{1,40}):\s+(.+)$/);
+                    if (m) msgs.push({ sender: m[1].trim(), text: m[2], date: '' });
+                }
+            });
+            return msgs;
+        }
+        function waCandidates() {
+            const list = currentRoster().map(r => ({ id: r.id, name: r.name, stopId: String(r.stopId) }));
+            Object.keys(attendance).forEach(id => { if (!list.some(x => x.id === id)) list.push({ id, name: attendance[id].name, stopId: attendance[id].stopId }); });
+            return list.map(p => ({ ...p, tok: waTokens(p.name) })).filter(p => p.tok.length);
+        }
+        function waMatch(sender, cands) {
+            const st = waTokens(sender);
+            if (!st.length) return null;
+            let hit = cands.filter(p => p.tok.join(' ') === st.join(' '));
+            if (!hit.length) hit = cands.filter(p => p.tok.every(t => st.includes(t)));
+            if (!hit.length) hit = cands.filter(p => st.every(t => p.tok.includes(t)));
+            return hit.length === 1 ? hit[0].id : null;
+        }
+        function waBuildEntries(raw, cands) {
+            const today = todayKey().slice(0, 10), bySender = new Map();
+            waParse(raw).forEach((m, idx) => {
+                const c = waClassify(m.text);
+                if (!c) return;
+                bySender.set(m.sender, { sender: m.sender, text: m.text.replace(/\s+/g, ' ').trim(), status: c.status, plural: c.plural, idx, old: !!m.date && m.date !== today, pid: waMatch(m.sender, cands) || '' });
+            });
+            return [...bySender.values()].map(e => ({ ...e, on: !e.old && !!e.pid }));
+        }
+        function waCompute(entries, cands) {
+            const out = new Map();
+            entries.filter(e => e.on && e.pid).sort((a, b) => a.idx - b.idx).forEach(e => {
+                out.set(e.pid, { status: e.status, why: `${e.sender}: ${e.text}` });
+                if (!e.plural) return;
+                const pair = WA_PAIRS.map(pr => pr.map(n => waMatch(n, cands))).find(ids => ids.includes(e.pid));
+                if (pair) pair.forEach(id => { if (id && id !== e.pid) out.set(id, { status: e.status, why: `birlikte (${e.sender})` }); });
+            });
+            return out;
+        }
+        function openWaImport() {
+            if (!adminUnlocked && !unlockAdmin()) return;
+            let ov = $id('waImport');
+            if (!ov) {
+                ov = document.createElement('div'); ov.id = 'waImport';
+                ov.innerHTML = '<div class="wa-sheet"><h3>💬 WhatsApp mesajlarından Varım / Yokum</h3><div class="wa-period"></div>' +
+                    '<p class="wa-help">Grubun mesajlarını WhatsApp\'tan kopyalayıp aşağıya yapıştırın. “Varım”, “geliyorum” gibi ifadeler Varım; “yokum”, “gelmiyorum” gibi ifadeler Yokum olur. Türkan ile Ali, Hülya ile Ertuğrul’dan biri “varız” derse ikisi birlikte işaretlenir; yalnızca “varım” derse sadece kendisi.</p>' +
+                    '<textarea class="wa-text" rows="7" placeholder="10.12.2026 07:15 - Ali: Varız&#10;10.12.2026 07:16 - Fatoş: Varım"></textarea>' +
+                    '<div class="wa-btns"><button type="button" class="btn btn-blue wa-go">Eşleştir</button><button type="button" class="wa-close">Kapat</button></div>' +
+                    '<div class="wa-out"></div></div>';
+                document.body.appendChild(ov);
+                ov.querySelector('.wa-close').addEventListener('click', () => { ov.hidden = true; document.body.style.overflow = ''; });
+                ov.querySelector('.wa-go').addEventListener('click', () => waPreview(ov));
+            }
+            ov.querySelector('.wa-period').textContent = 'İşaretlenecek dönem: ' + (attendanceDate.endsWith('sabah') ? 'bugün sabah seferi' : 'bugün akşam seferi');
+            ov.hidden = false; document.body.style.overflow = 'hidden';
+        }
+        function waPreview(ov) {
+            const out = ov.querySelector('.wa-out'), cands = waCandidates();
+            const entries = waBuildEntries(ov.querySelector('.wa-text').value, cands);
+            out.replaceChildren();
+            if (!entries.length) { out.textContent = 'Varım / yokum anlamında bir mesaj bulunamadı. Mesajları “Ad: mesaj” biçiminde yapıştırdığınızdan emin olun.'; return; }
+            const list = document.createElement('div'), sum = document.createElement('div'), res = document.createElement('div');
+            sum.className = 'wa-sum'; res.className = 'wa-res';
+            const apply = makeButton('İşaretle', 'btn btn-blue wa-apply', async () => {
+                const final = waCompute(entries, cands), upd = {}; let n = 0;
+                if (!liveDatabase || !attendanceRef) { alert('Bağlantı henüz kurulmadı. Birkaç saniye sonra tekrar deneyin.'); return; }
+                final.forEach((v, pid) => {
+                    if (attendance[pid]?.status === v.status) return;
+                    const c = cands.find(x => x.id === pid); if (!c) return;
+                    upd[`attendance/${attendanceDate}/${pid}`] = { name: c.name.slice(0, 30), stopId: String(c.stopId), status: v.status, updatedAt: firebase.database.ServerValue.TIMESTAMP, by: myUid() || '' }; n++;
+                });
+                if (!n) { alert('Değişecek bir durum yok; hepsi zaten işaretli.'); return; }
+                apply.disabled = true;
+                try { if (firebaseAuthReady) await firebaseAuthReady; await liveDatabase.ref().update(upd); alert(n + ' kişinin durumu güncellendi.'); ov.hidden = true; document.body.style.overflow = ''; }
+                catch (e) { console.error('WhatsApp aktarımı kaydedilemedi:', e); alert('Kaydedilemedi. İnternet bağlantısını ve Firebase kurallarını kontrol edin.'); apply.disabled = false; }
+            });
+            const refresh = () => {
+                const final = waCompute(entries, cands);
+                res.replaceChildren();
+                let a = 0, b = 0;
+                final.forEach((v, pid) => {
+                    const c = cands.find(x => x.id === pid); if (!c) return;
+                    v.status === 'in' ? a++ : b++;
+                    const r = document.createElement('div'); r.className = 'wa-r ' + v.status;
+                    const same = attendance[pid]?.status === v.status;
+                    r.textContent = `${v.status === 'in' ? '✓ Varım' : '✕ Yokum'} · ${c.name}${same ? ' (zaten işaretli)' : ''} — ${v.why}`;
+                    res.appendChild(r);
+                });
+                sum.textContent = `${a} kişi Varım, ${b} kişi Yokum olarak işaretlenecek.`;
+                apply.disabled = !final.size;
+            };
+            entries.forEach(e => {
+                const row = document.createElement('label'); row.className = 'wa-row' + (e.pid ? '' : ' nomatch');
+                const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = e.on;
+                cb.addEventListener('change', () => { e.on = cb.checked; refresh(); });
+                const body = document.createElement('span'); body.className = 'wa-body';
+                const head = document.createElement('b'); head.textContent = `${e.sender} → ${e.status === 'in' ? 'Varım' : 'Yokum'}${e.plural ? ' (çoğul)' : ''}${e.old ? ' · eski tarihli' : ''}`;
+                const q = document.createElement('small'); q.textContent = '“' + e.text.slice(0, 80) + '”';
+                body.append(head, q);
+                if (!e.pid) {
+                    const sel = document.createElement('select'); sel.className = 'target-select';
+                    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Eşleşmedi, yolcu seçin…'; sel.appendChild(o0);
+                    cands.slice().sort((x, y) => x.name.localeCompare(y.name, 'tr')).forEach(c => { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+                    sel.addEventListener('click', ev => ev.preventDefault());
+                    sel.addEventListener('change', () => { e.pid = sel.value; e.on = !!e.pid; cb.checked = e.on; row.classList.toggle('nomatch', !e.pid); refresh(); });
+                    body.appendChild(sel);
+                }
+                row.append(cb, body); list.appendChild(row);
+            });
+            out.append(list, sum, res, apply);
+            refresh();
+        }
         function renderRosterAdmin(force) {
             const box = $id('rosterAdminBox');
             if (!box) return;
@@ -6797,6 +6948,29 @@ body[data-view="chat"] #nxChatView { padding-bottom: calc(var(--chatbar-h, 190px
 #nxLightbox img { max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; }
 #nxLightbox .lb-x { position:absolute; top:calc(10px + env(safe-area-inset-top,0px)); right:12px; width:42px; height:42px; border:0; border-radius:50%; background:#fff; color:#14306e; font-size:1.3rem; font-weight:800; cursor:pointer; }
 #nxLightbox .lb-wait { color:#fff; font-weight:700; position:absolute; }
+/* WhatsApp aktarımı (9.1) */
+#waImport { position:fixed; inset:0; z-index:4500; background:#0b1f4dcc; overflow-y:auto; padding:12px; box-sizing:border-box; }
+#waImport[hidden] { display:none; }
+.wa-sheet { max-width:560px; margin:0 auto; background:#fff; color:#1f2937; border-radius:16px; padding:16px; }
+.wa-sheet h3 { margin:0 0 4px; font-size:1.05rem; color:#14306e; }
+.wa-period { font-size:.8rem; font-weight:800; color:#b00710; margin-bottom:6px; }
+.wa-help { font-size:.8rem; line-height:1.45; color:#475b7a; margin:0 0 8px; }
+.wa-text { width:100%; box-sizing:border-box; border:1.5px solid #cfd8e8; border-radius:12px; padding:10px; font:inherit; font-size:.9rem; resize:vertical; }
+.wa-btns { display:flex; gap:8px; margin:8px 0; }
+.wa-btns .wa-close, .wa-apply { cursor:pointer; }
+.wa-btns .wa-close { border:1.5px solid #cfd8e8; background:#fff; color:#14306e; border-radius:10px; padding:0 16px; font:inherit; font-weight:700; }
+.wa-row { display:flex; gap:10px; align-items:flex-start; padding:8px 4px; border-bottom:1px solid #e5eaf3; }
+.wa-row input[type=checkbox] { width:22px; height:22px; margin-top:2px; flex:none; }
+.wa-body { flex:1; min-width:0; font-size:.85rem; }
+.wa-body b { display:block; color:#14306e; }
+.wa-body small { display:block; color:#64748b; overflow-wrap:anywhere; }
+.wa-row.nomatch .wa-body b { color:#b45309; }
+.wa-row select { margin-top:6px; width:100%; }
+.wa-sum { margin:12px 0 6px; font-weight:800; color:#14306e; }
+.wa-r { font-size:.8rem; padding:5px 8px; border-radius:8px; margin-bottom:4px; overflow-wrap:anywhere; }
+.wa-r.in { background:#e6f6ec; color:#14532d; }
+.wa-r.out { background:#fdeaea; color:#7f1d1d; }
+.wa-apply { width:100%; margin-top:10px; }
 </style>
 <script>
 (function () {
