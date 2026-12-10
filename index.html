@@ -5870,6 +5870,7 @@ const ALERT_CLIPS = {
         }
         (function () {
             $id('nxChatAdmin').addEventListener('click', () => { if (adminUnlocked || unlockAdmin()) renderMessages(); });
+            let pending = null; // grow() ilk çağrıldığında tanımlı olmalı
             const inp = $id('nxChatName'), ta = $id('nxChatText');
             function grow() {
                 ta.style.height = 'auto';
@@ -5888,7 +5889,6 @@ const ALERT_CLIPS = {
             // ---- Ek seçme: fotoğraf küçültülür, dosya en çok 400 KB ----
             const fileInp = $id('nxChatFile'), attBox = $id('nxChatAtt');
             const MAX_FILE = 400 * 1024;
-            let pending = null;
             function paintPending() {
                 attBox.replaceChildren(); attBox.hidden = !pending;
                 if (!pending) return;
