@@ -1570,9 +1570,11 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '9.3';
+        const APP_VERSION = '9.5';
         const APP_BUILD_DATE = '12 Aralık 2026';
         const APP_CHANGELOG = [
+            ['9.5', ['Android\'de "sefer başladı" mesajı WhatsApp Business yerine normal WhatsApp\'ta açılır']],
+            ['9.4', ['"Sefer başladı" WhatsApp mesajına sefer başlama saati eklendi']],
             ['9.3', ['GitHub\'daki gizli Unicode karakter uyarısı giderildi: görünmez karakterler görünür kaçış kodlarıyla yazıldı']],
             ['9.2', ['Sefer başlatılınca hazır "sefer başladı" mesajıyla WhatsApp düğmesi çıkar']],
             ['9.1', ['Yönetici: WhatsApp grubundan kopyalanan mesajları yapıştırınca Varım / Yokum otomatik eşleşir. “Varım”, “geliyorum” gibi ifadeler Varım, “yokum”, “gelmiyorum” gibi ifadeler Yokum olur. Türkan ile Ali, Hülya ile Ertuğrul’dan biri “varız” derse ikisi birlikte, yalnızca “varım” derse sadece kendisi işaretlenir. İşaretlemeden önce önizleme görünür, eşleşmeyen adlar elle seçilir']],
@@ -2289,13 +2291,22 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
 
         // Sefer başlayınca hazır mesajla WhatsApp'ı açma düğmesi (grubu kullanıcı seçer, gönder'e kendisi basar).
         function offerTripWhatsApp(choice) {
+            // Saatin okunuşuna göre "'de / 'da / 'te / 'ta" eki.
+            const timeSuffix = t => {
+                const [h, m] = t.split(':').map(Number);
+                const n = m || h;
+                const units = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'];
+                const tens = { 0: 'da', 10: 'da', 20: 'de', 30: 'da', 40: 'ta', 50: 'de' };
+                return n % 10 ? units[n % 10] : tens[n];
+            };
             const period = todayKey().endsWith('aksam') ? 'Akşam' : 'Sabah';
             const will = [], wont = [];
             if (choice) [[3, choice.inc3], [4, choice.inc4]].forEach(([id, inc]) => {
                 const st = stopById(id);
                 if (st) (inc ? will : wont).push(`${stopNumberLabel(id)}. durak (${stopDisplayName(st.name)})`);
             });
-            let text = `🚌 ${period} seferi başladı.`;
+            const time = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }).format(new Date());
+            let text = `🚌 ${period} seferi saat ${time}'${timeSuffix(time)} başladı.`;
             if (will.length) text += ` ${will.join(' ve ')} uğranacak.`;
             if (wont.length) text += ` ${wont.join(' ve ')} uğranmayacak.`;
             text += `\nServisi canlı takip: ${location.origin}${location.pathname}`;
@@ -2323,7 +2334,11 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             logo.src = 'whatsapp.png';
             send.style.flex = '3'; send.style.whiteSpace = 'nowrap';
             send.addEventListener('click', () => {
-                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+                const msg = encodeURIComponent(text), web = `https://wa.me/?text=${msg}`;
+                // Android'de iki WhatsApp yüklüyse normal WhatsApp açılsın (Business: com.whatsapp.w4b). Yüklü değilse wa.me açılır.
+                if (/Android/i.test(navigator.userAgent)) {
+                    location.href = `intent://send/?text=${msg}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(web)};end`;
+                } else window.open(web, '_blank', 'noopener');
                 wrap.remove();
             });
             actions.append(close, send);
