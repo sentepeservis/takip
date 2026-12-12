@@ -1570,9 +1570,11 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '9.1';
-        const APP_BUILD_DATE = '10 Aralık 2026';
+        const APP_VERSION = '9.3';
+        const APP_BUILD_DATE = '12 Aralık 2026';
         const APP_CHANGELOG = [
+            ['9.3', ['GitHub\'daki gizli Unicode karakter uyarısı giderildi: görünmez karakterler görünür kaçış kodlarıyla yazıldı']],
+            ['9.2', ['Sefer başlatılınca hazır "sefer başladı" mesajıyla WhatsApp düğmesi çıkar']],
             ['9.1', ['Yönetici: WhatsApp grubundan kopyalanan mesajları yapıştırınca Varım / Yokum otomatik eşleşir. “Varım”, “geliyorum” gibi ifadeler Varım, “yokum”, “gelmiyorum” gibi ifadeler Yokum olur. Türkan ile Ali, Hülya ile Ertuğrul’dan biri “varız” derse ikisi birlikte, yalnızca “varım” derse sadece kendisi işaretlenir. İşaretlemeden önce önizleme görünür, eşleşmeyen adlar elle seçilir']],
             ['9.0', ['Sohbette dosya ve görsel ekleme: yazma kutusundaki ataç düğmesiyle fotoğraf (galeri veya kamera) ya da dosya (PDF, Word, Excel vb., en çok 400 KB) eklenir; göndermeden önce önizleme görünür. Fotoğraflar küçültülerek gönderilir, balonda küçük resim görünür, dokununca büyür. Dosyaya dokununca indirilir']],
             ['8.9', ['Sohbette tepki: mesajın altındaki "Tepki" ile 👍 ✅ ❤️ 😂 🙏 bırakılabilir']],
@@ -2254,10 +2256,12 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             }
             // Şoför ve yolcular seferi şifresiz başlatabilir; yanlış dokunuşa karşı onay istenir. Kendi açık seferine devam ederken sorulmaz.
             let stopChoice = null; // sabah seferinde 3. ve 4. durak seçimi
+            let newTrip = false; // yeni sefer mi (devam ediliyorsa WhatsApp sorulmaz)
             {
                 const uid = firebase?.auth?.().currentUser?.uid || null;
                 const ownTripActive = Boolean(lastReceivedTripState?.isActive && uid && lastReceivedTripState.driverUid === uid);
                 if (!ownTripActive) {
+                    newTrip = true;
                     const morning = !todayKey().endsWith('aksam');
                     if (morning && (stopById(3) || stopById(4))) {
                         stopChoice = await askOptionalStops();
@@ -2280,6 +2284,52 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             }
             await confirmRouteAndStartGPS();
             if (stopChoice && watchId !== null) announceOptionalStops(stopChoice);
+            if (newTrip && watchId !== null) offerTripWhatsApp(stopChoice);
+        }
+
+        // Sefer başlayınca hazır mesajla WhatsApp'ı açma düğmesi (grubu kullanıcı seçer, gönder'e kendisi basar).
+        function offerTripWhatsApp(choice) {
+            const period = todayKey().endsWith('aksam') ? 'Akşam' : 'Sabah';
+            const will = [], wont = [];
+            if (choice) [[3, choice.inc3], [4, choice.inc4]].forEach(([id, inc]) => {
+                const st = stopById(id);
+                if (st) (inc ? will : wont).push(`${stopNumberLabel(id)}. durak (${stopDisplayName(st.name)})`);
+            });
+            let text = `🚌 ${period} seferi başladı.`;
+            if (will.length) text += ` ${will.join(' ve ')} uğranacak.`;
+            if (wont.length) text += ` ${wont.join(' ve ')} uğranmayacak.`;
+            text += `\nServisi canlı takip: ${location.origin}${location.pathname}`;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'stop-ask'; // uygulamanın pencere stili; şoför ekranında da görünür
+            wrap.setAttribute('role', 'dialog');
+            const box = document.createElement('div');
+            box.className = 'stop-ask-box';
+            const h = document.createElement('h3'); h.textContent = 'Sefer başladı';
+            const preview = document.createElement('p');
+            preview.style.cssText = 'white-space:pre-wrap;word-break:break-word';
+            preview.textContent = text;
+            const actions = document.createElement('div');
+            actions.className = 'stop-ask-actions';
+            const close = document.createElement('button');
+            close.type = 'button'; close.className = 'cancel'; close.textContent = 'Kapat';
+            close.addEventListener('click', () => wrap.remove());
+            const send = document.createElement('button');
+            send.type = 'button'; send.className = 'go'; // uygulamanın yeşil düğme stili
+            send.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:-4px;margin-right:8px"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>WhatsApp\'ta gönder';
+            // Resmi logo dosyası (whatsapp.png) uygulamanın yanına yüklenirse balon simgesinin yerine geçer.
+            const logo = new Image(20, 20); logo.alt = ''; logo.style.cssText = 'vertical-align:-4px;margin-right:8px';
+            logo.onload = () => send.querySelector('svg')?.replaceWith(logo);
+            logo.src = 'whatsapp.png';
+            send.style.flex = '3'; send.style.whiteSpace = 'nowrap';
+            send.addEventListener('click', () => {
+                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+                wrap.remove();
+            });
+            actions.append(close, send);
+            box.append(h, preview, actions);
+            wrap.appendChild(box);
+            document.body.appendChild(wrap);
         }
 
         function cancelRouteSetup() {
@@ -3612,7 +3662,7 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
         const WA_PAIRS = [['Türkan', 'Ali'], ['Hülya', 'Ertuğrul']];
         function waNorm(t) {
             return String(t || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u')
-                .normalize('NFD').replace(/[̀-ͯ]/g, '');
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         }
         function waTokens(name) { return waNorm(name).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean); }
         function waClassify(text) {
@@ -3630,7 +3680,7 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             const re1 = /^\[?(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?,?\s+(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*(?:[ap]\.?m\.?)?\]?\s*(?:[-–—]\s*)?([^:\n]{1,60}?):\s?([\s\S]*)$/i;
             const re2 = /^\[(\d{1,2}):(\d{2})(?::\d{2})?,\s*(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\]\s*([^:\n]{1,60}?):\s?([\s\S]*)$/;
             const datePrefix = /^\[?(\d{1,2}[./]\d{1,2}([./]\d{2,4})?\s+\d{1,2}[:.]\d{2}|\d{1,2}:\d{2},)/;
-            const lines = String(raw || '').split(/\r?\n/).map(l => l.replace(/[‎‏‪-‮]/g, '').trimEnd());
+            const lines = String(raw || '').split(/\r?\n/).map(l => l.replace(/[\u200e\u200f\u202a-\u202e]/g, '').trimEnd());
             const hasHeader = lines.some(l => re1.test(l) || re2.test(l));
             const msgs = []; let cur = null;
             const ty = +todayKey().slice(0, 4);
