@@ -1592,9 +1592,10 @@ button.abs-day:disabled { cursor:default; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '10.3';
+        const APP_VERSION = '10.4';
         const APP_BUILD_DATE = '21 Aralık 2026';
         const APP_CHANGELOG = [
+            ['10.4', ['Akşam seferinde "Siz kimsiniz?" listesi kayboluyordu: Varım / Yokum paneli uzun biniş listesiyle birlikte düzgün kaydırılıyor']],
             ['10.3', ['Bindim ekranı yenilendi: bekleyenler üstte (durak sırasıyla), binenler saatiyle altta, gelmeyenler soluk; ilerleme çubuğu, geri al butonu, alt menü boşluğu', 'Herkes bindiğinde titreşimli uyarı']],
             ['10.2', ['Gelmeyenler takvimi Varım / Yokum ekranından kaldırıldı, yalnızca Menü içinde']],
             ['10.1', ['Gelmeyenler takvimi: tüm yolcular her gün sabah ve akşam kimlerin gelmediğini görebilir (Menü)']],
@@ -3625,7 +3626,7 @@ button.abs-day:disabled { cursor:default; }
                     box.appendChild(row);
                 });
             }
-            box.style.marginBottom = '96px';
+            box.style.marginBottom = '14px';
 
             if (boardPrevWaiting !== null && boardPrevWaiting > 0 && waiting.length === 0) notifyAllBoarded();
             boardPrevWaiting = waiting.length;
@@ -7831,6 +7832,16 @@ body[data-view="rsvp"] #rsvpPanel .rsvp-links { margin-top:6px !important; }
 #rsvpMineBox .rsvp-guest-ok { background:#dcfce7 !important; border:2px solid #22c55e !important; color:#15803d !important; font-weight:800; }
 body[data-view="rsvp"] #rsvpPanel:has(.rsvp-guest-form) .rsvp-details { display:none; }
 body[data-view="rsvp"] #rsvpMineBox .rsvp-links .rsvp-link, body[data-view="rsvp"] .rsvp-guest-actions .rsvp-link { min-height:40px; font-size:.85rem; }
+</style>
+<style id="rsvp-evening-fix">
+/* Akşam seferinde biniş listesi uzun olduğunda panel sabit yükseklikte kalmasın: sayfa bütün olarak kaydırılsın,
+   "Siz kimsiniz?" listesi ve katılım özeti sıkışıp kaybolmasın. */
+body[data-view="rsvp"] #rsvpPanel:has(#boardBox:not([hidden])) { display:block !important; height:auto !important; min-height:0 !important; overflow:visible !important; margin-bottom:24px !important; }
+body[data-view="rsvp"] #rsvpPanel:has(#boardBox:not([hidden])) #rsvpMineBox { flex:none !important; overflow:visible !important; }
+body[data-view="rsvp"] #rsvpPanel:has(#boardBox:not([hidden])) .rsvp-details { display:block !important; flex:none !important; min-height:0 !important; }
+body[data-view="rsvp"] #rsvpPanel:has(#boardBox:not([hidden])) #rsvpList { display:block !important; flex:none !important; overflow:visible !important; min-height:0 !important; }
+body[data-view="rsvp"] #rsvpPanel:has(#boardBox:not([hidden])) #rsvpList .rsvp-scroll { overflow:visible !important; flex:none !important; min-height:0 !important; }
+body[data-view="rsvp"] { padding-bottom:110px; }
 </style>
 </body>
 </html>
