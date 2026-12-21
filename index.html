@@ -3356,7 +3356,7 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             renderAttendance(true);
         }
 
-        // Akşam seferi: "Varım" diyenlerin servise binişi. Herkes herkesi işaretleyebilir, tekrar dokunmak geri alır.
+        // Akşam seferi: "Varım" diyenlerin servise binişi. Herkes yalnızca kendi adını işaretleyebilir (şoför/yönetici hariç), tekrar dokunmak geri alır.
         function renderBoarding() {
             const box = $id('boardBox');
             if (!box) return;
@@ -3381,16 +3381,28 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
                 small.style.cssText = 'display:block;font-weight:500;color:#6b7280';
                 small.textContent = stopNameById(r.stopId) || '';
                 name.appendChild(small);
+                const canMark = canMarkBoarded(id);
                 const b = makeButton(r.boarded ? '✓ Bindi' : 'Bindim', '', () => setBoarded(id, !r.boarded));
                 b.setAttribute('aria-pressed', String(r.boarded));
-                b.style.cssText = 'flex:0 0 96px;padding:10px 0;border:0;border-radius:99px;font-weight:800;' + (r.boarded ? 'background:#dcfce7;color:#15803d' : 'background:#cc0a12;color:#fff');
+                b.style.cssText = 'flex:0 0 96px;padding:10px 0;border:0;border-radius:99px;font-weight:800;' + (r.boarded ? 'background:#dcfce7;color:#15803d' : (canMark ? 'background:#cc0a12;color:#fff' : 'background:#e5e7eb;color:#6b7280'));
+                if (!canMark) {
+                    b.disabled = true;
+                    b.title = 'Sadece kendi adınızı işaretleyebilirsiniz';
+                    b.style.cursor = 'not-allowed';
+                    if (!r.boarded) b.textContent = 'Bekliyor';
+                }
                 row.append(name, b);
                 box.appendChild(row);
             });
             box.style.marginBottom = '14px';
         }
+        // Kişi sadece kendi adını işaretleyebilir (şoför ekranı ve yönetici girişi hariç).
+        function canMarkBoarded(personId) {
+            return myPeopleIds.includes(String(personId)) || isDriverView() || !!adminUnlocked;
+        }
         async function setBoarded(personId, boarded) {
             if (!liveDatabase || !attendanceRef || !attendance[personId]) return;
+            if (!canMarkBoarded(personId)) { alert('Sadece kendi adınızı işaretleyebilirsiniz.'); return; }
             try {
                 if (firebaseAuthReady) await firebaseAuthReady;
                 await liveDatabase.ref(`attendance/${attendanceDate}/${personId}`).update({ boarded, updatedAt: firebase.database.ServerValue.TIMESTAMP, by: myUid() || '' });
