@@ -1162,6 +1162,24 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
 #serviceShareCard .sh-pin { margin-top:14px; background:#f1f5f9; color:#475569; border:1px solid #d5d9e0; border-radius:14px; font-weight:600; min-height:0; }
 #serviceShareCard #skipStopBtn { background:#fff; color:#14306e; border:2px solid #14306e; border-radius:14px; box-shadow:none; }
 </style>
+<style>
+/* Gelmeyenler takvimi: tüm yolcular görür (salt okunur) */
+.abs-open { width:100%; min-height:48px; margin:10px 0; border:2px solid #14306e; border-radius:14px; background:#fff; color:#14306e; font:inherit; font-weight:800; cursor:pointer; }
+#absCal { position:fixed; inset:0; z-index:4500; background:#0b1f4dcc; overflow-y:auto; padding:12px; box-sizing:border-box; }
+#absCal[hidden] { display:none; }
+.abs-day { position:relative; }
+button.abs-day:disabled { cursor:default; }
+.abs-day.past { background:#f3f4f6; color:#6b7280; }
+.abs-day.sel { background:#14306e; border-color:#14306e; color:#fff; }
+.abs-day i { display:block; width:max-content; min-width:18px; margin:2px auto 0; padding:0 5px; border-radius:99px; background:#dc2626; color:#fff; font-style:normal; font-size:.68rem; line-height:16px; }
+.abs-detail { margin:12px 0; border-top:2px solid #e5eaf3; padding-top:10px; }
+.abs-detail h4 { margin:0 0 8px; color:#14306e; font-size:1rem; }
+.abs-period { margin-bottom:10px; }
+.abs-period b { display:block; font-size:.85rem; margin-bottom:5px; }
+.abs-person { display:flex; justify-content:space-between; gap:10px; padding:7px 10px; margin-bottom:4px; border-radius:10px; background:#fee2e2; color:#991b1b; font-weight:700; font-size:.9rem; }
+.abs-person small { color:#6b7280; font-weight:500; text-align:right; }
+.abs-none { font-size:.85rem; color:#6b7280; }
+</style>
 </head>
 <body data-view="home">
 <script>if (/[?&]sofor(=|&|$)/.test(location.search)) document.body.dataset.view = 'driver';</script>
@@ -1271,6 +1289,7 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
         <div class="nx-grp">
             <button class="nx-r" data-go="guide"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7M8 11h5"/></svg></span><span class="tx">Kullanım kılavuzu</span><em class="nx-new" data-new="guide">YENİ</em></button>
             <button class="nx-r" data-go="find" data-tab="fav"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.800 5.800 6.200.900-4.500 4.400 1.100 6.300L12 17.400l-5.600 3 1.100-6.300L3 9.700l6.200-.900z"/></svg></span><span class="tx">Favori duraklar</span></button>
+            <button class="nx-r" type="button" onclick="openAbsentCalendar()"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M9.5 13.5l5 5M14.5 13.5l-5 5"/></svg></span><span class="tx">Gelmeyenler takvimi</span></button>
             <button class="nx-r" id="walkTimerBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></span><span class="tx">Yürüyüş sayacı (evden durağa)</span></button>
             <button class="nx-r" type="button" onclick="window.nxShowOnboarding && window.nxShowOnboarding()"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="tx">Tanıtımı yeniden göster</span></button>
             <button class="nx-r" data-act="walk"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4a1 1 0 1 0 0 2a1 1 0 0 0 0-2M7 21l3-4M16 21l-2-4l-3-3l1-6M6 12l2-3l4-1l3 3l3 1"/></svg></span><span class="tx">Durağa nasıl giderim?</span></button>
@@ -1573,9 +1592,12 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '10.0';
+        const APP_VERSION = '10.3';
         const APP_BUILD_DATE = '21 Aralık 2026';
         const APP_CHANGELOG = [
+            ['10.3', ['Bindim ekranı yenilendi: bekleyenler üstte (durak sırasıyla), binenler saatiyle altta, gelmeyenler soluk; ilerleme çubuğu, geri al butonu, alt menü boşluğu', 'Herkes bindiğinde titreşimli uyarı']],
+            ['10.2', ['Gelmeyenler takvimi Varım / Yokum ekranından kaldırıldı, yalnızca Menü içinde']],
+            ['10.1', ['Gelmeyenler takvimi: tüm yolcular her gün sabah ve akşam kimlerin gelmediğini görebilir (Menü)']],
             ['10.0', ['"Bindim" işareti artık yalnızca kişinin kendi adı için kullanılır (şoför ekranı ve yönetici hariç)', 'Varım / Yokum ekranında "Gelmeyeceğim günler" takvimi: gelmeyeceğiniz günleri (sabah, akşam ya da tüm gün) seçince o günler için otomatik Yokum kaydedilir, tekrar dokunmak geri alır', 'Yönetici: "Önümüzdeki 7 gün" özetiyle her gün sabah ve akşam kimlerin gelmediği görülür']],
             ['9.9', ['Akşam seferinde Varım / Yokum ekranında "Bindim" işareti ve binen sayısı']],
             ['9.8', ['Bildirim açıklaması düzeltildi: uyarı için uygulama açık tutulmalı']],
@@ -3511,45 +3533,102 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             renderAttendance(true);
         }
 
-        // Akşam seferi: "Varım" diyenlerin servise binişi. Herkes yalnızca kendi adını işaretleyebilir (şoför/yönetici hariç), tekrar dokunmak geri alır.
+        let boardPrevWaiting = null;
+        function notifyAllBoarded() {
+            try { navigator.vibrate?.([300, 150, 300, 150, 500]); } catch (_) {}
+            const old = $id('boardDoneToast'); if (old) old.remove();
+            const t = document.createElement('div');
+            t.id = 'boardDoneToast';
+            t.setAttribute('role', 'alert');
+            t.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:99999;background:#15803d;color:#fff;border-radius:16px;padding:16px;font-weight:800;font-size:1.05rem;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+            t.textContent = '✓ Herkes bindi, hareket edilebilir';
+            t.addEventListener('click', () => t.remove());
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 8000);
+        }
+        function boardStopNo(stopId) {
+            const m = /^\s*(\d+)\s*\./.exec(stopNameById(stopId) || '');
+            return m ? Number(m[1]) : 999;
+        }
+        function boardTime(ms) {
+            if (!ms) return '';
+            try { return new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }); } catch (_) { return ''; }
+        }
+        // Akşam seferi: "Varım" diyenlerin servise binişi. Herkes yalnızca kendi adını işaretleyebilir (şoför/yönetici hariç).
+        // Bekleyenler üstte (durak sırasıyla), binenler saatiyle altta, gelmeyenler soluk.
         function renderBoarding() {
             const box = $id('boardBox');
             if (!box) return;
             const ids = Object.keys(attendance).filter(id => attendance[id].status === 'in');
             box.hidden = !attendanceDate.endsWith('aksam') || !ids.length;
             box.textContent = '';
-            if (box.hidden) return;
+            if (box.hidden) { boardPrevWaiting = null; return; }
             const waiting = ids.filter(id => !attendance[id].boarded);
-            const head = document.createElement('div');
-            head.style.cssText = 'border-radius:14px;padding:12px 14px;margin-bottom:8px;font-weight:800;color:#fff;background:' + (waiting.length ? '#14306b' : '#15803d');
-            head.textContent = waiting.length ? `Biniş: ${ids.length - waiting.length} / ${ids.length} bindi` : `✓ Herkes geldi (${ids.length} / ${ids.length}), hareket edilebilir`;
+            const boarded = ids.filter(id => attendance[id].boarded);
+            const absent = Object.keys(attendance).filter(id => attendance[id].status === 'out');
+            const done = waiting.length === 0;
+            const mk = (tag, css, text) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; };
+
+            const head = mk('div', 'position:sticky;top:0;z-index:5;border-radius:14px;padding:12px 14px;margin-bottom:8px;color:#fff;background:' + (done ? '#15803d' : '#14306b'));
+            head.setAttribute('aria-live', 'polite');
+            const line = mk('div', 'display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800');
+            line.append(mk('span', '', done ? '✓ Herkes bindi, hareket edilebilir' : `Bekleniyor: ${waiting.length} kişi`), mk('span', 'font-size:.9rem;opacity:.9', `${boarded.length} / ${ids.length}`));
+            const bar = mk('div', 'height:8px;border-radius:4px;background:rgba(255,255,255,.28);margin-top:8px;overflow:hidden');
+            bar.appendChild(mk('div', `height:100%;width:${Math.round(boarded.length / ids.length * 100)}%;background:#fff;border-radius:4px;transition:width .25s`));
+            head.append(line, bar);
             box.appendChild(head);
-            ids.sort((a, b) => Number(attendance[a].boarded) - Number(attendance[b].boarded) || attendance[a].name.localeCompare(attendance[b].name, 'tr'));
-            ids.forEach(id => {
-                const r = attendance[id];
-                const row = document.createElement('div');
-                row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;color:#1f2937;border:1px solid #e5e7eb;border-radius:12px;padding:8px 10px;margin-bottom:6px';
-                const name = document.createElement('div');
-                name.style.cssText = 'font-weight:700;text-align:left';
-                name.textContent = r.name;
-                const small = document.createElement('small');
-                small.style.cssText = 'display:block;font-weight:500;color:#6b7280';
-                small.textContent = stopNameById(r.stopId) || '';
-                name.appendChild(small);
-                const canMark = canMarkBoarded(id);
-                const b = makeButton(r.boarded ? '✓ Bindi' : 'Bindim', '', () => setBoarded(id, !r.boarded));
-                b.setAttribute('aria-pressed', String(r.boarded));
-                b.style.cssText = 'flex:0 0 96px;padding:10px 0;border:0;border-radius:99px;font-weight:800;' + (r.boarded ? 'background:#dcfce7;color:#15803d' : (canMark ? 'background:#cc0a12;color:#fff' : 'background:#e5e7eb;color:#6b7280'));
-                if (!canMark) {
-                    b.disabled = true;
-                    b.title = 'Sadece kendi adınızı işaretleyebilirsiniz';
-                    b.style.cursor = 'not-allowed';
-                    if (!r.boarded) b.textContent = 'Bekliyor';
-                }
-                row.append(name, b);
-                box.appendChild(row);
-            });
-            box.style.marginBottom = '14px';
+
+            const section = (title) => box.appendChild(mk('div', 'font-size:.78rem;font-weight:800;color:#475569;margin:12px 2px 6px;text-align:left', title));
+            const rowBase = 'display:flex;align-items:center;gap:10px;background:#fff;color:#1f2937;border:1px solid #e5e7eb;border-radius:12px;padding:8px 10px;margin-bottom:6px;min-height:56px;';
+            const badge = (id, bg, fg) => mk('div', `flex:none;width:30px;height:30px;border-radius:50%;background:${bg};color:${fg};font-size:.8rem;font-weight:800;display:flex;align-items:center;justify-content:center`, (n => n === 999 ? '–' : String(n))(boardStopNo(attendance[id].stopId)));
+            const nameBox = (id) => {
+                const n = mk('div', 'flex:1;min-width:0;text-align:left');
+                n.appendChild(mk('div', 'font-weight:700;line-height:1.25', attendance[id].name));
+                const sn = (stopNameById(attendance[id].stopId) || '').replace(/^\s*\d+\s*\.\s*/, '');
+                n.appendChild(mk('small', 'display:block;font-weight:500;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', sn));
+                return n;
+            };
+            const byStop = (a, b) => boardStopNo(attendance[a].stopId) - boardStopNo(attendance[b].stopId) || attendance[a].name.localeCompare(attendance[b].name, 'tr');
+
+            if (waiting.length) {
+                section(`Bekleyenler (${waiting.length})`);
+                waiting.sort(byStop).forEach(id => {
+                    const row = mk('div', rowBase);
+                    const canMark = canMarkBoarded(id);
+                    const b = makeButton(canMark ? 'Bindim' : 'Bekliyor', '', () => setBoarded(id, true));
+                    b.style.cssText = 'flex:none;min-height:44px;min-width:92px;padding:0 18px;border:0;border-radius:22px;font-weight:800;font-size:1rem;' + (canMark ? 'background:#15803d;color:#fff' : 'background:#e5e7eb;color:#6b7280;cursor:not-allowed');
+                    if (!canMark) { b.disabled = true; b.title = 'Sadece kendi adınızı işaretleyebilirsiniz'; }
+                    row.append(badge(id, '#e0e9ff', '#14306b'), nameBox(id), b);
+                    box.appendChild(row);
+                });
+            }
+            if (boarded.length) {
+                section(`Binenler (${boarded.length})`);
+                boarded.sort((a, b) => (attendance[b].updatedAt || 0) - (attendance[a].updatedAt || 0)).forEach(id => {
+                    const row = mk('div', rowBase + 'background:#f8fdf9');
+                    const tm = mk('div', 'flex:none;font-size:.78rem;font-weight:800;color:#15803d', '✓ ' + boardTime(attendance[id].updatedAt));
+                    row.append(badge(id, '#dcfce7', '#15803d'), nameBox(id), tm);
+                    if (canMarkBoarded(id)) {
+                        const u = makeButton('Geri al', '', () => setBoarded(id, false));
+                        u.style.cssText = 'flex:none;min-height:36px;padding:0 10px;border:1px solid #cbd5e1;border-radius:18px;background:#fff;color:#475569;font-size:.78rem;font-weight:700';
+                        row.appendChild(u);
+                    }
+                    box.appendChild(row);
+                });
+            }
+            if (absent.length) {
+                section(`Gelmiyor (${absent.length})`);
+                absent.sort(byStop).forEach(id => {
+                    const row = mk('div', rowBase + 'opacity:.5');
+                    const n = nameBox(id); n.firstChild.style.textDecoration = 'line-through';
+                    row.append(badge(id, '#eef2f7', '#64748b'), n, mk('div', 'flex:none;font-size:.78rem;color:#64748b', 'Yokum'));
+                    box.appendChild(row);
+                });
+            }
+            box.style.marginBottom = '96px';
+
+            if (boardPrevWaiting !== null && boardPrevWaiting > 0 && waiting.length === 0) notifyAllBoarded();
+            boardPrevWaiting = waiting.length;
         }
         // Kişi sadece kendi adını işaretleyebilir (şoför ekranı ve yönetici girişi hariç).
         function canMarkBoarded(personId) {
@@ -4023,6 +4102,128 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
                 console.error('Haftalık özet okunamadı:', error);
                 body.textContent = 'Özet alınamadı. İnternet bağlantısını kontrol edin.';
             }
+        }
+
+        // ---- Gelmeyenler takvimi: herkes görür, gün seçilince o günün "Yokum" diyenleri listelenir ----
+        const ABS = { y: 0, m: 0, day: '', data: {}, loading: false, failed: false, token: 0 };
+        function openAbsentCalendar() {
+            if (!liveDatabase) { alert('Bağlantı henüz kurulmadı. Birkaç saniye sonra tekrar deneyin.'); return; }
+            let ov = $id('absCal');
+            if (!ov) { ov = document.createElement('div'); ov.id = 'absCal'; document.body.appendChild(ov); }
+            ABS.day = calTodayStr();
+            const [y, m] = ABS.day.split('-').map(Number);
+            ABS.y = y; ABS.m = m - 1;
+            ov.hidden = false; document.body.style.overflow = 'hidden';
+            loadAbsentMonth();
+        }
+        function closeAbsentCalendar() {
+            const ov = $id('absCal');
+            if (ov) ov.hidden = true;
+            document.body.style.overflow = '';
+        }
+        async function loadAbsentMonth() {
+            const token = ++ABS.token, y = ABS.y, m = ABS.m;
+            ABS.data = {}; ABS.loading = true; ABS.failed = false;
+            renderAbsentCalendar();
+            const result = {};
+            try {
+                if (firebaseAuthReady) await firebaseAuthReady;
+                const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+                const reads = [];
+                for (let d = 1; d <= days; d++) {
+                    CAL_PERIODS.forEach(per => {
+                        const key = `${calDs(y, m, d)}-${per}`;
+                        reads.push(liveDatabase.ref('attendance/' + key).once('value').then(snap => {
+                            result[key] = Object.values(snap.val() || {})
+                                .filter(r => r && r.status === 'out' && typeof r.name === 'string')
+                                .map(r => ({ name: r.name.slice(0, 30), stopId: String(r.stopId) }))
+                                .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+                        }));
+                    });
+                }
+                await Promise.all(reads);
+            } catch (error) {
+                console.warn('Gelmeyenler takvimi okunamadı:', error);
+                if (token === ABS.token) ABS.failed = true;
+            }
+            if (token !== ABS.token) return; // bu arada başka aya geçildi
+            ABS.data = result; ABS.loading = false;
+            renderAbsentCalendar();
+        }
+        function renderAbsentCalendar() {
+            const ov = $id('absCal');
+            if (!ov || ov.hidden) return;
+            const today = calTodayStr();
+            const [ty, tm] = today.split('-').map(Number);
+            const diff = (ABS.y - ty) * 12 + (ABS.m - (tm - 1));
+            const sheet = document.createElement('div'); sheet.className = 'wa-sheet';
+            const h = document.createElement('h3'); h.textContent = '📅 Gelmeyenler takvimi';
+            const help = document.createElement('p'); help.className = 'wa-help';
+            help.textContent = 'Kırmızı sayı o gün gelmeyen kişi sayısıdır. İsimleri görmek için güne dokunun.';
+            sheet.append(h, help);
+
+            const move = step => {
+                const d = new Date(Date.UTC(ABS.y, ABS.m + step, 1));
+                ABS.y = d.getUTCFullYear(); ABS.m = d.getUTCMonth();
+                const first = calDs(ABS.y, ABS.m, 1);
+                ABS.day = first.slice(0, 7) === today.slice(0, 7) ? today : first;
+                loadAbsentMonth();
+            };
+            const nav = document.createElement('div'); nav.className = 'cal-nav';
+            const prev = makeButton('‹', 'cal-arrow', () => move(-1));
+            prev.disabled = diff <= -3; prev.setAttribute('aria-label', 'Önceki ay');
+            const next = makeButton('›', 'cal-arrow', () => move(1));
+            next.disabled = diff >= 6; next.setAttribute('aria-label', 'Sonraki ay');
+            const title = document.createElement('b'); title.textContent = `${CAL_MONTHS[ABS.m]} ${ABS.y}`;
+            nav.append(prev, title, next);
+            sheet.appendChild(nav);
+
+            const grid = document.createElement('div'); grid.className = 'cal-grid';
+            ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].forEach(n => { const c = document.createElement('div'); c.className = 'cal-dow'; c.textContent = n; grid.appendChild(c); });
+            const lead = (new Date(Date.UTC(ABS.y, ABS.m, 1)).getUTCDay() + 6) % 7;
+            for (let i = 0; i < lead; i++) grid.appendChild(document.createElement('div'));
+            const days = new Date(Date.UTC(ABS.y, ABS.m + 1, 0)).getUTCDate();
+            for (let d = 1; d <= days; d++) {
+                const ds = calDs(ABS.y, ABS.m, d);
+                const count = new Set(CAL_PERIODS.flatMap(per => (ABS.data[`${ds}-${per}`] || []).map(p => p.name))).size;
+                const cell = makeButton(String(d), 'cal-day abs-day' + (ds < today ? ' past' : '') + (ds === today ? ' today' : '') + (ds === ABS.day ? ' sel' : ''), () => { ABS.day = ds; renderAbsentCalendar(); });
+                if (count) { const badge = document.createElement('i'); badge.textContent = String(count); cell.appendChild(badge); }
+                cell.setAttribute('aria-label', `${d} ${CAL_MONTHS[ABS.m]}` + (count ? `, ${count} kişi gelmiyor` : ''));
+                cell.setAttribute('aria-pressed', String(ds === ABS.day));
+                grid.appendChild(cell);
+            }
+            sheet.appendChild(grid);
+
+            const detail = document.createElement('div'); detail.className = 'abs-detail';
+            detail.setAttribute('aria-live', 'polite');
+            const [sy, sm, sd] = ABS.day.split('-').map(Number);
+            const weekday = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][new Date(Date.UTC(sy, sm - 1, sd)).getUTCDay()];
+            const dayTitle = document.createElement('h4');
+            dayTitle.textContent = `${sd} ${CAL_MONTHS[sm - 1]} ${weekday}` + (ABS.day === today ? ' (bugün)' : '');
+            detail.appendChild(dayTitle);
+            if (ABS.loading || ABS.failed) {
+                const msg = document.createElement('div'); msg.className = 'abs-none';
+                msg.textContent = ABS.loading ? 'Yükleniyor…' : 'Bilgi alınamadı. İnternet bağlantısını kontrol edip takvimi yeniden açın.';
+                detail.appendChild(msg);
+            } else {
+                [['sabah', '☀️ Sabah'], ['aksam', '🌙 Akşam']].forEach(([per, label]) => {
+                    const list = ABS.data[`${ABS.day}-${per}`] || [];
+                    const box = document.createElement('div'); box.className = 'abs-period';
+                    const b = document.createElement('b'); b.textContent = label + (list.length ? ` · ${list.length} kişi gelmiyor` : '');
+                    box.appendChild(b);
+                    list.forEach(p => {
+                        const row = document.createElement('div'); row.className = 'abs-person';
+                        const name = document.createElement('span'); name.textContent = p.name;
+                        const stop = document.createElement('small'); stop.textContent = stopNameById(p.stopId);
+                        row.append(name, stop); box.appendChild(row);
+                    });
+                    if (!list.length) { const none = document.createElement('div'); none.className = 'abs-none'; none.textContent = 'Gelmeyeceğini bildiren yok'; box.appendChild(none); }
+                    detail.appendChild(box);
+                });
+            }
+            sheet.appendChild(detail);
+            sheet.appendChild(makeButton('Kapat', 'btn btn-blue', closeAbsentCalendar));
+            ov.replaceChildren(sheet);
         }
 
         function openWaImport() {
