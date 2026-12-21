@@ -1603,7 +1603,7 @@ button.abs-day:disabled { cursor:default; }
         const APP_VERSION = '10.5';
         const APP_BUILD_DATE = '21 Aralık 2026';
         const APP_CHANGELOG = [
-            ['10.5', ['Gelmeyenler takviminde hafta sonları ve resmi tatiller ayrı renkte; dokununca servis olmadığı uyarısı çıkar']],
+            ['10.5', ['Gelmeyenler ve Gelmeyeceğim günler takvimlerinde hafta sonları ve resmi tatiller ayrı renkte; dokununca servis olmadığı uyarısı çıkar']],
             ['10.4', ['Akşam seferinde "Siz kimsiniz?" listesi kayboluyordu: Varım / Yokum paneli uzun biniş listesiyle birlikte düzgün kaydırılıyor']],
             ['10.3', ['Bindim ekranı yenilendi: bekleyenler üstte (durak sırasıyla), binenler saatiyle altta, gelmeyenler soluk; ilerleme çubuğu, geri al butonu, alt menü boşluğu', 'Herkes bindiğinde titreşimli uyarı']],
             ['10.2', ['Gelmeyenler takvimi Varım / Yokum ekranından kaldırıldı, yalnızca Menü içinde']],
@@ -3482,18 +3482,20 @@ button.abs-day:disabled { cursor:default; }
             const sel = calSelectedPeriods();
             for (let d = 1; d <= days; d++) {
                 const ds = calDs(CAL.y, CAL.m, d);
-                const sOut = calStatus(ds, 'sabah') === 'out', aOut = calStatus(ds, 'aksam') === 'out';
+                const off = noServiceInfo(ds);
+                const sOut = !off && calStatus(ds, 'sabah') === 'out', aOut = !off && calStatus(ds, 'aksam') === 'out';
                 const usable = sel.some(per => calPeriodAllowed(ds, per));
-                const cell = makeButton(String(d), 'cal-day' + (ds === today ? ' today' : '') + (sOut && aOut ? ' both' : sOut ? ' am' : aOut ? ' pm' : ''), () => toggleAbsenceDay(ds));
-                cell.disabled = !usable;
-                const label = `${d} ${CAL_MONTHS[CAL.m]}` + (sOut && aOut ? ', gelmeyeceğim' : sOut ? ', sabah gelmeyeceğim' : aOut ? ', akşam gelmeyeceğim' : '');
+                const cell = makeButton(String(d), 'cal-day' + (ds === today ? ' today' : '') + (sOut && aOut ? ' both' : sOut ? ' am' : aOut ? ' pm' : '') + (off ? ' ' + off.type + (ds < today ? ' past' : '') : ''),
+                    off ? () => alert(`${d} ${CAL_MONTHS[CAL.m]}: ${off.label}. Bu gün servis yoktur.`) : () => toggleAbsenceDay(ds));
+                cell.disabled = !off && !usable;
+                const label = `${d} ${CAL_MONTHS[CAL.m]}` + (off ? `, ${off.label}, servis yok` : sOut && aOut ? ', gelmeyeceğim' : sOut ? ', sabah gelmeyeceğim' : aOut ? ', akşam gelmeyeceğim' : '');
                 cell.setAttribute('aria-label', label);
                 grid.appendChild(cell);
             }
             sheet.appendChild(grid);
 
             const legend = document.createElement('div'); legend.className = 'cal-legend';
-            legend.innerHTML = '<span><i class="lg both"></i>Tüm gün</span><span><i class="lg am"></i>Sabah</span><span><i class="lg pm"></i>Akşam</span>';
+            legend.innerHTML = '<span><i class="lg both"></i>Tüm gün</span><span><i class="lg am"></i>Sabah</span><span><i class="lg pm"></i>Akşam</span><span><i class="lg weekend"></i>Hafta sonu</span><span><i class="lg holiday"></i>Resmi tatil</span>';
             sheet.appendChild(legend);
             const close = makeButton('Kapat', 'btn btn-blue cal-close', closeAbsenceCalendar);
             sheet.appendChild(close);
@@ -7575,6 +7577,11 @@ body[data-view="chat"] #nxChatView { padding-bottom: calc(var(--chatbar-h, 190px
 .cal-day.both, .lg.both { background:#dc2626; border-color:#991b1b; color:#fff; }
 .cal-day.am, .lg.am { background:linear-gradient(#dc2626 50%, #fff 50%); border-color:#991b1b; color:#1f2937; }
 .cal-day.pm, .lg.pm { background:linear-gradient(#fff 50%, #dc2626 50%); border-color:#991b1b; color:#1f2937; }
+.cal-day.weekend, .lg.weekend { background:#ffedd5; border-color:#fb923c; color:#9a3412; }
+.cal-day.holiday, .lg.holiday { background:#ede9fe; border-color:#8b5cf6; color:#5b21b6; }
+.cal-day.weekend.past, .cal-day.holiday.past { opacity:.65; }
+.cal-day.weekend.today, .cal-day.holiday.today { border-color:#14306e; }
+.cal-legend { flex-wrap:wrap; }
 .cal-legend { display:flex; gap:14px; justify-content:center; font-size:.75rem; color:#475b7a; margin:10px 0; }
 .cal-legend span { display:inline-flex; align-items:center; gap:5px; }
 .lg { width:14px; height:14px; border-radius:4px; border:1.5px solid #991b1b; display:inline-block; }
