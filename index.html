@@ -1365,7 +1365,8 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
 
         <!-- Varım / Yokum: yolcular listeden adını seçer, bugünkü katılım durumunu bildirir, herkes görür -->
         <div class="rsvp-panel" id="rsvpPanel">
-            <div id="rsvpMineBox"></div>
+            <div id="boardBox" hidden></div>
+<div id="rsvpMineBox"></div>
             <div class="rsvp-details" id="rsvpDetails">
                 <div id="rsvpList"></div>
                 <div id="rsvpSummary">Bugün: --</div>
@@ -1571,9 +1572,10 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '9.8';
+        const APP_VERSION = '9.9';
         const APP_BUILD_DATE = '12 Aralık 2026';
         const APP_CHANGELOG = [
+            ['9.9', ['Akşam seferinde Varım / Yokum ekranında "Bindim" işareti ve binen sayısı']],
             ['9.8', ['Bildirim açıklaması düzeltildi: uyarı için uygulama açık tutulmalı']],
             ['9.7', ['Menü\'den açılabilen küçük ana ekran "Seferi Başlat" düğmesi']],
             ['9.6', ['"Sefer başladı" mesajı WhatsApp\'tan gönderilince seferin kapanması düzeltildi']],
@@ -3260,7 +3262,7 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
                 Object.keys(raw).forEach(id => {
                     const r = raw[id];
                     if (r && (r.status === 'in' || r.status === 'out') && typeof r.name === 'string' && r.stopId !== undefined) {
-                        next[id] = { name: r.name.slice(0, 30), stopId: String(r.stopId), status: r.status, updatedAt: Number(r.updatedAt) || 0, by: String(r.by || '') };
+                        next[id] = { name: r.name.slice(0, 30), stopId: String(r.stopId), status: r.status, boarded: r.boarded === true, updatedAt: Number(r.updatedAt) || 0, by: String(r.by || '') };
                     }
                 });
                 // Seferi yöneten kişiye, başkasının yeni bildirimini kısaca göster.
@@ -3354,7 +3356,52 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             renderAttendance(true);
         }
 
+        // Akşam seferi: "Varım" diyenlerin servise binişi. Herkes herkesi işaretleyebilir, tekrar dokunmak geri alır.
+        function renderBoarding() {
+            const box = $id('boardBox');
+            if (!box) return;
+            const ids = Object.keys(attendance).filter(id => attendance[id].status === 'in');
+            box.hidden = !attendanceDate.endsWith('aksam') || !ids.length;
+            box.textContent = '';
+            if (box.hidden) return;
+            const waiting = ids.filter(id => !attendance[id].boarded);
+            const head = document.createElement('div');
+            head.style.cssText = 'border-radius:14px;padding:12px 14px;margin-bottom:8px;font-weight:800;color:#fff;background:' + (waiting.length ? '#14306b' : '#15803d');
+            head.textContent = waiting.length ? `Biniş: ${ids.length - waiting.length} / ${ids.length} bindi` : `✓ Herkes geldi (${ids.length} / ${ids.length}), hareket edilebilir`;
+            box.appendChild(head);
+            ids.sort((a, b) => Number(attendance[a].boarded) - Number(attendance[b].boarded) || attendance[a].name.localeCompare(attendance[b].name, 'tr'));
+            ids.forEach(id => {
+                const r = attendance[id];
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;color:#1f2937;border:1px solid #e5e7eb;border-radius:12px;padding:8px 10px;margin-bottom:6px';
+                const name = document.createElement('div');
+                name.style.cssText = 'font-weight:700;text-align:left';
+                name.textContent = r.name;
+                const small = document.createElement('small');
+                small.style.cssText = 'display:block;font-weight:500;color:#6b7280';
+                small.textContent = stopNameById(r.stopId) || '';
+                name.appendChild(small);
+                const b = makeButton(r.boarded ? '✓ Bindi' : 'Bindim', '', () => setBoarded(id, !r.boarded));
+                b.setAttribute('aria-pressed', String(r.boarded));
+                b.style.cssText = 'flex:0 0 96px;padding:10px 0;border:0;border-radius:99px;font-weight:800;' + (r.boarded ? 'background:#dcfce7;color:#15803d' : 'background:#cc0a12;color:#fff');
+                row.append(name, b);
+                box.appendChild(row);
+            });
+            box.style.marginBottom = '14px';
+        }
+        async function setBoarded(personId, boarded) {
+            if (!liveDatabase || !attendanceRef || !attendance[personId]) return;
+            try {
+                if (firebaseAuthReady) await firebaseAuthReady;
+                await liveDatabase.ref(`attendance/${attendanceDate}/${personId}`).update({ boarded, updatedAt: firebase.database.ServerValue.TIMESTAMP, by: myUid() || '' });
+            } catch (error) {
+                console.error('Biniş kaydedilemedi:', error);
+                alert('Biniş kaydedilemedi. İnternet bağlantısını kontrol edin.');
+            }
+        }
+
         function renderAttendance(force = false) {
+            renderBoarding();
             renderRsvpMine(force);
             renderRsvpList(force);
             renderRosterAdmin(force);
