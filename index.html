@@ -1171,6 +1171,14 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
 button.abs-day:disabled { cursor:default; }
 .abs-day.past { background:#f3f4f6; color:#6b7280; }
 .abs-day.sel { background:#14306e; border-color:#14306e; color:#fff; }
+.abs-day.weekend, .abs-legend i.weekend { background:#ffedd5; border-color:#fb923c; color:#9a3412; }
+.abs-day.holiday, .abs-legend i.holiday { background:#ede9fe; border-color:#8b5cf6; color:#5b21b6; }
+.abs-day.weekend.past, .abs-day.holiday.past { opacity:.65; }
+.abs-day.weekend.sel, .abs-day.holiday.sel { opacity:1; border-color:#14306e; box-shadow:0 0 0 3px #14306e; }
+.abs-legend { display:flex; gap:16px; justify-content:center; margin-top:10px; font-size:.75rem; color:#475b7a; }
+.abs-legend span { display:inline-flex; align-items:center; gap:5px; }
+.abs-legend i { width:14px; height:14px; border-radius:4px; border:1.5px solid; }
+.abs-noservice { padding:12px; border-radius:12px; background:#fff4e5; color:#8a4b00; font-weight:800; font-size:.9rem; line-height:1.45; }
 .abs-day i { display:block; width:max-content; min-width:18px; margin:2px auto 0; padding:0 5px; border-radius:99px; background:#dc2626; color:#fff; font-style:normal; font-size:.68rem; line-height:16px; }
 .abs-detail { margin:12px 0; border-top:2px solid #e5eaf3; padding-top:10px; }
 .abs-detail h4 { margin:0 0 8px; color:#14306e; font-size:1rem; }
@@ -1592,9 +1600,10 @@ button.abs-day:disabled { cursor:default; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '10.4';
+        const APP_VERSION = '10.5';
         const APP_BUILD_DATE = '21 Aralık 2026';
         const APP_CHANGELOG = [
+            ['10.5', ['Gelmeyenler takviminde hafta sonları ve resmi tatiller ayrı renkte; dokununca servis olmadığı uyarısı çıkar']],
             ['10.4', ['Akşam seferinde "Siz kimsiniz?" listesi kayboluyordu: Varım / Yokum paneli uzun biniş listesiyle birlikte düzgün kaydırılıyor']],
             ['10.3', ['Bindim ekranı yenilendi: bekleyenler üstte (durak sırasıyla), binenler saatiyle altta, gelmeyenler soluk; ilerleme çubuğu, geri al butonu, alt menü boşluğu', 'Herkes bindiğinde titreşimli uyarı']],
             ['10.2', ['Gelmeyenler takvimi Varım / Yokum ekranından kaldırıldı, yalnızca Menü içinde']],
@@ -4107,6 +4116,25 @@ button.abs-day:disabled { cursor:default; }
 
         // ---- Gelmeyenler takvimi: herkes görür, gün seçilince o günün "Yokum" diyenleri listelenir ----
         const ABS = { y: 0, m: 0, day: '', data: {}, loading: false, failed: false, token: 0 };
+        // ---- Servis olmayan günler: hafta sonu ve tam gün resmi tatiller (arife yarım günleri dahil değil) ----
+        const FIXED_HOLIDAYS = {
+            '01-01': 'Yılbaşı', '04-23': 'Ulusal Egemenlik ve Çocuk Bayramı', '05-01': 'Emek ve Dayanışma Günü',
+            '05-19': 'Atatürk’ü Anma, Gençlik ve Spor Bayramı', '07-15': 'Demokrasi ve Millî Birlik Günü',
+            '08-30': 'Zafer Bayramı', '10-29': 'Cumhuriyet Bayramı'
+        };
+        // Dini bayramlar her yıl değişir: yeni yıl için satır ekleyin.
+        const RELIGIOUS_HOLIDAYS = {
+            '2026-03-20': 'Ramazan Bayramı', '2026-03-21': 'Ramazan Bayramı', '2026-03-22': 'Ramazan Bayramı',
+            '2026-05-27': 'Kurban Bayramı', '2026-05-28': 'Kurban Bayramı', '2026-05-29': 'Kurban Bayramı', '2026-05-30': 'Kurban Bayramı',
+            '2027-03-09': 'Ramazan Bayramı', '2027-03-10': 'Ramazan Bayramı', '2027-03-11': 'Ramazan Bayramı',
+            '2027-05-16': 'Kurban Bayramı', '2027-05-17': 'Kurban Bayramı', '2027-05-18': 'Kurban Bayramı', '2027-05-19': 'Kurban Bayramı'
+        };
+        function noServiceInfo(ds) {
+            const holiday = RELIGIOUS_HOLIDAYS[ds] || FIXED_HOLIDAYS[ds.slice(5)];
+            if (holiday) return { type: 'holiday', label: holiday };
+            const dow = new Date(ds + 'T00:00:00Z').getUTCDay();
+            return dow === 0 || dow === 6 ? { type: 'weekend', label: 'Hafta sonu' } : null;
+        }
         function openAbsentCalendar() {
             if (!liveDatabase) { alert('Bağlantı henüz kurulmadı. Birkaç saniye sonra tekrar deneyin.'); return; }
             let ov = $id('absCal');
@@ -4186,14 +4214,22 @@ button.abs-day:disabled { cursor:default; }
             const days = new Date(Date.UTC(ABS.y, ABS.m + 1, 0)).getUTCDate();
             for (let d = 1; d <= days; d++) {
                 const ds = calDs(ABS.y, ABS.m, d);
-                const count = new Set(CAL_PERIODS.flatMap(per => (ABS.data[`${ds}-${per}`] || []).map(p => p.name))).size;
-                const cell = makeButton(String(d), 'cal-day abs-day' + (ds < today ? ' past' : '') + (ds === today ? ' today' : '') + (ds === ABS.day ? ' sel' : ''), () => { ABS.day = ds; renderAbsentCalendar(); });
+                const off = noServiceInfo(ds);
+                const count = off ? 0 : new Set(CAL_PERIODS.flatMap(per => (ABS.data[`${ds}-${per}`] || []).map(p => p.name))).size;
+                const cell = makeButton(String(d), 'cal-day abs-day' + (ds < today ? ' past' : '') + (off ? ' ' + off.type : '') + (ds === today ? ' today' : '') + (ds === ABS.day ? ' sel' : ''), () => {
+                    ABS.day = ds; renderAbsentCalendar();
+                    if (off) alert(`${d} ${CAL_MONTHS[ABS.m]}: ${off.label}. Bu gün servis yoktur.`);
+                });
                 if (count) { const badge = document.createElement('i'); badge.textContent = String(count); cell.appendChild(badge); }
-                cell.setAttribute('aria-label', `${d} ${CAL_MONTHS[ABS.m]}` + (count ? `, ${count} kişi gelmiyor` : ''));
+                cell.setAttribute('aria-label', `${d} ${CAL_MONTHS[ABS.m]}` + (off ? `, ${off.label}, servis yok` : count ? `, ${count} kişi gelmiyor` : ''));
                 cell.setAttribute('aria-pressed', String(ds === ABS.day));
                 grid.appendChild(cell);
             }
             sheet.appendChild(grid);
+
+            const legend = document.createElement('div'); legend.className = 'abs-legend';
+            legend.innerHTML = '<span><i class="weekend"></i>Hafta sonu</span><span><i class="holiday"></i>Resmi tatil</span>';
+            sheet.appendChild(legend);
 
             const detail = document.createElement('div'); detail.className = 'abs-detail';
             detail.setAttribute('aria-live', 'polite');
@@ -4202,7 +4238,12 @@ button.abs-day:disabled { cursor:default; }
             const dayTitle = document.createElement('h4');
             dayTitle.textContent = `${sd} ${CAL_MONTHS[sm - 1]} ${weekday}` + (ABS.day === today ? ' (bugün)' : '');
             detail.appendChild(dayTitle);
-            if (ABS.loading || ABS.failed) {
+            const offDay = noServiceInfo(ABS.day);
+            if (offDay) {
+                const warn = document.createElement('div'); warn.className = 'abs-noservice';
+                warn.textContent = `⚠️ ${offDay.label}: bu gün servis yoktur.`;
+                detail.appendChild(warn);
+            } else if (ABS.loading || ABS.failed) {
                 const msg = document.createElement('div'); msg.className = 'abs-none';
                 msg.textContent = ABS.loading ? 'Yükleniyor…' : 'Bilgi alınamadı. İnternet bağlantısını kontrol edip takvimi yeniden açın.';
                 detail.appendChild(msg);
