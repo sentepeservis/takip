@@ -1570,9 +1570,10 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '9.5';
+        const APP_VERSION = '9.6';
         const APP_BUILD_DATE = '12 Aralık 2026';
         const APP_CHANGELOG = [
+            ['9.6', ['"Sefer başladı" mesajı WhatsApp\'tan gönderilince seferin kapanması düzeltildi']],
             ['9.5', ['Android\'de "sefer başladı" mesajı WhatsApp Business yerine normal WhatsApp\'ta açılır']],
             ['9.4', ['"Sefer başladı" WhatsApp mesajına sefer başlama saati eklendi']],
             ['9.3', ['GitHub\'daki gizli Unicode karakter uyarısı giderildi: görünmez karakterler görünür kaçış kodlarıyla yazıldı']],
@@ -1889,11 +1890,12 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
             }
         });
 
-        window.addEventListener('beforeunload', () => {
+        // 'beforeunload' WhatsApp gibi başka uygulama açılırken de tetiklenir; 'pagehide' yalnızca sayfa gerçekten kapanırken.
+        window.addEventListener('pagehide', () => {
             if (watchId !== null && navigator.geolocation) {
                 pageClosing = true;
                 navigator.geolocation.clearWatch(watchId);
-                publishTripState(false).then(() => { isDriverDevice = false; publishDriverInactive(); });
+                publishTripState(false).then(() => publishDriverInactive());
             }
         });
 
@@ -4249,6 +4251,8 @@ body[data-view="share"] #serviceShareCard > .share-summary { display:none; }
         }
 
         let reclaimBusy = false, pageClosing = false;
+        // Sayfa bellekten geri gelirse sefer yeniden yayınlanabilsin.
+        window.addEventListener('pageshow', () => { pageClosing = false; });
         async function reclaimOwnTrip() {
             if (reclaimBusy || pageClosing) return;
             reclaimBusy = true;
