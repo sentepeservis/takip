@@ -1187,14 +1187,14 @@ button.abs-day:disabled { cursor:default; }
 .abs-person { display:flex; justify-content:space-between; gap:10px; padding:7px 10px; margin-bottom:4px; border-radius:10px; background:#fee2e2; color:#991b1b; font-weight:700; font-size:.9rem; }
 .abs-person small { color:#6b7280; font-weight:500; text-align:right; }
 .abs-none { font-size:.85rem; color:#6b7280; }
-#nxAsk { position:fixed; right:max(16px, calc(50% - 284px)); bottom:calc(96px + env(safe-area-inset-bottom)); z-index:1999; display:flex; align-items:center; justify-content:center; width:68px; height:68px; padding:0; border:3px solid #fff; border-radius:50%; background:#cc0a12; color:#fff; cursor:pointer; box-shadow:0 6px 18px #0006; }
-#nxAsk.on { background:#15803d; }
-#nxAsk svg { width:30px; height:30px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-#nxAskLabel { display:none; }
-#nxAsk.on #nxAskLabel { display:block; position:absolute; right:78px; white-space:nowrap; background:#15803d; color:#fff; border-radius:20px; padding:8px 14px; font-size:.95rem; font-weight:800; }
-#nxAnswer { position:fixed; right:max(16px, calc(50% - 284px)); bottom:calc(176px + env(safe-area-inset-bottom)); z-index:1999; width:max-content; max-width:min(320px, calc(100vw - 32px)); margin:0; background:#fff; color:#1f2937 !important; text-shadow:none !important; border-radius:16px 16px 4px 16px; padding:12px 14px; font-size:1.05rem; font-weight:700; line-height:1.45; box-shadow:0 8px 24px #0005; cursor:pointer; }
+#nxAskWrap { position:relative; }
+#nxAskWrap #nxSearch { padding-right:78px; }
+#nxAskWrap #nxSearch .nx-go { display:none; }
+#nxAsk { position:absolute; right:12px; top:50%; transform:translateY(-50%); display:flex; align-items:center; justify-content:center; width:52px; height:52px; padding:0; border:0; border-radius:50%; background:#cc0a12; color:#fff; cursor:pointer; }
+#nxAsk:active { background:#8f0509; }
+#nxAsk svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#nxAnswer { background:#fff; color:#1f2937 !important; text-shadow:none !important; border-radius:14px; padding:12px 14px; margin:0 0 12px; font-size:1.05rem; font-weight:700; line-height:1.45; box-shadow:0 6px 18px #0b1f4d33; cursor:pointer; }
 #nxAnswer[hidden] { display:none; }
-body[data-view="home"] #nxHome { padding-bottom:90px; }
 </style>
 </head>
 <body data-view="home">
@@ -1206,8 +1206,10 @@ body[data-view="home"] #nxHome { padding-bottom:90px; }
         
         <h1>ŞENTEPE</h1><p>SERVİS CEP'TE</p>
         <button id="nxNews" data-go="msg" hidden></button>
+        <div id="nxAskWrap">
         <button class="nx-search" id="nxSearch" data-go="find"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><span class="nx-text"><span id="nxSearchTitle">Durağınızı arayın…</span><small id="nxSearchSub">Servisin nerede olduğunu görün</small></span><span class="nx-go" aria-hidden="true">›</span><span class="nx-prog" id="nxProg" aria-hidden="true" hidden></span></button>
-        <button type="button" id="nxAsk" aria-pressed="false" aria-label="Sesle sor: Servis nerede?"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="nxAskLabel">Sesle sor: “Servis nerede?”</span></button>
+        <button type="button" id="nxAsk" aria-label="Servis nerede? Sesli dinle" title="Servis nerede?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.500 7.500 0 0 1 0 11"/></svg></button>
+        </div>
         <p id="nxAnswer" role="status" aria-live="polite" hidden></p>
         <div class="nx-grid"><button class="nx-hot" data-go="rsvp"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 13-3.500M15 11l2.500 2.500L22 9"/></svg></b>Varım / Yokum<span id="nxRsvpCount" hidden><span class="rc-in"></span><span class="rc-out"></span></span></button><button data-go="chat"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg></b>Sohbet<em id="nxUnread" hidden></em></button><button data-go="notify"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></b>Bildirimler</button><button data-go="send"><b class="nx-green"><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></b>Durak Konumu Gönder</button><button data-act="call"><b><svg class="nx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></b>Şoförü Ara</button></div>
         <a id="nxDriver" class="nx-start" href="?sofor" hidden><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></b><span>Seferi Başlat<small id="nxDriverSub"></small></span></a>
@@ -1613,7 +1615,7 @@ body[data-view="home"] #nxHome { padding-bottom:90px; }
         const APP_VERSION = '10.6';
         const APP_BUILD_DATE = '21 Aralık 2026';
         const APP_CHANGELOG = [
-            ['10.6', ['Ana ekrana sesli sorgu düğmesi eklendi: "Servis nerede?" diye sorunca kalan süre ve durak sesli söylenir']],
+            ['10.6', ['Durak arama kartına hoparlör düğmesi eklendi: dokununca servisin kaç dakikada geleceği sesli söylenir']],
             ['10.5', ['Gelmeyenler ve Gelmeyeceğim günler takvimlerinde hafta sonları ve resmi tatiller ayrı renkte; dokununca servis olmadığı uyarısı çıkar']],
             ['10.4', ['Akşam seferinde "Siz kimsiniz?" listesi kayboluyordu: Varım / Yokum paneli uzun biniş listesiyle birlikte düzgün kaydırılıyor']],
             ['10.3', ['Bindim ekranı yenilendi: bekleyenler üstte (durak sırasıyla), binenler saatiyle altta, gelmeyenler soluk; ilerleme çubuğu, geri al butonu, alt menü boşluğu', 'Herkes bindiğinde titreşimli uyarı']],
@@ -6384,7 +6386,7 @@ const ALERT_CLIPS = {
             return abortMic;
         }
         setupDictation({ btn: $id('nxMsgMic'), box: $id('nxMsgText'), label: document.querySelector('#nxMsgMic span'), onChange: updateMsgCount, stopOn: ['nxMsgSend', 'nxMsgClose', 'nxMsgBack'] });
-        // ---- Sesli sorgu: "Servis nerede?" ----
+        // ---- "Servis nerede?": tek dokunuşla sesli durum ----
         function serviceAnswer() {
             if (navigator.onLine === false) return 'İnternet bağlantısı yok, servisin yerini şu an göremiyorum.';
             const plan = computeStatusPlan();
@@ -6417,56 +6419,14 @@ const ALERT_CLIPS = {
             speakAlert(text);
         }
         (function () {
-            const btn = $id('nxAsk'), label = $id('nxAskLabel');
-            $id('nxAnswer')?.addEventListener('click', e => { e.currentTarget.hidden = true; });
-            if (!btn) return;
-            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const idle = label.textContent;
-            let rec = null, unsupported = !SR;
-            if (unsupported) label.textContent = 'Servis nerede? Sesli dinle';
-            function reset() {
-                rec = null;
-                btn.classList.remove('on');
-                btn.setAttribute('aria-pressed', 'false');
-                label.textContent = unsupported ? 'Servis nerede? Sesli dinle' : idle;
-            }
-            function abort() {
-                if (!rec) return;
-                rec.onresult = rec.onerror = rec.onend = null;
-                try { rec.abort(); } catch (_) {}
-                reset();
-            }
-            function note(message) { const box = $id('nxAnswer'); box.textContent = message; box.hidden = false; }
-            btn.addEventListener('click', () => {
-                if (rec) { abort(); return; }
-                if (unsupported) { answerService(); return; }
-                if (canSpeak()) speechSynthesis.cancel();
-                if (alertAudio) alertAudio.pause();
-                $id('nxAnswer').hidden = true;
-                rec = new SR();
-                rec.lang = 'tr-TR';
-                rec.interimResults = false;
-                rec.maxAlternatives = 3;
-                rec.onresult = e => {
-                    const heard = Array.from(e.results[0]).map(a => a.transcript.toLocaleLowerCase('tr'));
-                    if (heard.some(t => /servis|nerede|nerde|kaç dakika|ne zaman|geldi|gelir|kaldı/.test(t))) answerService();
-                    else note('Anlayamadım. “Servis nerede?” diye sorun.');
-                };
-                rec.onerror = e => {
-                    if (e.error === 'service-not-allowed' || e.error === 'not-allowed') { unsupported = true; note('Mikrofon kullanılamıyor. Düğmeye tekrar dokunursanız durum sesli okunur.'); }
-                    else if (e.error === 'no-speech') note('Ses duyulmadı. Düğmeye dokunup tekrar sorun.');
-                    else if (e.error !== 'aborted') { note('Sesiniz tanınamadı. Tekrar deneyin.'); }
-                };
-                rec.onend = reset;
-                btn.classList.add('on');
-                btn.setAttribute('aria-pressed', 'true');
-                label.textContent = 'Dinliyorum…';
-                try { rec.start(); } catch (_) { reset(); answerService(); }
-            });
-            // Ekran değişince ya da uygulama arka plana geçince dinleme ve eski cevap bırakılır.
-            const clear = () => { abort(); $id('nxAnswer').hidden = true; };
-            new MutationObserver(clear).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
-            document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') clear(); });
+            const btn = $id('nxAsk'), box = $id('nxAnswer');
+            if (!btn || !box) return;
+            const close = () => { box.hidden = true; if (canSpeak()) speechSynthesis.cancel(); };
+            btn.addEventListener('click', answerService);
+            box.addEventListener('click', close);
+            // Ekran değişince ya da uygulama arka plana geçince cevap kapanır ve okuma durur.
+            new MutationObserver(() => { if (!box.hidden) close(); }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' && !box.hidden) close(); });
         })();
 
         function renderMessages() {
