@@ -1193,7 +1193,7 @@ button.abs-day:disabled { cursor:default; }
 #nxAsk { position:absolute; right:12px; top:50%; transform:translateY(-50%); display:flex; align-items:center; justify-content:center; width:52px; height:52px; padding:0; border:0; border-radius:50%; background:#cc0a12; color:#fff; cursor:pointer; }
 #nxAsk:active { background:#8f0509; }
 #nxAsk svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-#nxAnswer { background:#fff; color:#1f2937 !important; text-shadow:none !important; border-radius:14px; padding:12px 14px; margin:0 0 12px; font-size:1.05rem; font-weight:700; line-height:1.45; box-shadow:0 6px 18px #0b1f4d33; cursor:pointer; }
+#nxAnswer { position:absolute; left:50%; transform:translate(-50%,-6px); z-index:5; width:max-content; max-width:calc(100% - 48px); margin:0; background:#fff; color:#1f2937 !important; text-shadow:none !important; border-radius:12px; padding:8px 14px; font-size:.9rem !important; font-weight:600 !important; line-height:1.4; text-align:center; box-shadow:0 6px 18px #0b1f4d40; cursor:pointer; }
 #nxAnswer[hidden] { display:none; }
 </style>
 </head>
@@ -1612,10 +1612,10 @@ button.abs-day:disabled { cursor:default; }
             appId: '1:238200176864:web:0f5e3f4eeb959a738e5085'
         };
         // ---- Sürüm bilgisi: her değişiklikte APP_VERSION ve APP_CHANGELOG'u güncelleyin ----
-        const APP_VERSION = '10.8';
+        const APP_VERSION = '11.0';
         const APP_BUILD_DATE = '21 Aralık 2026';
         const APP_CHANGELOG = [
-            ['10.8', ['Durak arama kartına hoparlör düğmesi eklendi: dokununca servisin kaç dakikada geleceği sesli söylenir']],
+            ['11.0', ['Durak arama kartına hoparlör düğmesi eklendi: dokununca servisin kaç dakikada geleceği sesli söylenir']],
             ['10.5', ['Gelmeyenler ve Gelmeyeceğim günler takvimlerinde hafta sonları ve resmi tatiller ayrı renkte; dokununca servis olmadığı uyarısı çıkar']],
             ['10.4', ['Akşam seferinde "Siz kimsiniz?" listesi kayboluyordu: Varım / Yokum paneli uzun biniş listesiyle birlikte düzgün kaydırılıyor']],
             ['10.3', ['Bindim ekranı yenilendi: bekleyenler üstte (durak sırasıyla), binenler saatiyle altta, gelmeyenler soluk; ilerleme çubuğu, geri al butonu, alt menü boşluğu', 'Herkes bindiğinde titreşimli uyarı']],
@@ -6390,7 +6390,7 @@ const ALERT_CLIPS = {
         function serviceAnswer() {
             if (navigator.onLine === false) return 'İnternet bağlantısı yok, servisin yerini şu an göremiyorum.';
             const plan = computeStatusPlan();
-            if (!plan.live) return 'Şu anda aktif bir sefer görünmüyor.';
+            if (!plan.live) return 'Şu an aktif sefer yok.';
             if (plan.finished) return 'Sefer tüm durakları tamamladı.';
             let chosen = null;
             try { chosen = localStorage.getItem('sentepe_passenger_stop_id'); } catch (_) {}
@@ -6414,10 +6414,12 @@ const ALERT_CLIPS = {
         let answerTimer = null;
         function answerService() {
             const text = serviceAnswer(), box = $id('nxAnswer');
-            box.textContent = text;
-            box.hidden = false;
             if (alertAudio) alertAudio.pause();
-            speakAlert(text);
+            const spoken = speakAlert(text);
+            // Yazı yalnızca uyarı gerektiren durumda ya da telefon konuşamıyorsa gösterilir.
+            const warn = /İnternet bağlantısı yok|konum alınamıyor|durağınızı seçin|hesaplanamadı|Konum bilgisi/.test(text);
+            box.textContent = text;
+            box.hidden = spoken && !warn;
             // Ekranda eski süre kalmasın; yeniden sorulunca sayaç baştan başlar.
             clearTimeout(answerTimer);
             answerTimer = setTimeout(() => { box.hidden = true; }, 15000);
